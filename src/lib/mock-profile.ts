@@ -1,40 +1,19 @@
 import type { UserProfile } from "@/types";
 
 export const mockProfile: UserProfile = {
-  id: "bernardo-mesquita",
-  name: "Bernardo Mesquita",
-  role: "Product Designer",
-  company: "Division Tag",
-  bio: "Construindo produtos que as pessoas realmente amam usar.",
+  id: "tiago-roglio",
+  name: "Tiago Roglio",
+  role: "Desenvolvedor e co-fundador",
+  company: "Division Development",
+  bio: "Co-fundador da Division Development. Construo produtos digitais do primeiro commit até o ar.",
   avatar: "/avatars/bernardo.jpg",
-  email: "beemesquitaa@gmail.com",
-  phone: "5511999887766",
-  website: "https://divisiontag.com",
-  location: "São Paulo, SP",
-  socialLinks: [
-    {
-      platform: "linkedin",
-      url: "https://linkedin.com/in/bernardomesquita",
-      label: "LinkedIn",
-    },
-    {
-      platform: "instagram",
-      url: "https://instagram.com/bernardomesquita",
-      label: "Instagram",
-    },
-    {
-      platform: "github",
-      url: "https://github.com/BeeMesquitaa",
-      label: "GitHub",
-    },
-    {
-      platform: "website",
-      url: "https://divisiontag.com",
-      label: "Website",
-    },
-  ],
+  phone: "5551985642400",
+  location: "Esteio, RS",
+  // PENDENTE: email, website, LinkedIn, Instagram, GitHub.
+  // Sem valor, o card não renderiza o link.
+  socialLinks: [],
   eventMode: {
     active: true,
-    context: "Tech Summit SP 2026 · Estande B7 · Mesa de mentoria em produto",
+    // PENDENTE: context (texto do evento da noite)
   },
 };
