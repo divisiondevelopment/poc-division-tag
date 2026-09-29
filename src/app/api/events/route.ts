@@ -18,9 +18,14 @@ export async function POST(request: Request) {
       body: JSON.stringify(payload),
       redirect: "follow",
     });
-    if (!res.ok) return Response.json({ ok: false }, { status: 502 });
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      console.error("[events] sheets error", res.status, text.slice(0, 300));
+      return Response.json({ ok: false }, { status: 502 });
+    }
     return Response.json({ ok: true });
-  } catch {
+  } catch (err) {
+    console.error("[events] fetch error", err);
     return Response.json({ ok: false }, { status: 502 });
   }
 }

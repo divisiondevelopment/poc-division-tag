@@ -3,23 +3,31 @@
 import { useState, useEffect, type FormEvent } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { QRCodeSVG } from "qrcode.react";
-import { visitorProfileUrl } from "@/lib/mock-profile";
+import { visitorUrl } from "@/lib/mock-profile";
+import { PoweredBy } from "@/components/profile/profile-footer";
 import { trackEvent } from "@/lib/events";
 
 interface Props {
   profileName: string;
+  page: string;
   profileAvatar?: string;
   profileAvatarFallback?: string;
   onBack: () => void;
 }
 
-function maskPhone(raw: string): string {
-  const d = raw.replace(/\D/g, "").slice(0, 11);
-  if (d.length === 0) return "";
-  if (d.length <= 2) return `(${d}`;
-  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
-  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
-  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+function nationalDigits(raw: string): string {
+  let d = raw.replace(/\D/g, "");
+  if (d.startsWith("55")) d = d.slice(2);
+  return d.slice(0, 11);
+}
+
+function maskBrPhone(raw: string): string {
+  const d = nationalDigits(raw);
+  if (d.length === 0) return "+55 ";
+  if (d.length <= 2) return `+55 (${d}`;
+  if (d.length <= 6) return `+55 (${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `+55 (${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `+55 (${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
 
 const inputClass =
@@ -27,6 +35,7 @@ const inputClass =
 
 export function ContactExchangeForm({
   profileName,
+  page,
   profileAvatar,
   profileAvatarFallback,
   onBack,
@@ -43,10 +52,18 @@ export function ContactExchangeForm({
     };
   }, []);
 
-  function handleSubmit(e: FormEvent) {
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const input = e.currentTarget.elements.namedItem("phone");
+    if (input instanceof HTMLInputElement) {
+      const digits = nationalDigits(phone);
+      input.setCustomValidity(
+        digits.length === 10 || digits.length === 11 ? "" : "Informe o DDD e o número",
+      );
+    }
+    if (!e.currentTarget.reportValidity()) return;
     setSubmitted(true);
-    void trackEvent("envio", { name: name.trim(), whatsapp: phone.replace(/\D/g, "") });
+    void trackEvent("envio", { page, name: name.trim(), whatsapp: phone.replace(/\D/g, "") });
   }
 
   return (
@@ -143,32 +160,70 @@ export function ContactExchangeForm({
 
                   {/* Form */}
                   <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-                    <input
-                      type="text"
-                      required
-                      placeholder="Nome Completo · Empresa"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className={inputClass}
-                    />
+                    <div className="relative">
+                      <input
+                        type="text"
+                        required
+                        aria-label="Nome · Empresa"
+                        placeholder="Nome · Empresa"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        className={`${inputClass} placeholder:text-transparent`}
+                      />
+                      {!name && (
+                        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#B0BDCF]">
+                          Nome · Empresa <span className="text-[#DC2626]">*</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="relative">
+                      <input
+                        name="phone"
+                        type="tel"
+                        inputMode="numeric"
+                        autoComplete="tel"
+                        required
+                        aria-label="Número"
+                        placeholder="Número"
+                        value={phone}
+                        onPointerDown={() => {
+                          if (nationalDigits(phone).length > 0) return;
+                          setPhone("+55 ");
+                        }}
+                        onFocus={(e) => {
+                          requestAnimationFrame(() => {
+                            const len = e.target.value.length;
+                            if (len > 0) e.target.setSelectionRange(len, len);
+                          });
+                        }}
+                        onBlur={(e) => {
+                          if (nationalDigits(e.target.value).length === 0) setPhone("");
+                        }}
+                        onChange={(e) => {
+                          const next = maskBrPhone(e.target.value);
+                          setPhone(next);
+                          const digits = nationalDigits(next);
+                          e.target.setCustomValidity(
+                            digits.length === 10 || digits.length === 11 ? "" : "Informe o DDD e o número",
+                          );
+                        }}
+                        className={`${inputClass} placeholder:text-transparent`}
+                      />
+                      {!phone && (
+                        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#B0BDCF]">
+                          Número <span className="text-[#DC2626]">*</span>
+                        </span>
+                      )}
+                    </div>
 
                     <input
                       type="email"
-                      required
+                      inputMode="email"
                       placeholder="seu@email.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className={inputClass}
-                    />
-
-                    <input
-                      type="tel"
-                      required
-                      placeholder="DDD + Número"
-                      value={phone}
-                      onChange={(e) => setPhone(maskPhone(e.target.value))}
-                      className={inputClass}
-                      inputMode="numeric"
                     />
 
                     <p className="text-xs text-[#7A90B0] -mt-0.5">
@@ -200,7 +255,7 @@ export function ContactExchangeForm({
 
             <div className="bg-white rounded-2xl p-6 shadow-[0_4px_32px_rgba(10,23,48,0.08)]">
               <QRCodeSVG
-                value={visitorProfileUrl}
+                value={visitorUrl(page)}
                 size={192}
                 bgColor="#FFFFFF"
                 fgColor="#0A1730"
@@ -208,10 +263,7 @@ export function ContactExchangeForm({
               />
             </div>
 
-            <p className="text-[#7A90B0] text-xs">
-              Powered by{" "}
-              <span className="font-semibold text-[#174EBC]">Division Tag</span>
-            </p>
+            <PoweredBy />
           </div>
         </div>
       </div>

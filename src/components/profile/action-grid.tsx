@@ -1,11 +1,10 @@
 "use client";
 
-import { Phone, Mail, MapPin, Share2 } from "lucide-react";
+import { MapPin, Share2 } from "lucide-react";
 import type { UserProfile } from "@/types";
 
 interface ActionGridProps {
-  profile: Pick<UserProfile, "name" | "role" | "company" | "phone" | "email" | "website" | "location">;
-  onOpenQr: () => void;
+  profile: Pick<UserProfile, "name" | "role" | "company" | "phone" | "location">;
 }
 
 function WhatsAppIcon({ size }: { size: number }) {
@@ -16,27 +15,13 @@ function WhatsAppIcon({ size }: { size: number }) {
   );
 }
 
-function QrCodeIcon({ size }: { size: number }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3" y="3" width="7" height="7" />
-      <rect x="14" y="3" width="7" height="7" />
-      <rect x="3" y="14" width="7" height="7" />
-      <rect x="14" y="14" width="3" height="3" />
-      <line x1="18" y1="14" x2="21" y2="14" />
-      <line x1="18" y1="17" x2="21" y2="17" />
-      <line x1="18" y1="20" x2="21" y2="20" />
-    </svg>
-  );
-}
-
 interface ActionItem {
   icon: React.ReactNode;
   label: string;
   onPress: (() => void) | null;
 }
 
-export function ActionGrid({ profile, onOpenQr }: ActionGridProps) {
+export function ActionGrid({ profile }: ActionGridProps) {
   async function handleShare() {
     const url = window.location.href;
     if (typeof navigator.share === "function") {
@@ -62,42 +47,27 @@ export function ActionGrid({ profile, onOpenQr }: ActionGridProps) {
         ? () => window.open(`https://wa.me/${profile.phone}`, "_blank", "noopener,noreferrer")
         : null,
     },
-    {
-      icon: <Phone size={28} />,
-      label: "Ligar",
-      onPress: profile.phone ? () => window.open(`tel:+${profile.phone}`) : null,
-    },
-    {
-      icon: <Mail size={28} />,
-      label: "Email",
-      onPress: profile.email ? () => window.open(`mailto:${profile.email}`) : null,
-    },
-    {
-      icon: <MapPin size={28} />,
-      label: "Maps",
-      onPress: profile.location
-        ? () =>
+    ...(profile.location
+      ? [{
+          icon: <MapPin size={28} />,
+          label: "Maps",
+          onPress: () =>
             window.open(
               `https://maps.google.com/?q=${encodeURIComponent(profile.location!)}`,
               "_blank",
               "noopener,noreferrer"
-            )
-        : null,
-    },
+            ),
+        } as ActionItem]
+      : []),
     {
       icon: <Share2 size={28} />,
       label: "Compartilhar",
       onPress: handleShare,
     },
-    {
-      icon: <QrCodeIcon size={28} />,
-      label: "Meu QR Code",
-      onPress: onOpenQr,
-    },
   ];
 
   return (
-    <div className="grid grid-cols-3 gap-y-4">
+    <div className={`grid gap-y-4 ${actions.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
       {actions.map(({ icon, label, onPress }) => {
         const disabled = onPress === null;
         return (

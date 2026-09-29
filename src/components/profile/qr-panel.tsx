@@ -1,14 +1,13 @@
 "use client";
 
 import { QRCodeSVG } from "qrcode.react";
-import { visitorProfileUrl } from "@/lib/mock-profile";
 
-export function QrPanel() {
+export function QrPanel({ url }: { url: string }) {
   return (
-    <div className="flex flex-col items-center gap-8 text-center px-10">
+    <div className="flex flex-col items-center gap-4 text-center px-2 md:gap-8 md:px-10">
       <div className="bg-white rounded-2xl p-6 shadow-[0_4px_32px_rgba(10,23,48,0.08)]">
         <QRCodeSVG
-          value={visitorProfileUrl}
+          value={url}
           size={192}
           bgColor="#FFFFFF"
           fgColor="#0A1730"

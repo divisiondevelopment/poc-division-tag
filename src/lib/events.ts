@@ -1,12 +1,14 @@
-export type EventName = "scan" | "envio" | "pulou";
+export type EventName = "scan" | "envio" | "pulou" | "lista";
 
 export type EventPayload = {
   id: string;
   at: string;
   event: EventName;
   visitorId: string;
+  page?: string;
   name?: string;
   whatsapp?: string;
+  email?: string;
 };
 
 const VISITOR_KEY = "visitor-id";
@@ -55,11 +57,12 @@ export async function postEvent(payload: EventPayload): Promise<boolean> {
 
 export async function trackEvent(
   event: EventName,
-  fields?: { name?: string; whatsapp?: string },
+  fields?: { page?: string; name?: string; whatsapp?: string; email?: string },
 ): Promise<void> {
+  const scanKey = fields?.page ? `${SCAN_KEY}:${fields.page}` : SCAN_KEY;
   if (event === "scan") {
-    if (sessionStorage.getItem(SCAN_KEY)) return;
-    sessionStorage.setItem(SCAN_KEY, "1");
+    if (sessionStorage.getItem(scanKey)) return;
+    sessionStorage.setItem(scanKey, "1");
   }
 
   const payload: EventPayload = {
@@ -67,8 +70,10 @@ export async function trackEvent(
     at: new Date().toISOString(),
     event,
     visitorId: visitorId(),
+    page: fields?.page,
     name: fields?.name,
     whatsapp: fields?.whatsapp,
+    email: fields?.email,
   };
 
   const ok = await postEvent(payload);

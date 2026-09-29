@@ -6,6 +6,7 @@ import { trackEvent } from "@/lib/events";
 
 interface Props {
   profileName: string;
+  page: string;
 }
 
 function maskPhone(raw: string): string {
@@ -20,9 +21,8 @@ function maskPhone(raw: string): string {
 const inputClass =
   "w-full px-4 py-3 rounded-lg border border-[#E2E8F4] text-sm text-[#0A1730] placeholder:text-[#B0BDCF] focus:outline-none focus:border-[#174EBC] focus:ring-1 focus:ring-[#174EBC] transition-colors bg-white";
 
-const SESSION_KEY = "contact-exchange-shown";
-
-export function ContactExchangeModal({ profileName }: Props) {
+export function ContactExchangeModal({ profileName, page }: Props) {
+  const sessionKey = `contact-exchange-shown:${page}`;
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -31,13 +31,13 @@ export function ContactExchangeModal({ profileName }: Props) {
   // Auto-open after 800ms, once per session, only in visitor mode (?v=1)
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("v") !== "1") return;
-    if (sessionStorage.getItem(SESSION_KEY)) return;
+    if (sessionStorage.getItem(sessionKey)) return;
     const t = setTimeout(() => {
       setOpen(true);
-      sessionStorage.setItem(SESSION_KEY, "1");
+      sessionStorage.setItem(sessionKey, "1");
     }, 800);
     return () => clearTimeout(t);
-  }, []);
+  }, [sessionKey]);
 
   // Body scroll lock
   useEffect(() => {
@@ -62,13 +62,13 @@ export function ContactExchangeModal({ profileName }: Props) {
 
   function skip() {
     setOpen(false);
-    void trackEvent("pulou");
+    void trackEvent("pulou", { page });
   }
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setSubmitted(true);
-    void trackEvent("envio", { name: name.trim(), whatsapp: phone.replace(/\D/g, "") });
+    void trackEvent("envio", { page, name: name.trim(), whatsapp: phone.replace(/\D/g, "") });
   }
 
   if (!open) return null;
@@ -136,23 +136,40 @@ export function ContactExchangeModal({ profileName }: Props) {
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="flex flex-col gap-2.5 mt-5">
-              <input
-                type="text"
-                required
-                placeholder="Nome · Empresa"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className={inputClass}
-              />
-              <input
-                type="tel"
-                required
-                placeholder="WhatsApp — (11) 99999-9999"
-                value={phone}
-                onChange={(e) => setPhone(maskPhone(e.target.value))}
-                className={inputClass}
-                inputMode="numeric"
-              />
+              <div className="relative">
+                <input
+                  type="text"
+                  required
+                  aria-label="Nome · Empresa"
+                  placeholder="Nome · Empresa"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className={`${inputClass} placeholder:text-transparent`}
+                />
+                {!name && (
+                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#B0BDCF] text-sm">
+                    Nome · Empresa <span className="text-[#DC2626]">*</span>
+                  </span>
+                )}
+              </div>
+              <div className="relative">
+                <input
+                  name="phone"
+                  type="tel"
+                  required
+                  inputMode="numeric"
+                  aria-label="WhatsApp"
+                  placeholder="WhatsApp"
+                  value={phone}
+                  onChange={(e) => setPhone(maskPhone(e.target.value))}
+                  className={`${inputClass} placeholder:text-transparent`}
+                />
+                {!phone && (
+                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#B0BDCF] text-sm">
+                    WhatsApp — (11) 99999-9999 <span className="text-[#DC2626]">*</span>
+                  </span>
+                )}
+              </div>
 
               <p className="text-xs text-[#7A90B0]">
                 Apenas <span className="font-medium">{profileName}</span> terá acesso aos seus dados.

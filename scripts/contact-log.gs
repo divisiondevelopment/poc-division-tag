@@ -10,6 +10,8 @@ function doPost(e) {
       "nome",
       "whatsapp",
       "id do evento",
+      "pagina",
+      "email",
     ]);
   }
 
@@ -28,6 +30,8 @@ function doPost(e) {
     data.name || "",
     data.whatsapp || "",
     data.id || "",
+    data.page || "",
+    data.email || "",
   ]);
 
   return json({ ok: true });

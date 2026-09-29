@@ -7,7 +7,6 @@ import { Separator } from "@/components/ui/separator";
 import { ActionGrid } from "@/components/profile/action-grid";
 import { SocialLinks } from "@/components/profile/social-links";
 import { ContactExchangeForm } from "@/components/profile/contact-exchange-form";
-import { QrModal } from "@/components/profile/qr-modal";
 import type { UserProfile } from "@/types";
 
 function getInitials(name: string) {
@@ -37,9 +36,8 @@ function buildVCard(
     .join("\r\n");
 }
 
-export function ProfileCard({ profile }: { profile: UserProfile }) {
+export function ProfileCard({ profile, page }: { profile: UserProfile; page: string }) {
   const [showExchange, setShowExchange] = useState(false);
-  const [showQr, setShowQr] = useState(false);
 
   function handleSaveContact() {
     const blob = new Blob([buildVCard(profile)], { type: "text/vcard;charset=utf-8" });
@@ -53,12 +51,11 @@ export function ProfileCard({ profile }: { profile: UserProfile }) {
 
   return (
     <>
-      {showQr && <QrModal onClose={() => setShowQr(false)} />}
-
       {/* Exchange form — fullscreen overlay */}
       {showExchange && (
         <ContactExchangeForm
           profileName={profile.name}
+          page={page}
           profileAvatar={profile.avatar}
           profileAvatarFallback={getInitials(profile.name)}
           onBack={() => setShowExchange(false)}
@@ -88,12 +85,8 @@ export function ProfileCard({ profile }: { profile: UserProfile }) {
             </h1>
             <p className="text-[#7A90B0] text-base mt-1 font-medium">
               {profile.role}
-              {profile.company && (
-                <>
-                  <span className="mx-2 opacity-40">·</span>
-                  {profile.company}
-                </>
-              )}
+              {profile.role && profile.company && <span className="mx-2 opacity-40">·</span>}
+              {profile.company}
             </p>
           </div>
 
@@ -112,7 +105,7 @@ export function ProfileCard({ profile }: { profile: UserProfile }) {
           <div className="mt-4 flex flex-col gap-2">
             <button
               onClick={handleSaveContact}
-              className="w-full py-3.5 rounded-lg bg-[#174EBC] text-white text-base font-semibold hover:bg-[#1247A3] transition-colors"
+              className="w-full py-3.5 rounded-lg bg-[#E4E9F2] text-[#3E4C63] text-base font-semibold hover:bg-[#D5DCE8] transition-colors"
             >
               Salvar Contato
             </button>
@@ -137,11 +130,8 @@ export function ProfileCard({ profile }: { profile: UserProfile }) {
                 role: profile.role,
                 company: profile.company,
                 phone: profile.phone,
-                email: profile.email,
-                website: profile.website,
                 location: profile.location,
               }}
-              onOpenQr={() => setShowQr(true)}
             />
           </div>
 
