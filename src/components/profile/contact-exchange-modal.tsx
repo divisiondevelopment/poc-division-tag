@@ -25,7 +25,6 @@ export function ContactExchangeModal({ profileName }: Props) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -152,14 +151,6 @@ export function ContactExchangeModal({ profileName }: Props) {
                 className={inputClass}
                 inputMode="numeric"
               />
-              <input
-                type="email"
-                required
-                placeholder="E-mail"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className={inputClass}
-              />
 
               <p className="text-xs text-[#7A90B0]">
                 Apenas <span className="font-medium">{profileName}</span> terá acesso aos seus dados.
@@ -170,7 +161,7 @@ export function ContactExchangeModal({ profileName }: Props) {
                 disabled={loading}
                 className="w-full py-3 rounded-lg bg-[#174EBC] text-white text-sm font-semibold hover:bg-[#1247A3] transition-colors disabled:opacity-60"
               >
-                {loading ? "Enviando…" : "Enviar →"}
+                {loading ? "Enviando…" : "Enviar"}
               </button>
             </form>
 
