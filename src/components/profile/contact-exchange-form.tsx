@@ -4,6 +4,7 @@ import { useState, useEffect, type FormEvent } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { QRCodeSVG } from "qrcode.react";
 import { visitorProfileUrl } from "@/lib/mock-profile";
+import { trackEvent } from "@/lib/events";
 
 interface Props {
   profileName: string;
@@ -34,7 +35,6 @@ export function ContactExchangeForm({
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -45,11 +45,8 @@ export function ContactExchangeForm({
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setSubmitted(true);
-    }, 700);
+    setSubmitted(true);
+    void trackEvent("envio", { name: name.trim(), whatsapp: phone.replace(/\D/g, "") });
   }
 
   return (
@@ -180,10 +177,9 @@ export function ContactExchangeForm({
 
                     <button
                       type="submit"
-                      disabled={loading}
-                      className="w-full py-3.5 rounded-lg bg-[#174EBC] text-white text-base font-semibold hover:bg-[#1247A3] transition-colors disabled:opacity-60 mt-1"
+                      className="w-full py-3.5 rounded-lg bg-[#174EBC] text-white text-base font-semibold hover:bg-[#1247A3] transition-colors mt-1"
                     >
-                      {loading ? "Enviando…" : "Enviar →"}
+                      Enviar →
                     </button>
                   </form>
                 </>

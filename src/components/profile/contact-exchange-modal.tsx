@@ -2,6 +2,7 @@
 
 import { useState, useEffect, type FormEvent } from "react";
 import { X } from "lucide-react";
+import { trackEvent } from "@/lib/events";
 
 interface Props {
   profileName: string;
@@ -25,7 +26,6 @@ export function ContactExchangeModal({ profileName }: Props) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   // Auto-open after 800ms, once per session, only in visitor mode (?v=1)
@@ -60,13 +60,15 @@ export function ContactExchangeModal({ profileName }: Props) {
     setOpen(false);
   }
 
+  function skip() {
+    setOpen(false);
+    void trackEvent("pulou");
+  }
+
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setSubmitted(true);
-    }, 700);
+    setSubmitted(true);
+    void trackEvent("envio", { name: name.trim(), whatsapp: phone.replace(/\D/g, "") });
   }
 
   if (!open) return null;
@@ -158,17 +160,16 @@ export function ContactExchangeModal({ profileName }: Props) {
 
               <button
                 type="submit"
-                disabled={loading}
-                className="w-full py-3 rounded-lg bg-[#174EBC] text-white text-sm font-semibold hover:bg-[#1247A3] transition-colors disabled:opacity-60"
+                className="w-full py-3 rounded-lg bg-[#174EBC] text-white text-sm font-semibold hover:bg-[#1247A3] transition-colors"
               >
-                {loading ? "Enviando…" : "Enviar"}
+                Enviar
               </button>
             </form>
 
             {/* Dismiss */}
             <div className="text-center mt-3">
               <button
-                onClick={close}
+                onClick={skip}
                 className="text-sm text-[#7A90B0] hover:text-[#0A1730] transition-colors"
               >
                 Agora não

@@ -3,6 +3,7 @@ import { ProfileCard } from "@/components/profile/profile-card";
 import { QrPanel } from "@/components/profile/qr-panel";
 import { ProfileFooter } from "@/components/profile/profile-footer";
 import { ContactExchangeModal } from "@/components/profile/contact-exchange-modal";
+import { EventTracker } from "@/components/profile/event-tracker";
 
 export default function ProfilePage() {
   const profile = mockProfile;
@@ -23,6 +24,7 @@ export default function ProfilePage() {
       </div>
 
       <ContactExchangeModal profileName={profile.name} />
+      <EventTracker />
     </div>
   );
 }
