@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
+import { mockProfile, profileUrl } from "@/lib/mock-profile";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -8,9 +9,22 @@ const bricolage = Bricolage_Grotesque({
   weight: ["400", "500", "600", "700", "800"],
 });
 
+const title = "Tiago Roglio · Division Development";
+const description = mockProfile.bio ?? "";
+
 export const metadata: Metadata = {
-  title: "Division Tag",
-  description: "Perfil digital conectado.",
+  metadataBase: new URL(profileUrl),
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    images: [`${profileUrl}/avatars/avatar.jpg`],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#174EBC",
 };
 
 export default function RootLayout({
