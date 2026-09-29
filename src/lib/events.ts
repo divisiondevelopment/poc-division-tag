@@ -11,6 +11,26 @@ export type EventPayload = {
 
 const VISITOR_KEY = "visitor-id";
 const SCAN_KEY = "event-scan";
+const QUEUE_KEY = "event-queue";
+
+export function applySend(queue: EventPayload[], item: EventPayload, ok: boolean): EventPayload[] {
+  if (ok) return queue.filter((row) => row.id !== item.id);
+  if (queue.some((row) => row.id === item.id)) return queue;
+  return [...queue, item];
+}
+
+function readQueue(): EventPayload[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeQueue(queue: EventPayload[]) {
+  localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+}
 
 function visitorId(): string {
   const existing = localStorage.getItem(VISITOR_KEY);
@@ -51,5 +71,15 @@ export async function trackEvent(
     whatsapp: fields?.whatsapp,
   };
 
-  await postEvent(payload);
+  const ok = await postEvent(payload);
+  writeQueue(applySend(readQueue(), payload, ok));
+}
+
+export async function flushEvents(): Promise<void> {
+  let queue = readQueue();
+  for (const item of [...queue]) {
+    const ok = await postEvent(item);
+    queue = applySend(queue, item, ok);
+    writeQueue(queue);
+  }
 }
