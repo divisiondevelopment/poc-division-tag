@@ -6,7 +6,7 @@ export const mockProfile: UserProfile = {
   role: "Desenvolvedor e co-fundador",
   company: "Division Development",
   bio: "Co-fundador da Division Development. Construo produtos digitais do primeiro commit até o ar.",
-  avatar: "/avatars/bernardo.jpg",
+  avatar: "/avatars/avatar.jpg",
   phone: "5551985642400",
   location: "Esteio, RS",
   // PENDENTE: email, website, LinkedIn, Instagram, GitHub.

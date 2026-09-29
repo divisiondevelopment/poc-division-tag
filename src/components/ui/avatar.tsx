@@ -1,4 +1,6 @@
-import { type HTMLAttributes } from "react";
+"use client";
+
+import { useState, type HTMLAttributes } from "react";
 
 interface AvatarProps extends HTMLAttributes<HTMLDivElement> {
   src?: string;
@@ -16,6 +18,9 @@ const sizeClasses = {
 };
 
 export function Avatar({ src, alt, fallback, size = "md", className = "", imageClassName = "", ...props }: AvatarProps) {
+  const [failed, setFailed] = useState(false);
+  const showImage = Boolean(src) && !failed;
+
   return (
     <div
       className={[
@@ -25,9 +30,14 @@ export function Avatar({ src, alt, fallback, size = "md", className = "", imageC
       ].join(" ")}
       {...props}
     >
-      {src ? (
+      {showImage ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={alt ?? ""} className={`w-full h-full object-cover ${imageClassName}`} />
+        <img
+          src={src}
+          alt={alt ?? ""}
+          className={`w-full h-full object-cover ${imageClassName}`}
+          onError={() => setFailed(true)}
+        />
       ) : (
         <span className="font-semibold text-[var(--color-text-muted)] select-none">
           {fallback}
