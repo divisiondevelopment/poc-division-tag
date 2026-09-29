@@ -1,20 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { X } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
+import { visitorProfileUrl } from "@/lib/mock-profile";
 
 interface QrModalProps {
   onClose: () => void;
 }
 
 export function QrModal({ onClose }: QrModalProps) {
-  const [url, setUrl] = useState("");
-
-  useEffect(() => {
-    setUrl(window.location.href);
-  }, []);
-
   // Close on Escape
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -47,17 +42,13 @@ export function QrModal({ onClose }: QrModalProps) {
 
         {/* QR Code */}
         <div className="flex justify-center">
-          {url ? (
-            <QRCodeSVG
-              value={url}
-              size={208}
-              bgColor="#FFFFFF"
-              fgColor="#0A1730"
-              level="M"
-            />
-          ) : (
-            <div className="w-[208px] h-[208px] bg-[#F4F7FB] rounded animate-pulse" />
-          )}
+          <QRCodeSVG
+            value={visitorProfileUrl}
+            size={208}
+            bgColor="#FFFFFF"
+            fgColor="#0A1730"
+            level="M"
+          />
         </div>
 
         <p className="text-[11px] text-center text-[#7A90B0] mt-4 leading-snug">

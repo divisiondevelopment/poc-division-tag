@@ -1,6 +1,7 @@
 import type { UserProfile } from "@/types";
 
 export const profileUrl = "https://poc-division-tag.vercel.app";
+export const visitorProfileUrl = `${profileUrl}/?v=1`;
 
 export const mockProfile: UserProfile = {
   id: "tiago-roglio",

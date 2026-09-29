@@ -29,8 +29,9 @@ export function ContactExchangeModal({ profileName }: Props) {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  // Auto-open after 800ms, once per session
+  // Auto-open after 800ms, once per session, only in visitor mode (?v=1)
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("v") !== "1") return;
     if (sessionStorage.getItem(SESSION_KEY)) return;
     const t = setTimeout(() => {
       setOpen(true);

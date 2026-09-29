@@ -3,6 +3,7 @@
 import { useState, useEffect, type FormEvent } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { QRCodeSVG } from "qrcode.react";
+import { visitorProfileUrl } from "@/lib/mock-profile";
 
 interface Props {
   profileName: string;
@@ -34,17 +35,12 @@ export function ContactExchangeForm({
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [profileUrl, setProfileUrl] = useState("");
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = "";
     };
-  }, []);
-
-  useEffect(() => {
-    setProfileUrl(window.location.href);
   }, []);
 
   function handleSubmit(e: FormEvent) {
@@ -207,17 +203,13 @@ export function ContactExchangeForm({
             </div>
 
             <div className="bg-white rounded-2xl p-6 shadow-[0_4px_32px_rgba(10,23,48,0.08)]">
-              {profileUrl ? (
-                <QRCodeSVG
-                  value={profileUrl}
-                  size={192}
-                  bgColor="#FFFFFF"
-                  fgColor="#0A1730"
-                  level="M"
-                />
-              ) : (
-                <div className="w-48 h-48 bg-[var(--color-surface-elevated)] rounded animate-pulse" />
-              )}
+              <QRCodeSVG
+                value={visitorProfileUrl}
+                size={192}
+                bgColor="#FFFFFF"
+                fgColor="#0A1730"
+                level="M"
+              />
             </div>
 
             <p className="text-[#7A90B0] text-xs">
