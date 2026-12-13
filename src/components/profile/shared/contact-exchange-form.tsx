@@ -3,8 +3,8 @@
 import { useState, useEffect, type FormEvent } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "@phosphor-icons/react";
-import { ICON_SIZE, ctaClass, fieldClass, iconButtonClass, textLinkClass } from "@/components/profile/styles";
-import { PoweredBy } from "@/components/profile/profile-footer";
+import { ICON_SIZE, ctaClass, fieldClass, iconButtonClass, textLinkClass } from "@/components/profile/shared/styles";
+import { PoweredBy } from "@/components/profile/shared/profile-footer";
 import { trackEvent } from "@/lib/events";
 
 interface Props {

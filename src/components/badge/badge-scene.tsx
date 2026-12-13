@@ -16,6 +16,7 @@ import {
 } from "motion/react";
 import { IdentificationCardIcon, QrCodeIcon } from "@phosphor-icons/react";
 import { QRCodeSVG } from "qrcode.react";
+import { nbHyphen } from "@/components/profile/shared/format";
 import styles from "./badge.module.css";
 
 type Props = {
@@ -48,8 +49,6 @@ const SHADOW_DRIFT = 1.15; // a sombra gira 15% além do crachá → desloca-se 
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const QR_FG = "#0A1730";
-// Hífen não separável (U+2011) entre letras: "co-fundador" nunca quebra no hífen. Só na renderização.
-const nbHyphen = (s: string) => s.replace(/(\p{L})-(?=\p{L})/gu, "$1\u2011");
 
 export function BadgeScene({ name, role, company, companyLogo, avatar, qrUrl, className }: Props) {
   const reduce = useReducedMotion();

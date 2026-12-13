@@ -9,26 +9,11 @@ import {
   WhatsappLogoIcon,
 } from "@phosphor-icons/react";
 import type { UserProfile } from "@/types";
-import { ICON_SIZE, iconButtonClass } from "@/components/profile/styles";
+import { shareProfile } from "@/components/profile/shared/use-profile-actions";
+import { mapsUrl } from "@/components/profile/shared/format";
+import { ICON_SIZE, iconButtonClass } from "@/components/profile/shared/styles";
 
 type ShareProfile = Pick<UserProfile, "name" | "role" | "company">;
-
-async function shareProfile(profile: ShareProfile) {
-  const url = window.location.href;
-  if (typeof navigator.share === "function") {
-    try {
-      await navigator.share({
-        title: profile.name,
-        text: `${profile.role}${profile.company ? ` · ${profile.company}` : ""}`,
-        url,
-      });
-    } catch {
-      // dismissed by user — no action needed
-    }
-  } else {
-    await navigator.clipboard.writeText(url).catch(() => {});
-  }
-}
 
 export function ShareButton({ profile, className = "" }: { profile: ShareProfile; className?: string }) {
   return (
@@ -83,7 +68,7 @@ export function ActionRow({ profile }: { profile: Pick<UserProfile, "phone" | "e
       icon: <MapPinIcon {...ACTION_ICON} />,
       onPress: () =>
         window.open(
-          `https://maps.google.com/?q=${encodeURIComponent(profile.location!)}`,
+          mapsUrl(profile.location!),
           "_blank",
           "noopener,noreferrer",
         ),

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { profiles, profileUrl, visitorUrl } from "@/lib/mock-profile";
-import { ProfileCard } from "@/components/profile/profile-card";
-import { ContactExchangeModal } from "@/components/profile/contact-exchange-modal";
-import { EventTracker } from "@/components/profile/event-tracker";
-import { geist } from "@/fonts/geist";
+import { ProfileView } from "@/components/profile/profile-view";
+import { resolveStyle } from "@/components/profile/shared/resolve-style";
 
-type Props = { params: Promise<{ username: string }> };
+type Props = {
+  params: Promise<{ username: string }>;
+  searchParams: Promise<{ estilo?: string | string[] }>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
@@ -24,19 +25,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function UsernamePage({ params }: Props) {
+export default async function UsernamePage({ params, searchParams }: Props) {
   const { username } = await params;
+  const { estilo } = await searchParams;
   const profile = profiles[username];
   if (!profile) notFound();
-  const qr = visitorUrl(username);
 
   return (
-    <div
-      className={`${geist.variable} profile-root profile-bg relative min-h-screen overflow-x-clip`}
-    >
-      <ProfileCard profile={profile} page={username} qrUrl={qr} />
-      <ContactExchangeModal profileName={profile.name} page={username} />
-      <EventTracker page={username} />
-    </div>
+    <ProfileView
+      profile={profile}
+      page={username}
+      qrUrl={visitorUrl(username)}
+      style={resolveStyle(profile, typeof estilo === "string" ? estilo : undefined)}
+    />
   );
 }

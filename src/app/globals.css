@@ -72,6 +72,11 @@ body:has(.profile-root) {
   background-color: var(--color-ink);
 }
 
+html:has([data-style="cartao"]),
+body:has([data-style="cartao"]) {
+  background-color: #ffffff;
+}
+
 /* A variável --font-geist é criada pela classe do next/font no próprio .profile-root,
    então a família precisa ser resolvida aqui (um token no :root não a enxergaria). */
 .profile-root {

@@ -13,6 +13,8 @@ export const profiles: Record<string, UserProfile> = {
     role: "Desenvolvedor e co-fundador",
     company: "Division Development",
     companyLogo: "/mock/division-development.svg",
+    companyLogoDark: "/mock/division-development-dark.svg",
+    style: "cracha",
     bio: "Co-fundador da Division Development. Construo produtos digitais do primeiro commit até o ar.",
     avatar: "/avatars/avatar.jpg",
     phone: "555195829213",
@@ -31,6 +33,8 @@ export const profiles: Record<string, UserProfile> = {
     company: "Division Tag",
     bio: "Construindo produtos que as pessoas realmente amam usar.",
     avatar: "/avatars/bernardo.jpg",
+    style: "cartao",
+    coverImage: "/mock/cover-escritorio.svg",
     email: "beemesquitaa@gmail.com",
     phone: "5511999887766",
     website: "https://divisiontag.com",
@@ -52,6 +56,7 @@ export const profiles: Record<string, UserProfile> = {
     role: "",
     company: "Division Development",
     avatar: "/avatars/leonardo.jpg",
+    style: "cartao", // sem capa: testa o fallback em gradiente
     phone: "555195829213",
     website: "https://divisiondev.com.br",
     socialLinks: [

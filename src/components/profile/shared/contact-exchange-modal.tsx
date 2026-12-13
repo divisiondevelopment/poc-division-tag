@@ -2,7 +2,7 @@
 
 import { useState, useEffect, type FormEvent } from "react";
 import { CheckIcon, XIcon } from "@phosphor-icons/react";
-import { ICON_SIZE, ctaClass, fieldClass, iconButtonClass, textLinkClass } from "@/components/profile/styles";
+import { ICON_SIZE, ctaClass, fieldClass, iconButtonClass, textLinkClass } from "@/components/profile/shared/styles";
 import { trackEvent } from "@/lib/events";
 
 interface Props {

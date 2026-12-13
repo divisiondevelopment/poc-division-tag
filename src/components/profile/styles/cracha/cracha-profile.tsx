@@ -1,44 +1,18 @@
 "use client";
 
-import { useState } from "react";
 import { ArrowsLeftRightIcon, UserPlusIcon } from "@phosphor-icons/react";
 import { BadgeScene } from "@/components/badge/badge-scene";
-import { ActionRow, ShareButton } from "@/components/profile/action-grid";
-import { ContactList } from "@/components/profile/contact-list";
-import { SocialLinks } from "@/components/profile/social-links";
-import { ProfileFooter } from "@/components/profile/profile-footer";
-import { ContactExchangeForm } from "@/components/profile/contact-exchange-form";
-import { ICON_SIZE, ctaPrimaryClass, ctaSecondaryClass, sectionTitleClass } from "@/components/profile/styles";
+import { ActionRow, ShareButton } from "@/components/profile/styles/cracha/action-grid";
+import { ContactList } from "@/components/profile/styles/cracha/contact-list";
+import { SocialLinks } from "@/components/profile/styles/cracha/social-links";
+import { ProfileFooter } from "@/components/profile/shared/profile-footer";
+import { ContactExchangeForm } from "@/components/profile/shared/contact-exchange-form";
+import { ICON_SIZE, ctaPrimaryClass, ctaSecondaryClass, sectionTitleClass } from "@/components/profile/shared/styles";
+import { getInitials } from "@/components/profile/shared/format";
+import { useProfileActions } from "@/components/profile/shared/use-profile-actions";
 import type { UserProfile } from "@/types";
 
-function getInitials(name: string) {
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase();
-}
-
-function buildVCard(
-  profile: Pick<UserProfile, "name" | "role" | "company" | "email" | "phone" | "website">
-): string {
-  return [
-    "BEGIN:VCARD",
-    "VERSION:3.0",
-    `FN:${profile.name}`,
-    profile.company ? `ORG:${profile.company}` : null,
-    profile.role ? `TITLE:${profile.role}` : null,
-    profile.email ? `EMAIL:${profile.email}` : null,
-    profile.phone ? `TEL:+${profile.phone}` : null,
-    profile.website ? `URL:${profile.website}` : null,
-    "END:VCARD",
-  ]
-    .filter(Boolean)
-    .join("\r\n");
-}
-
-export function ProfileCard({
+export default function CrachaProfile({
   profile,
   page,
   qrUrl,
@@ -47,17 +21,7 @@ export function ProfileCard({
   page: string;
   qrUrl: string;
 }) {
-  const [showExchange, setShowExchange] = useState(false);
-
-  function handleSaveContact() {
-    const blob = new Blob([buildVCard(profile)], { type: "text/vcard;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${profile.name.replace(/\s+/g, "_")}.vcf`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
+  const { showExchange, openExchange, closeExchange, saveContact } = useProfileActions(profile);
 
   return (
     <>
@@ -68,7 +32,7 @@ export function ProfileCard({
           page={page}
           profileAvatar={profile.avatar}
           profileAvatarFallback={getInitials(profile.name)}
-          onBack={() => setShowExchange(false)}
+          onBack={closeExchange}
         />
       )}
 
@@ -92,11 +56,11 @@ export function ProfileCard({
 
           {/* Mesma largura do crachá (mobile: viewport − 32, máx. 400; desktop: 360) */}
           <div className="mx-auto mt-4 grid w-[min(calc(100vw-32px),400px)] grid-cols-2 gap-3 lg:w-[360px]">
-            <button type="button" onClick={() => setShowExchange(true)} className={ctaPrimaryClass}>
+            <button type="button" onClick={openExchange} className={ctaPrimaryClass}>
               <ArrowsLeftRightIcon size={ICON_SIZE} weight="bold" aria-hidden="true" />
               Trocar contato
             </button>
-            <button type="button" onClick={handleSaveContact} className={ctaSecondaryClass}>
+            <button type="button" onClick={saveContact} className={ctaSecondaryClass}>
               <UserPlusIcon size={ICON_SIZE} weight="bold" aria-hidden="true" />
               Salvar contato
             </button>

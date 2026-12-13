@@ -1,15 +1,10 @@
 import { CaretRightIcon, EnvelopeSimpleIcon, MapPinIcon, PhoneIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import type { UserProfile } from "@/types";
-import { blockClass } from "@/components/profile/styles";
+import { formatPhone, mapsUrl } from "@/components/profile/shared/format";
+import { blockClass } from "@/components/profile/shared/styles";
 
 const ICON = { size: 20, weight: "bold" } as const;
-
-/** 555195829213 → +55 (51) 9582-9213; fora do padrão BR, mostra só "+dígitos". */
-export function formatPhone(digits: string): string {
-  const m = /^55(\d{2})(\d{4,5})(\d{4})$/.exec(digits);
-  return m ? `+55 (${m[1]}) ${m[2]}-${m[3]}` : `+${digits}`;
-}
 
 type Row = { key: string; icon: ReactNode; text: string; href: string; external?: boolean };
 
@@ -25,7 +20,7 @@ export function ContactList({ profile }: { profile: Pick<UserProfile, "phone" | 
       key: "maps",
       icon: <MapPinIcon {...ICON} />,
       text: profile.location,
-      href: `https://maps.google.com/?q=${encodeURIComponent(profile.location)}`,
+      href: mapsUrl(profile.location),
       external: true,
     });
   if (!rows.length) return null;
