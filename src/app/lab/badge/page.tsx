@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { profiles, visitorUrl } from "@/lib/mock-profile";
-import { generalSans } from "@/fonts/general-sans";
+import { geist } from "@/fonts/geist";
 import { BadgeScene } from "@/components/badge/badge-scene";
 import styles from "./page.module.css";
 
@@ -15,7 +15,7 @@ export default function BadgeLabPage() {
   const profile = profiles[SLUG];
 
   return (
-    <div className={`${generalSans.variable} ${styles.root}`}>
+    <div className={`${geist.variable} ${styles.root}`}>
       {/* Cor do overscroll só nesta rota */}
       <style>{`html,body{background-color:#05080F}`}</style>
       <div className={styles.bg} aria-hidden="true" />

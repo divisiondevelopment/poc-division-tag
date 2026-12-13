@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Bricolage_Grotesque } from "next/font/google";
 import { WaitlistForm } from "./waitlist-form";
 
-// Bricolage só nesta página (saiu do layout raiz; o perfil usa General Sans).
+// Bricolage só nesta página (saiu do layout raiz; o perfil usa Geist).
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
   display: "swap",

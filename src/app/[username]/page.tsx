@@ -4,7 +4,7 @@ import { profiles, profileUrl, visitorUrl } from "@/lib/mock-profile";
 import { ProfileCard } from "@/components/profile/profile-card";
 import { ContactExchangeModal } from "@/components/profile/contact-exchange-modal";
 import { EventTracker } from "@/components/profile/event-tracker";
-import { generalSans } from "@/fonts/general-sans";
+import { geist } from "@/fonts/geist";
 
 type Props = { params: Promise<{ username: string }> };
 
@@ -32,7 +32,7 @@ export default async function UsernamePage({ params }: Props) {
 
   return (
     <div
-      className={`${generalSans.variable} profile-root profile-bg relative min-h-screen overflow-x-clip`}
+      className={`${geist.variable} profile-root profile-bg relative min-h-screen overflow-x-clip`}
     >
       <ProfileCard profile={profile} page={username} qrUrl={qr} />
       <ContactExchangeModal profileName={profile.name} page={username} />

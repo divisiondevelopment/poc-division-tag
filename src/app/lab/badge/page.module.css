@@ -2,7 +2,7 @@
 .root {
   position: relative;
   min-height: 100svh;
-  font-family: var(--font-general-sans), system-ui, sans-serif;
+  font-family: var(--font-geist), system-ui, sans-serif;
   color: #fff;
   -webkit-font-smoothing: antialiased;
 }

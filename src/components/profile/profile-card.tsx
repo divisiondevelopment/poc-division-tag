@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { UserPlusIcon } from "@phosphor-icons/react";
+import { ArrowsLeftRightIcon, UserPlusIcon } from "@phosphor-icons/react";
 import { BadgeScene } from "@/components/badge/badge-scene";
 import { ActionRow, ShareButton } from "@/components/profile/action-grid";
+import { ContactList } from "@/components/profile/contact-list";
 import { SocialLinks } from "@/components/profile/social-links";
 import { ProfileFooter } from "@/components/profile/profile-footer";
 import { ContactExchangeForm } from "@/components/profile/contact-exchange-form";
-import { ICON_SIZE, blockClass, ctaClass } from "@/components/profile/styles";
+import { ICON_SIZE, ctaPrimaryClass, ctaSecondaryClass, sectionTitleClass } from "@/components/profile/styles";
 import type { UserProfile } from "@/types";
 
 function getInitials(name: string) {
@@ -78,7 +79,7 @@ export function ProfileCard({
       />
 
       <div className="mx-auto w-full max-w-[960px] lg:grid lg:grid-cols-2 lg:items-start lg:gap-12 lg:px-8">
-        {/* Esquerda: cena do crachá (sticky no desktop; o cordão entra pelo topo da viewport) */}
+        {/* Esquerda: cena do crachá + CTAs (sticky no desktop; o cordão entra pelo topo da viewport) */}
         <div className="lg:sticky lg:top-0">
           <BadgeScene
             name={profile.name}
@@ -88,40 +89,49 @@ export function ProfileCard({
             avatar={profile.avatar}
             qrUrl={qrUrl}
           />
+
+          {/* Mesma largura do crachá (mobile: viewport − 32, máx. 400; desktop: 360) */}
+          <div className="mx-auto mt-4 grid w-[min(calc(100vw-32px),400px)] grid-cols-2 gap-3 lg:w-[360px]">
+            <button type="button" onClick={() => setShowExchange(true)} className={ctaPrimaryClass}>
+              <ArrowsLeftRightIcon size={ICON_SIZE} weight="bold" aria-hidden="true" />
+              Trocar contato
+            </button>
+            <button type="button" onClick={handleSaveContact} className={ctaSecondaryClass}>
+              <UserPlusIcon size={ICON_SIZE} weight="bold" aria-hidden="true" />
+              Salvar contato
+            </button>
+          </div>
         </div>
 
-        {/* Direita: ações, CTA, bio, links. No mobile o fim reserva espaço para o CTA fixo
-            (16 margem + 56 CTA + 24 respiro + safe-area). lg:pt alinha com o topo do crachá
+        {/* Direita: ações, sobre, redes, contato. lg:pt alinha com o topo do crachá
             (cordão 140 + pendurada 58). */}
-        <div className="mx-auto mt-8 flex w-full max-w-[432px] flex-col gap-6 px-4 pb-[calc(96px+env(safe-area-inset-bottom))] lg:mx-0 lg:mt-0 lg:max-w-none lg:px-0 lg:pb-12 lg:pt-[198px]">
-          <ActionRow
-            profile={{ phone: profile.phone, email: profile.email, location: profile.location }}
-            onExchange={() => setShowExchange(true)}
-          />
+        <div className="mx-auto mt-8 flex w-full max-w-[432px] flex-col gap-8 px-4 pb-[calc(48px+env(safe-area-inset-bottom))] lg:mx-0 lg:mt-0 lg:max-w-none lg:px-0 lg:pb-12 lg:pt-[198px]">
+          <ActionRow profile={{ phone: profile.phone, email: profile.email, location: profile.location }} />
 
-          {/* CTA dominante: fixo no rodapé da viewport no mobile (no tablet, na largura da coluna e do crachá: 432 − 2×16), em fluxo no desktop */}
-          <button
-            type="button"
-            onClick={handleSaveContact}
-            className={`${ctaClass} fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-30 md:inset-x-auto md:left-1/2 md:w-[400px] md:-translate-x-1/2 lg:static lg:w-full lg:translate-x-0`}
-          >
-            <UserPlusIcon size={ICON_SIZE} weight="fill" />
-            Salvar contato
-          </button>
+          {profile.bio && (
+            <section className="flex flex-col gap-3">
+              <h2 className={sectionTitleClass}>Sobre</h2>
+              <p className="text-body text-ice-85">{profile.bio}</p>
+            </section>
+          )}
 
-          {profile.bio && <p className={`${blockClass} p-5 text-body text-ice-85`}>{profile.bio}</p>}
+          {profile.socialLinks.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <h2 className={sectionTitleClass}>Redes</h2>
+              <SocialLinks links={profile.socialLinks} />
+            </section>
+          )}
 
-          <SocialLinks links={profile.socialLinks} />
+          {(profile.phone || profile.email || profile.location) && (
+            <section className="flex flex-col gap-3">
+              <h2 className={sectionTitleClass}>Contato</h2>
+              <ContactList profile={{ phone: profile.phone, email: profile.email, location: profile.location }} />
+            </section>
+          )}
 
           <ProfileFooter className="pt-2" />
         </div>
       </div>
-
-      {/* Esmaecimento atrás do CTA fixo (mobile) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[calc(104px+env(safe-area-inset-bottom))] bg-gradient-to-t from-ink via-ink/80 to-transparent lg:hidden"
-      />
     </>
   );
 }

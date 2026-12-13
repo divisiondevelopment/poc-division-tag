@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import {
-  ArrowsLeftRightIcon,
   EnvelopeSimpleIcon,
   MapPinIcon,
   PhoneIcon,
@@ -55,16 +54,10 @@ const circleClass =
   "flex size-14 items-center justify-center rounded-full bg-surface-opaque text-white transition-[background-color,transform] group-hover:bg-surface-opaque-hover group-active:scale-95";
 
 /**
- * Linha de ações em círculo. Ordem: WhatsApp, Ligar, E-mail, Trocar (+ Maps, se houver local).
+ * Linha de ações em círculo. Ordem: WhatsApp, Ligar, E-mail (+ Maps, se houver local).
  * Só renderiza as que têm dado.
  */
-export function ActionRow({
-  profile,
-  onExchange,
-}: {
-  profile: Pick<UserProfile, "phone" | "email" | "location">;
-  onExchange: () => void;
-}) {
+export function ActionRow({ profile }: { profile: Pick<UserProfile, "phone" | "email" | "location"> }) {
   const actions: Action[] = [];
   if (profile.phone) {
     actions.push({
@@ -83,7 +76,6 @@ export function ActionRow({
       href: `mailto:${profile.email}`,
     });
   }
-  actions.push({ key: "exchange", label: "Trocar", icon: <ArrowsLeftRightIcon {...ACTION_ICON} />, onPress: onExchange });
   if (profile.location) {
     actions.push({
       key: "maps",
@@ -98,7 +90,7 @@ export function ActionRow({
     });
   }
 
-  // 4 ou menos: centralizadas com espaço fixo; 5: distribuídas na largura.
+    if (!actions.length) return null;
   const layout = actions.length > 4 ? "justify-between" : "justify-center gap-4";
 
   return (

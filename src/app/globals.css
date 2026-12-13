@@ -35,7 +35,7 @@
   --color-line-soft: rgb(221 232 249 / 0.08);
   --color-scrim: rgb(10 23 48 / 0.7);
 
-  /* ── Perfil: tipografia (General Sans em tudo; a família vem de .profile-root) ── */
+  /* ── Perfil: tipografia (Geist em tudo; a família vem de .profile-root) ── */
   --text-role: 1.125rem;
   --text-role--line-height: 1.4;
   --text-body: 0.9375rem;
@@ -72,10 +72,10 @@ body:has(.profile-root) {
   background-color: var(--color-ink);
 }
 
-/* A variável --font-general-sans é criada pela classe do next/font no próprio .profile-root,
+/* A variável --font-geist é criada pela classe do next/font no próprio .profile-root,
    então a família precisa ser resolvida aqui (um token no :root não a enxergaria). */
 .profile-root {
-  font-family: var(--font-general-sans), system-ui, sans-serif;
+  font-family: var(--font-geist), system-ui, sans-serif;
   color: var(--color-ice);
 }
 

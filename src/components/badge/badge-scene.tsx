@@ -35,7 +35,7 @@ const CALM = { type: "spring", stiffness: 300, damping: 40, mass: 1 } as const;
 const INTRO_VELOCITY = 67; // °/s → pico teórico de ~4° em ~120 ms
 const INTRO_DELAY = 250; // ms
 const TAP_SLOP = 6; // px antes de considerar arraste
-const MAX_ANGLE = 16; // ° (teto; em telas estreitas o limite efetivo é menor, ver viewportMaxAngle)
+const MAX_ANGLE = 10; // °, em todas as larguras
 const SCROLL_GAIN = 0.004; // ° por px/s
 const MAX_SCROLL_TILT = 4; // °
 
@@ -45,27 +45,6 @@ const YAW_GAIN = 0.04; // ° de yaw por °/s
 const SHEEN_MAX = 0.25; // opacidade máxima do reflexo (0 em repouso)
 const SHEEN_FULL_AT = 200; // °/s para intensidade total
 const SHADOW_DRIFT = 1.15; // a sombra gira 15% além do crachá → desloca-se mais na horizontal
-
-// Maior ângulo (≤ MAX_ANGLE) em que o canto inferior do crachá, girando em torno do pivô,
-// ainda fica dentro do viewport: |x| = (w/2)·cosθ + H·sinθ ≤ folga lateral do pivô.
-function viewportMaxAngle(pivot: DOMRect): number {
-  const room = Math.min(pivot.left + pivot.width / 2, window.innerWidth - (pivot.left + pivot.width / 2));
-  const w = pivot.width;
-  const h = pivot.height;
-  const reach = (deg: number) => {
-    const t = (deg * Math.PI) / 180;
-    return (w / 2) * Math.cos(t) + h * Math.sin(t);
-  };
-  if (reach(MAX_ANGLE) <= room) return MAX_ANGLE;
-  let lo = 0;
-  let hi = MAX_ANGLE;
-  for (let i = 0; i < 20; i++) {
-    const mid = (lo + hi) / 2;
-    if (reach(mid) <= room) lo = mid;
-    else hi = mid;
-  }
-  return lo;
-}
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const QR_FG = "#0A1730";
@@ -129,9 +108,7 @@ export function BadgeScene({ name, role, company, companyLogo, avatar, qrUrl, cl
 
   // ── Arraste / toque ──
   const pivotRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ id: number; x0: number; a0: number; L: number; max: number; moved: boolean } | null>(
-    null,
-  );
+  const drag = useRef<{ id: number; x0: number; a0: number; L: number; moved: boolean } | null>(null);
 
   // ── Swing de entrada ──
   const introDone = useRef(false);
@@ -142,10 +119,7 @@ export function BadgeScene({ name, role, company, companyLogo, avatar, qrUrl, cl
     const t = window.setTimeout(() => {
       introDone.current = true;
       if (drag.current) return;
-      // Em telas estreitas o impulso é reduzido para o pico (≈ velocidade × 0,06) caber no viewport.
-      const pr = pivotRef.current?.getBoundingClientRect();
-      const fit = pr ? Math.min(1, viewportMaxAngle(pr) / 4) : 1;
-      anim.current = animate(angle, 0, { ...SWING, velocity: INTRO_VELOCITY * fit });
+      anim.current = animate(angle, 0, { ...SWING, velocity: INTRO_VELOCITY });
     }, INTRO_DELAY);
     return () => window.clearTimeout(t);
   }, [reduce, angle]);
@@ -166,14 +140,12 @@ export function BadgeScene({ name, role, company, companyLogo, avatar, qrUrl, cl
 
   function onPointerDown(e: PointerEvent<HTMLDivElement>) {
     if (e.button !== 0) return;
-    const pr = pivotRef.current?.getBoundingClientRect();
-    const top = pr?.top ?? 0;
+    const top = pivotRef.current?.getBoundingClientRect().top ?? 0;
     drag.current = {
       id: e.pointerId,
       x0: e.clientX,
       a0: angle.get(),
       L: Math.max(80, e.clientY - top),
-      max: pr ? viewportMaxAngle(pr) : MAX_ANGLE,
       moved: false,
     };
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -190,7 +162,7 @@ export function BadgeScene({ name, role, company, companyLogo, avatar, qrUrl, cl
     }
     // Pivô no mosquetão: o ponto agarrado acompanha o dedo na horizontal.
     const a = d.a0 - (Math.atan2(dx, d.L) * 180) / Math.PI;
-    angle.set(clamp(a, -d.max, d.max));
+    angle.set(clamp(a, -MAX_ANGLE, MAX_ANGLE));
   }
 
   function onPointerUp(e: PointerEvent<HTMLDivElement>) {
@@ -241,21 +213,26 @@ export function BadgeScene({ name, role, company, companyLogo, avatar, qrUrl, cl
                   transition={fade}
                 >
                   <m.div className={styles.sheen} style={{ x: sheenX, opacity: sheenOpacity }} />
-                  <div className={`${styles.content} ${styles.frontContent}`}>
-                    <div className={styles.topRow}>
-                      <div className={styles.photo}>
-                        {avatar && (
-                          <Image
-                            src={avatar}
-                            alt={name}
-                            width={88}
-                            height={88}
-                            priority
-                            draggable={false}
-                            className={styles.photoImg}
-                          />
-                        )}
-                      </div>
+                  <div className={styles.frontContent}>
+                    {/* Foto sangrando em cima, à esquerda e embaixo; o raio vem do overflow da face */}
+                    <div className={styles.photoCol}>
+                      {avatar && (
+                        <Image
+                          src={avatar}
+                          alt={name}
+                          fill
+                          sizes="(min-width: 1024px) 144px, 160px"
+                          priority
+                          draggable={false}
+                          className={styles.photoImg}
+                        />
+                      )}
+                    </div>
+                    <div className={styles.infoCol}>
+                      <h1 className={styles.name}>{name}</h1>
+                      <p className={styles.desc}>
+                        {role ? `${nbHyphen(role)} na ${nbHyphen(company)}` : nbHyphen(company)}
+                      </p>
                       {companyLogo && (
                         // eslint-disable-next-line @next/next/no-img-element -- SVG de marca, sem otimização
                         <img
@@ -266,22 +243,6 @@ export function BadgeScene({ name, role, company, companyLogo, avatar, qrUrl, cl
                         />
                       )}
                     </div>
-
-                    {/* Altura pelo conteúdo: espaçamentos fixos, sem espaço flexível */}
-                    <h1 className={styles.name}>{name}</h1>
-
-                    <dl className={`${styles.fields} ${role ? "" : styles.fieldsSingle}`}>
-                      {role && (
-                        <div>
-                          <dt className={styles.label}>Cargo</dt>
-                          <dd className={styles.value}>{nbHyphen(role)}</dd>
-                        </div>
-                      )}
-                      <div>
-                        <dt className={styles.label}>Empresa</dt>
-                        <dd className={styles.value}>{nbHyphen(company)}</dd>
-                      </div>
-                    </dl>
                   </div>
                 </m.section>
 
