@@ -1,10 +1,9 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  /* ── Legado: ainda usado por /division-tag e por components/ui/* ── */
+  /* ── Legado: body e /division-tag ── */
   --color-background: #f4f7fb;
   --color-surface: #ffffff;
   --color-surface-elevated: #eef2fb;

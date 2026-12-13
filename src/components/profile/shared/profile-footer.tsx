@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export function PoweredBy({ className = "" }: { className?: string }) {
   return (
     <p className={`text-caption text-ice-50 ${className}`}>
@@ -18,12 +20,12 @@ export function ProfileFooter({ className = "" }: { className?: string }) {
   return (
     <footer className={`flex flex-col items-center gap-2 text-center ${className}`}>
       <PoweredBy />
-      <a
+      <Link
         href="/division-tag"
         className="text-caption text-ice-50 no-underline transition-colors hover:text-ice hover:underline"
       >
         O que é o Division Tag?
-      </a>
+      </Link>
     </footer>
   );
 }
