@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { GithubLogoIcon, GlobeIcon, InstagramLogoIcon, LinkedinLogoIcon } from "@phosphor-icons/react";
 import type { SocialLink } from "@/types";
-import { ICON_SIZE, blockClass } from "@/components/profile/styles";
+import { blockClass } from "@/components/profile/styles";
 
-const ICON = { size: ICON_SIZE, weight: "fill" } as const;
+// Marcas na lista: traço "bold" 18px dentro do círculo de 36px (as ações em círculo seguem "fill").
+const ICON = { size: 18, weight: "bold" } as const;
 
 const PLATFORM_ICONS: Record<string, ReactNode> = {
   linkedin: <LinkedinLogoIcon {...ICON} />,
