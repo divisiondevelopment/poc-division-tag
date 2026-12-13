@@ -22,10 +22,7 @@
   /* 128: comprimento mínimo para "DIVISION" (~100px) aparecer inteiro acima da ponteira */
   --strap: 128px;
   --card-w: min(72vw, 280px);
-  /* v3: altura = retrato 3:4 na largura útil + parte fixa (rótulo, nome em até 2 linhas,
-     campos, selo, rodapé e espaçamentos; medida no pior caso, ver relatório) */
-  --card-fixed: 290px;
-  --card-h: calc((var(--card-w) - 2 * var(--pad)) * 4 / 3 + var(--card-fixed));
+  --card-h: calc(var(--card-w) / 0.68); /* proporção fixa 0,68 */
   --hang: 58px; /* distância do pivô ao topo do crachá */
   --pad: 24px;
 
@@ -226,23 +223,30 @@
   color: var(--c-ice-60);
 }
 
-.portrait {
+.topRow {
+  margin-top: 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.photo {
   position: relative;
-  margin-top: 14px;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  border-radius: 14px;
+  width: 96px;
+  height: 96px;
+  border-radius: 18px;
   overflow: hidden;
   background: rgb(255 255 255 / 0.04);
-  box-shadow: inset 0 0 0 1px var(--c-line-12);
 }
-.portraitImg {
+.photoImg {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: center top;
   -webkit-user-drag: none;
 }
-/* a borda fica por cima da foto */
-.portrait::after {
+/* borda por cima da foto */
+.photo::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -251,12 +255,16 @@
   pointer-events: none;
 }
 
+/* margin-top:auto: a sobra de altura fica entre a foto e o nome */
 .name {
-  margin-top: 14px;
-  font-size: 30px;
-  line-height: 1.1;
+  margin-top: auto;
+  padding-top: 16px;
+  /* 4px dentro da área do line-clamp para os descendentes (g, q, p) não serem aparados */
+  padding-bottom: 4px;
+  font-size: 34px;
+  line-height: 1.08;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: #fff;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -265,10 +273,8 @@
   text-wrap: balance;
 }
 
-/* campos ancorados embaixo; sobra de altura fica entre nome e campos */
 .fields {
-  margin-top: auto;
-  padding-top: 12px;
+  margin-top: 12px; /* + 4px de padding do nome = 16px da linha do nome aos rótulos */
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   column-gap: 16px;
@@ -296,14 +302,10 @@
   overflow: hidden;
 }
 
-/* Selo holográfico: quadrado 28px raio 6, canto inferior direito acima do rodapé.
+/* Selo holográfico: quadrado 28px raio 6, canto superior direito, alinhado ao topo da foto.
    A lâmina cônica é maior que o quadrado e só gira/desliza (transform), sem repintura. */
-.sealRow {
-  margin-top: 12px;
-  display: flex;
-  justify-content: flex-end;
-}
 .seal {
+  flex: none;
   position: relative;
   width: 28px;
   height: 28px;

@@ -233,20 +233,27 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
                       Division
                     </p>
 
-                    <div className={styles.portrait}>
-                      {avatar && (
-                        <Image
-                          src={avatar}
-                          alt={name}
-                          fill
-                          sizes="(min-width: 1024px) 252px, 72vw"
-                          priority
-                          draggable={false}
-                          className={styles.portraitImg}
-                        />
-                      )}
+                    {/* Foto 96 à esquerda; selo holográfico alinhado ao topo da foto, à direita */}
+                    <div className={styles.topRow}>
+                      <div className={styles.photo}>
+                        {avatar && (
+                          <Image
+                            src={avatar}
+                            alt={name}
+                            width={96}
+                            height={96}
+                            priority
+                            draggable={false}
+                            className={styles.photoImg}
+                          />
+                        )}
+                      </div>
+                      <m.div className={styles.seal} style={{ opacity: sealOpacity }} aria-hidden="true">
+                        <m.div className={styles.sealFoil} style={{ rotate: sealRotate, x: sealX }} />
+                      </m.div>
                     </div>
 
+                    {/* Nome e campos ancorados acima do rodapé; a sobra fica entre a foto e o nome */}
                     <h1 className={styles.name}>{name}</h1>
 
                     <dl className={`${styles.fields} ${role ? "" : styles.fieldsSingle}`}>
@@ -261,12 +268,6 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
                         <dd className={styles.value}>{company}</dd>
                       </div>
                     </dl>
-
-                    <div className={styles.sealRow} aria-hidden="true">
-                      <m.div className={styles.seal} style={{ opacity: sealOpacity }}>
-                        <m.div className={styles.sealFoil} style={{ rotate: sealRotate, x: sealX }} />
-                      </m.div>
-                    </div>
 
                     <BadgeFooter />
                   </div>
