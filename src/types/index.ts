@@ -9,6 +9,7 @@ export interface UserProfile {
   name: string;
   role: string;
   company: string;
+  companyLogo?: string;
   bio?: string;
   avatar?: string;
   email?: string;

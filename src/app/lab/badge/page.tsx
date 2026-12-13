@@ -25,6 +25,7 @@ export default function BadgeLabPage() {
           name={profile.name}
           role={profile.role}
           company={profile.company}
+          companyLogo={profile.companyLogo}
           avatar={profile.avatar}
           qrUrl={visitorUrl(SLUG)}
         />

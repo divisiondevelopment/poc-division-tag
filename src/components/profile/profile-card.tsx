@@ -84,6 +84,7 @@ export function ProfileCard({
             name={profile.name}
             role={profile.role}
             company={profile.company}
+            companyLogo={profile.companyLogo}
             avatar={profile.avatar}
             qrUrl={qrUrl}
           />

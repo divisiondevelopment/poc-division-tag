@@ -22,6 +22,7 @@ type Props = {
   name: string;
   role: string;
   company: string;
+  companyLogo?: string;
   avatar?: string;
   qrUrl: string;
   className?: string;
@@ -31,12 +32,12 @@ type Props = {
 const SWING = { type: "spring", stiffness: 120, damping: 7, mass: 1 } as const;
 // Sem oscilação (prefers-reduced-motion): criticamente amortecida.
 const CALM = { type: "spring", stiffness: 300, damping: 40, mass: 1 } as const;
-const INTRO_VELOCITY = 140; // °/s → pico teórico de ~8,4° em ~120 ms
+const INTRO_VELOCITY = 67; // °/s → pico teórico de ~4° em ~120 ms
 const INTRO_DELAY = 250; // ms
 const TAP_SLOP = 6; // px antes de considerar arraste
-const MAX_ANGLE = 38; // °
+const MAX_ANGLE = 16; // ° (teto; em telas estreitas o limite efetivo é menor, ver viewportMaxAngle)
 const SCROLL_GAIN = 0.004; // ° por px/s
-const MAX_SCROLL_TILT = 7; // °
+const MAX_SCROLL_TILT = 4; // °
 
 // v2: profundidade derivada da velocidade angular (não altera a física acima)
 const MAX_YAW = 6; // ° de rotateY
@@ -45,10 +46,33 @@ const SHEEN_MAX = 0.25; // opacidade máxima do reflexo (0 em repouso)
 const SHEEN_FULL_AT = 200; // °/s para intensidade total
 const SHADOW_DRIFT = 1.15; // a sombra gira 15% além do crachá → desloca-se mais na horizontal
 
+// Maior ângulo (≤ MAX_ANGLE) em que o canto inferior do crachá, girando em torno do pivô,
+// ainda fica dentro do viewport: |x| = (w/2)·cosθ + H·sinθ ≤ folga lateral do pivô.
+function viewportMaxAngle(pivot: DOMRect): number {
+  const room = Math.min(pivot.left + pivot.width / 2, window.innerWidth - (pivot.left + pivot.width / 2));
+  const w = pivot.width;
+  const h = pivot.height;
+  const reach = (deg: number) => {
+    const t = (deg * Math.PI) / 180;
+    return (w / 2) * Math.cos(t) + h * Math.sin(t);
+  };
+  if (reach(MAX_ANGLE) <= room) return MAX_ANGLE;
+  let lo = 0;
+  let hi = MAX_ANGLE;
+  for (let i = 0; i < 20; i++) {
+    const mid = (lo + hi) / 2;
+    if (reach(mid) <= room) lo = mid;
+    else hi = mid;
+  }
+  return lo;
+}
+
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const QR_FG = "#0A1730";
+// Hífen não separável (U+2011) entre letras: "co-fundador" nunca quebra no hífen. Só na renderização.
+const nbHyphen = (s: string) => s.replace(/(\p{L})-(?=\p{L})/gu, "$1\u2011");
 
-export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Props) {
+export function BadgeScene({ name, role, company, companyLogo, avatar, qrUrl, className }: Props) {
   const reduce = useReducedMotion();
   const reduceRef = useRef(reduce);
   useEffect(() => {
@@ -105,7 +129,9 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
 
   // ── Arraste / toque ──
   const pivotRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ id: number; x0: number; a0: number; L: number; moved: boolean } | null>(null);
+  const drag = useRef<{ id: number; x0: number; a0: number; L: number; max: number; moved: boolean } | null>(
+    null,
+  );
 
   // ── Swing de entrada ──
   const introDone = useRef(false);
@@ -116,7 +142,10 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
     const t = window.setTimeout(() => {
       introDone.current = true;
       if (drag.current) return;
-      anim.current = animate(angle, 0, { ...SWING, velocity: INTRO_VELOCITY });
+      // Em telas estreitas o impulso é reduzido para o pico (≈ velocidade × 0,06) caber no viewport.
+      const pr = pivotRef.current?.getBoundingClientRect();
+      const fit = pr ? Math.min(1, viewportMaxAngle(pr) / 4) : 1;
+      anim.current = animate(angle, 0, { ...SWING, velocity: INTRO_VELOCITY * fit });
     }, INTRO_DELAY);
     return () => window.clearTimeout(t);
   }, [reduce, angle]);
@@ -137,12 +166,14 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
 
   function onPointerDown(e: PointerEvent<HTMLDivElement>) {
     if (e.button !== 0) return;
-    const top = pivotRef.current?.getBoundingClientRect().top ?? 0;
+    const pr = pivotRef.current?.getBoundingClientRect();
+    const top = pr?.top ?? 0;
     drag.current = {
       id: e.pointerId,
       x0: e.clientX,
       a0: angle.get(),
       L: Math.max(80, e.clientY - top),
+      max: pr ? viewportMaxAngle(pr) : MAX_ANGLE,
       moved: false,
     };
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -159,7 +190,7 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
     }
     // Pivô no mosquetão: o ponto agarrado acompanha o dedo na horizontal.
     const a = d.a0 - (Math.atan2(dx, d.L) * 180) / Math.PI;
-    angle.set(clamp(a, -MAX_ANGLE, MAX_ANGLE));
+    angle.set(clamp(a, -d.max, d.max));
   }
 
   function onPointerUp(e: PointerEvent<HTMLDivElement>) {
@@ -225,6 +256,15 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
                           />
                         )}
                       </div>
+                      {companyLogo && (
+                        // eslint-disable-next-line @next/next/no-img-element -- SVG de marca, sem otimização
+                        <img
+                          src={companyLogo}
+                          alt={`Logo ${company}`}
+                          draggable={false}
+                          className={styles.companyLogo}
+                        />
+                      )}
                     </div>
 
                     {/* Altura pelo conteúdo: espaçamentos fixos, sem espaço flexível */}
@@ -234,12 +274,12 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
                       {role && (
                         <div>
                           <dt className={styles.label}>Cargo</dt>
-                          <dd className={styles.value}>{role}</dd>
+                          <dd className={styles.value}>{nbHyphen(role)}</dd>
                         </div>
                       )}
                       <div>
                         <dt className={styles.label}>Empresa</dt>
-                        <dd className={styles.value}>{company}</dd>
+                        <dd className={styles.value}>{nbHyphen(company)}</dd>
                       </div>
                     </dl>
                   </div>
