@@ -1,0 +1,311 @@
+/* Protótipo isolado: tokens locais da rota /lab/badge */
+.root {
+  --c-brand: #174ebc;
+  --c-brand-deep: #194184;
+  --c-navy: #0a1730;
+  --c-ink: #05080f;
+  --c-highlight: #9eccfa;
+  --c-white-75: rgb(255 255 255 / 0.75);
+  --c-white-60: rgb(255 255 255 / 0.6);
+
+  --strap: 112px;
+  --card-w: min(72vw, 280px);
+  --card-h: calc(var(--card-w) / 0.68);
+  --hang: 46px; /* distância do pivô ao topo do crachá */
+
+  position: relative;
+  min-height: 100svh;
+  font-family: var(--font-general-sans), system-ui, sans-serif;
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 1024px) {
+  .root {
+    --strap: 140px;
+    --card-w: 300px;
+  }
+}
+
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, var(--c-brand) 0%, var(--c-navy) 40%, var(--c-ink) 100%);
+}
+
+/* ── Cena ── */
+.hero {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 48px;
+}
+
+.pivot {
+  position: relative;
+  margin-top: var(--strap);
+  width: var(--card-w);
+  height: calc(var(--hang) + var(--card-h));
+}
+
+/* Cordão: sai do topo da viewport e termina no pivô */
+.strap {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  left: calc(50% - 14px);
+  width: 28px;
+  height: calc(var(--strap) + 4px);
+  overflow: hidden;
+  transform-origin: 50% 0;
+  will-change: transform;
+  z-index: 2;
+}
+.strap svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+/* Grupo que balança: mosquetão + crachá, pivô no topo */
+.swing {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+  will-change: transform;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.swing:active {
+  cursor: grabbing;
+}
+
+.carabiner {
+  position: absolute;
+  top: -6px;
+  left: calc(50% - 17px);
+  width: 34px;
+  height: 74px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.stage {
+  position: absolute;
+  top: var(--hang);
+  left: 0;
+  width: var(--card-w);
+  height: var(--card-h);
+  perspective: 1100px;
+  z-index: 1;
+}
+
+.shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  box-shadow:
+    0 28px 60px rgb(0 0 0 / 0.45),
+    0 8px 18px rgb(0 0 0 / 0.25);
+  pointer-events: none;
+}
+
+.flipper {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Face com furo (slot) recortado por máscara */
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  -webkit-mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='12'%3E%3Crect width='46' height='12' rx='6'/%3E%3C/svg%3E"),
+    linear-gradient(#000 0 0);
+  -webkit-mask-size: 46px 12px, 100% 100%;
+  -webkit-mask-position: 50% 14px, 0 0;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-composite: xor;
+  mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='12'%3E%3Crect width='46' height='12' rx='6'/%3E%3C/svg%3E"),
+    linear-gradient(#000 0 0);
+  mask-size: 46px 12px, 100% 100%;
+  mask-position: 50% 14px, 0 0;
+  mask-repeat: no-repeat;
+  mask-composite: exclude;
+}
+.front {
+  background: linear-gradient(160deg, var(--c-brand-deep) 0%, var(--c-brand) 100%);
+}
+.back {
+  background: linear-gradient(160deg, var(--c-navy) 0%, var(--c-brand-deep) 100%);
+}
+.back3d {
+  transform: rotateY(180deg);
+}
+
+.pattern {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sheen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 220%;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgb(255 255 255 / 0.14) 47%,
+    rgb(255 255 255 / 0.04) 53%,
+    transparent 62%
+  );
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+
+.content {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 52px 20px 20px;
+  text-align: center;
+}
+
+.avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+  object-fit: cover;
+  object-position: top;
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.22);
+  -webkit-user-drag: none;
+}
+
+.name {
+  margin-top: 20px;
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.meta {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 400;
+  color: var(--c-white-75);
+}
+
+.wordmark {
+  margin-top: auto;
+  width: 100%;
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--c-white-75);
+}
+
+.qrFrame {
+  margin-top: 8px;
+  width: 74%;
+  padding: 12px;
+  border-radius: 16px;
+  background: #fff;
+}
+.qrFrame svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.caption {
+  margin-top: 16px;
+  max-width: 22ch;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--c-white-75);
+}
+
+.iconButton {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+.iconButton:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+.iconButton:focus-visible {
+  outline: 2px solid var(--c-highlight);
+  outline-offset: 2px;
+}
+
+.hint {
+  margin-top: 20px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--c-white-60);
+}
+
+/* ── Notas do lab (dá altura para testar a oscilação no scroll) ── */
+.notes {
+  position: relative;
+  z-index: 1;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px 24px 96px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--c-white-75);
+}
+.notes h2 {
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-white-60);
+}
+.notes li + li {
+  margin-top: 8px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
