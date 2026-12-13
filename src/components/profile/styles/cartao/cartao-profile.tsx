@@ -57,6 +57,7 @@ export default function CartaoProfile({ profile, page }: { profile: UserProfile;
           profileAvatar={profile.avatar}
           profileAvatarFallback={getInitials(profile.name)}
           onBack={closeExchange}
+          variant="light"
         />
       )}
 

@@ -27,7 +27,11 @@ export function ProfileView({
 }) {
   const shared = (
     <>
-      <ContactExchangeModal profileName={profile.name} page={page} />
+      <ContactExchangeModal
+        profileName={profile.name}
+        page={page}
+        variant={style === "cartao" ? "light" : "dark"}
+      />
       <EventTracker page={page} />
     </>
   );

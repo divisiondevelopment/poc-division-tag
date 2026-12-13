@@ -34,7 +34,7 @@ export const profiles: Record<string, UserProfile> = {
     bio: "Construindo produtos que as pessoas realmente amam usar.",
     avatar: "/avatars/bernardo.jpg",
     style: "cartao",
-    coverImage: "/mock/cover-escritorio.svg",
+    coverImage: "/mock/cover-escritorio.jpg",
     email: "beemesquitaa@gmail.com",
     phone: "5511999887766",
     website: "https://divisiontag.com",
