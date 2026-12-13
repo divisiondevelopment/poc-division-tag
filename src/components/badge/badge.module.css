@@ -19,9 +19,9 @@
   --strap: 128px;
   /* mobile: viewport − 32px (16px de cada lado, alinhado com bio/links/CTA), máx. 400px.
      A altura vem do conteúdo da frente; o verso usa a mesma caixa. */
-  --card-w: min(calc(100vw - 32px), 400px);
+  --card-w: min(calc(100vw - 2 * var(--gutter)), 400px);
   --hang: 58px; /* distância do pivô ao topo do crachá */
-  --pad: 24px;
+  --pad: var(--space-6);
 
   display: flex;
   flex-direction: column;
@@ -184,7 +184,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 28px var(--pad) var(--pad);
+  padding: var(--pad);
 }
 .backContent {
   height: 100%;
@@ -214,11 +214,12 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 36px 20px 20px;
+  /* topo 32: o texto começa abaixo do furo (y 14–26) */
+  padding: var(--space-7) var(--card-pad) var(--card-pad);
 }
 .name {
   /* 3px de folga dentro do line-clamp para os descendentes (g, q) com line-height 1 */
-  padding-bottom: 3px;
+  padding-bottom: var(--space-1);
   font-size: 28px;
   line-height: 1;
   font-weight: 800;
@@ -231,7 +232,7 @@
   overflow-wrap: break-word;
 }
 .desc {
-  margin-top: 8px;
+  margin-top: var(--gap-group);
   font-size: 14px;
   line-height: 1.4;
   font-weight: 400;
@@ -246,7 +247,7 @@
   display: block;
   align-self: flex-start;
   margin-top: auto;
-  padding-top: 16px;
+  padding-top: var(--space-4);
   box-sizing: content-box;
   height: 24px;
   max-width: 100%;
@@ -272,7 +273,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-block: 8px;
+  padding-block: var(--space-2);
 }
 .qrFrame {
   flex: 1 1 0;
@@ -280,7 +281,7 @@
   max-height: 232px;
   max-width: 100%;
   aspect-ratio: 1;
-  padding: 12px;
+  padding: var(--space-3);
   border-radius: 16px;
   background: #fff;
 }
@@ -291,7 +292,7 @@
 }
 .caption {
   flex: none;
-  margin-top: 16px;
+  margin-top: var(--space-4);
   font-size: 15px;
   line-height: 1.4;
   color: var(--c-ice-90);
@@ -300,7 +301,7 @@
 
 /* ── Chip abaixo do crachá ── */
 .controls {
-  margin-top: 24px;
+  margin-top: var(--gap-between);
   display: flex;
   justify-content: center;
 }
@@ -308,9 +309,9 @@
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   height: 36px;
-  padding: 0 14px 0 12px;
+  padding: 0 var(--space-4) 0 var(--space-3);
   border-radius: 999px;
   border: 1px solid var(--c-glass-line);
   background: var(--c-glass);

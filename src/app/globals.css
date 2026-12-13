@@ -2,6 +2,31 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ───────── Espaçamento (docs/design/espacamento.md) ─────────
+   Escala de 4 px e tokens semânticos, globais aos dois estilos. Nenhum valor de margin/padding/gap
+   fora destes tokens (npm run check:spacing). Geometria (posição do pêndulo, sobreposição da capa) não é espaçamento. */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+
+  --gutter: var(--space-5); /* margem lateral */
+  --gap-group: var(--space-3); /* dentro de um grupo */
+  --gap-between: var(--space-6); /* entre grupos */
+  --gap-section: var(--space-8); /* entre seções */
+  --gap-title: var(--space-4); /* título → conteúdo */
+  --sheet-top: var(--space-7); /* topo da folha → primeiro título */
+  --card-pad: var(--space-5); /* padding interno do cartão/crachá */
+  --photo-inset: 6px; /* recuo da foto no cartão (exceção da escala: 6 = metade de 12) */
+  --row-pad: var(--space-4); /* padding vertical das linhas de lista */
+}
+
 @theme {
   /* ── Legado: body e /division-tag ── */
   --color-background: #f4f7fb;
@@ -85,6 +110,7 @@ body:has([data-style="cartao"]) {
 /* A variável --font-geist é criada pela classe do next/font no próprio .profile-root,
    então a família precisa ser resolvida aqui (um token no :root não a enxergaria). */
 .profile-root {
+  --badge-offset: 198px; /* geometria: cordão 140 + pendurada 58, alinha a coluna da direita ao topo do crachá */
   font-family: var(--font-geist), system-ui, sans-serif;
   color: var(--color-ice);
 }

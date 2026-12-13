@@ -62,7 +62,7 @@ export const profiles: Record<string, UserProfile> = {
     avatar: "/avatars/bernardo.jpg",
     style: "cartao",
     coverImage: "/mock/cover-escritorio.jpg",
-    photoFocus: { x: 52, y: 26, zoom: 1.6 },
+    photoFocus: { x: 50, y: 0, zoom: 1.8 },
     email: "beemesquitaa@gmail.com",
     phone: "5511999887766",
     website: "https://divisiontag.com",

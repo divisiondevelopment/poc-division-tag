@@ -15,14 +15,14 @@ import type { ModuleSkin } from "@/components/profile/shared/modules/modules-ren
 import { sectionTitleClass } from "@/components/profile/shared/styles";
 
 /* Crachá: blocos opacos navy, Phosphor bold, títulos 18/600. */
-const section = "flex flex-col gap-3";
+const section = "flex flex-col gap-[var(--gap-title)]";
 const block = "rounded-block bg-surface-opaque";
 
 const carousel: CarouselClasses = {
   track:
     "m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
   item: "w-[82%] shrink-0 snap-start",
-  indicator: "flex items-center justify-center gap-1.5",
+  indicator: "flex items-center justify-center gap-2",
   dot: "h-1.5 w-1.5 rounded-full bg-ice-50 transition-[width,background-color] p-0 border-0 cursor-pointer",
   dotActive: "!w-5 !bg-white",
 };
@@ -71,7 +71,7 @@ export const crachaModules: ModuleSkin = {
   faq: ({ module: m }) => (
     <section className={section}>
       <h2 className={sectionTitleClass}>{m.title}</h2>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         {m.items.map((it) => (
           <details key={it.question} className={`${block} group`}>
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 text-body font-medium text-ice [&::-webkit-details-marker]:hidden">
@@ -117,7 +117,7 @@ export const crachaModules: ModuleSkin = {
         </div>
         <div className="flex flex-col gap-3 p-4">
           <p className="flex items-start gap-2 text-body text-ice">
-            <MapPinIcon size={20} weight="bold" aria-hidden="true" className="mt-0.5 shrink-0 text-white" />
+            <MapPinIcon size={20} weight="bold" aria-hidden="true" className="shrink-0 text-white" />
             {m.address}
           </p>
           <a

@@ -17,8 +17,7 @@
   --r-block: 12px;
   --r-sheet: 24px;
   --cover-h: 300px;
-  --overlap: 70px;
-  --gutter: 12px;
+  --overlap: 70px; /* geometria: o cartão começa 70 antes do fim da capa */
 
   position: relative;
   min-height: 100vh;
@@ -70,7 +69,8 @@
 .band {
   position: relative;
   margin-top: calc(-1 * var(--overlap));
-  padding-bottom: 48px; /* 24 de respiro + 24 que a folha sobe sobre a faixa */
+  /* CTAs → topo da folha = 24; o raio (24) fica sobre a faixa para os cantos mostrarem o escuro por trás */
+  padding-bottom: calc(var(--gap-between) + var(--r-sheet));
   background: linear-gradient(180deg, transparent 0, transparent var(--overlap), var(--band) var(--overlap));
 }
 .col {
@@ -84,8 +84,8 @@
 .card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 46%;
-  min-height: 280px;
-  padding: 4px;
+  min-height: 220px;
+  padding: var(--photo-inset); /* a foto herda o recuo igual nos 4 lados */
   border-radius: var(--r-card);
   background: var(--sheet);
   box-shadow: 0 8px 24px rgb(10 23 48 / 0.22);
@@ -94,11 +94,12 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 16px;
+  padding: calc(var(--card-pad) - var(--photo-inset)); /* + recuo do cartão = 20 até a borda */
 }
 .name {
-  padding-bottom: 3px; /* descendentes dentro do line-clamp */
-  font-size: 34px;
+  padding-bottom: var(--space-1); /* descendentes dentro do line-clamp */
+  /* 34 a partir de ~395 px de largura; abaixo disso encolhe para o sobrenome longo caber sem quebrar a palavra */
+  font-size: min(34px, 8.6vw);
   line-height: 1;
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -110,7 +111,7 @@
   overflow-wrap: break-word;
 }
 .desc {
-  margin-top: 12px;
+  margin-top: var(--gap-group);
   font-size: 14px;
   line-height: 1.4;
   font-weight: 400;
@@ -118,7 +119,7 @@
 }
 .foot {
   margin-top: auto;
-  padding-top: 16px;
+  padding-top: var(--gap-between); /* mínimo de 24 até o cargo */
 }
 .logo {
   display: block;
@@ -149,17 +150,17 @@
 .ctas {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 8px;
+  gap: var(--gap-group);
+  margin-top: var(--gap-group); /* cartão → CTAs */
 }
 .cta {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-2);
   height: 52px;
   min-width: 0;
-  padding-inline: 12px;
+  padding-inline: var(--space-3);
   border: 0;
   border-radius: var(--r-btn);
   font: inherit;
@@ -190,18 +191,18 @@
 /* ── Folha branca ── */
 .sheet {
   position: relative;
-  margin-top: -24px;
+  margin-top: calc(-1 * var(--r-sheet));
   border-radius: var(--r-sheet) var(--r-sheet) 0 0;
   background: var(--sheet);
-  padding: 20px 0 calc(32px + env(safe-area-inset-bottom));
+  padding: var(--sheet-top) 0 calc(var(--space-7) + env(safe-area-inset-bottom));
 }
 .sheetBody {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: var(--gap-section);
 }
 .sectionTitle {
-  margin: 0 0 12px;
+  margin: 0 0 var(--gap-title);
   font-size: 22px;
   line-height: 1.2;
   font-weight: 500;
@@ -217,7 +218,7 @@
 .socials {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--gap-group);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -244,8 +245,8 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 16px;
-  min-height: 56px;
+  gap: var(--space-4);
+  padding-block: var(--row-pad);
   color: var(--text);
   text-decoration: none;
 }
@@ -254,7 +255,7 @@
   content: "";
   position: absolute;
   top: 0;
-  left: 38px;
+  left: calc(22px + var(--space-4)); /* ícone (22) + gap */
   right: 0;
   height: 1px;
   background: var(--border);
@@ -282,7 +283,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   text-align: center;
   font-size: 13px;
   line-height: 1.4;
@@ -320,7 +321,7 @@
   .sheet > .sheetBody {
     flex: none;
     align-self: stretch;
-    padding: 20px 20px calc(32px + env(safe-area-inset-bottom));
+    padding: var(--sheet-top) var(--gutter) calc(var(--space-7) + env(safe-area-inset-bottom));
     border-radius: var(--r-sheet) var(--r-sheet) 0 0;
     background: var(--sheet);
   }

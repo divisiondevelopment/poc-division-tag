@@ -56,8 +56,8 @@ export default function CrachaProfile({
             qrUrl={qrUrl}
           />
 
-          {/* Mesma largura do crachá (mobile: viewport − 32, máx. 400; desktop: 360) */}
-          <div className="mx-auto mt-4 grid w-[min(calc(100vw-32px),400px)] grid-cols-2 gap-3 lg:w-[360px]">
+          {/* Mesma largura do crachá (mobile: viewport − 2 gutters, máx. 400; desktop: 360) */}
+          <div className="mx-auto mt-[var(--gap-group)] grid w-[min(calc(100vw-2*var(--gutter)),400px)] grid-cols-2 gap-[var(--gap-group)] lg:w-[360px]">
             <button type="button" onClick={openExchange} className={ctaPrimaryClass}>
               <ArrowsLeftRightIcon size={ICON_SIZE} weight="bold" aria-hidden="true" />
               Trocar contato
@@ -71,18 +71,18 @@ export default function CrachaProfile({
 
         {/* Direita: ações, sobre, redes, contato. lg:pt alinha com o topo do crachá
             (cordão 140 + pendurada 58). */}
-        <div className="mx-auto mt-8 flex w-full max-w-[432px] flex-col gap-8 px-4 pb-[calc(48px+env(safe-area-inset-bottom))] lg:mx-0 lg:mt-0 lg:max-w-none lg:px-0 lg:pb-12 lg:pt-[198px]">
+        <div className="mx-auto mt-[var(--gap-between)] flex w-full max-w-[440px] flex-col gap-[var(--gap-section)] px-[var(--gutter)] pb-[calc(var(--space-9)+env(safe-area-inset-bottom))] lg:mx-0 lg:mt-0 lg:max-w-none lg:px-0 lg:pb-12 lg:pt-[var(--badge-offset)]">
           <ActionRow profile={{ phone: profile.phone, email: profile.email, location: profile.location }} />
 
           {profile.bio && (
-            <section className="flex flex-col gap-3">
+            <section className="flex flex-col gap-[var(--gap-title)]">
               <h2 className={sectionTitleClass}>Sobre</h2>
               <p className="text-body text-ice-85">{profile.bio}</p>
             </section>
           )}
 
           {profile.socialLinks.length > 0 && (
-            <section className="flex flex-col gap-3">
+            <section className="flex flex-col gap-[var(--gap-title)]">
               <h2 className={sectionTitleClass}>Redes</h2>
               <SocialLinks links={profile.socialLinks} />
             </section>
@@ -91,7 +91,7 @@ export default function CrachaProfile({
           <ProfileModules modules={profile.modules} skin={crachaModules} />
 
           {(profile.phone || profile.email || profile.location) && (
-            <section className="flex flex-col gap-3">
+            <section className="flex flex-col gap-[var(--gap-title)]">
               <h2 className={sectionTitleClass}>Contato</h2>
               <ContactList profile={{ phone: profile.phone, email: profile.email, location: profile.location }} />
             </section>
