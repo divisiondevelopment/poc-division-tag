@@ -21,8 +21,9 @@
 
   /* 128: comprimento mínimo para "DIVISION" (~100px) aparecer inteiro acima da ponteira */
   --strap: 128px;
-  --card-w: min(72vw, 280px);
-  --card-h: calc(var(--card-w) / 0.68); /* proporção fixa 0,68 */
+  /* mobile: viewport − 32px (16px de cada lado, alinhado com bio/links/CTA), máx. 400px.
+     A altura vem do conteúdo da frente; o verso usa a mesma caixa. */
+  --card-w: min(calc(100vw - 32px), 400px);
   --hang: 58px; /* distância do pivô ao topo do crachá */
   --pad: 24px;
 
@@ -35,7 +36,7 @@
 @media (min-width: 1024px) {
   .scene {
     --strap: 140px;
-    --card-w: 300px;
+    --card-w: 360px;
   }
 }
 
@@ -43,7 +44,6 @@
   position: relative;
   margin-top: var(--strap);
   width: var(--card-w);
-  height: calc(var(--hang) + var(--card-h));
 }
 
 /* Cordão: sai do topo da viewport e termina no pivô */
@@ -66,8 +66,8 @@
 
 /* Grupo que balança: fecho + crachá, pivô no topo */
 .swing {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  padding-top: var(--hang);
   z-index: 1;
   transform-origin: 50% 0;
   will-change: transform;
@@ -93,11 +93,8 @@
 }
 
 .stage {
-  position: absolute;
-  top: var(--hang);
-  left: 0;
-  width: var(--card-w);
-  height: var(--card-h);
+  position: relative;
+  width: 100%;
   perspective: 1100px;
   z-index: 1;
 }
@@ -109,7 +106,7 @@
   top: calc(var(--hang) + 22px);
   left: 6%;
   width: 88%;
-  height: var(--card-h);
+  height: calc(100% - var(--hang));
   border-radius: 28px;
   background: rgb(0 0 0 / 0.3);
   filter: blur(28px);
@@ -120,16 +117,14 @@
 }
 
 .flipper {
-  position: absolute;
-  inset: 0;
+  position: relative;
   transform-style: preserve-3d;
   will-change: transform;
 }
 
 /* Face com furo (slot) recortado por máscara */
 .face {
-  position: absolute;
-  inset: 0;
+  position: relative;
   border-radius: 20px;
   overflow: hidden;
   backface-visibility: hidden;
@@ -155,6 +150,11 @@
 .front,
 .back {
   background: linear-gradient(180deg, var(--c-brand-deep) 0%, var(--c-navy) 100%);
+}
+/* O verso não participa do layout: ocupa a caixa da frente, então o flip não muda a altura */
+.back {
+  position: absolute;
+  inset: 0;
 }
 .back3d {
   transform: rotateY(180deg);
@@ -198,12 +198,15 @@
   will-change: transform;
 }
 
+/* 28px de topo = espaço do furo (14–26px); frente em fluxo, verso preenche a caixa */
 .content {
   position: relative;
-  height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 14px var(--pad) 16px;
+  padding: 28px var(--pad) var(--pad);
+}
+.backContent {
+  height: 100%;
 }
 
 /* ── Frente ── */
@@ -212,19 +215,7 @@
   text-align: left;
 }
 
-/* "DIVISION" na altura do furo (furo: 14–26px; linha de 12px a partir de 14) */
-.eyebrow {
-  height: 12px;
-  font-size: 11px;
-  line-height: 12px;
-  font-weight: 500;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--c-ice-60);
-}
-
 .topRow {
-  margin-top: 16px;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -232,8 +223,8 @@
 
 .photo {
   position: relative;
-  width: 96px;
-  height: 96px;
+  width: 88px;
+  height: 88px;
   border-radius: 18px;
   overflow: hidden;
   background: rgb(255 255 255 / 0.04);
@@ -255,13 +246,12 @@
   pointer-events: none;
 }
 
-/* margin-top:auto: a sobra de altura fica entre a foto e o nome */
+/* sem espaço flexível: 20px fixos abaixo da foto */
 .name {
-  margin-top: auto;
-  padding-top: 16px;
+  margin-top: 20px;
   /* 4px dentro da área do line-clamp para os descendentes (g, q, p) não serem aparados */
   padding-bottom: 4px;
-  font-size: 34px;
+  font-size: 32px;
   line-height: 1.08;
   font-weight: 600;
   letter-spacing: -0.015em;
@@ -292,10 +282,10 @@
 }
 .value {
   margin-top: 4px;
-  font-size: 15px;
-  line-height: 1.35;
-  font-weight: 400;
-  color: var(--c-ice-90);
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 500;
+  color: #fff;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -332,7 +322,7 @@
 
 /* Rodapé (frente e verso) */
 .footer {
-  margin-top: 12px;
+  margin-top: 24px;
   padding-top: 12px;
   border-top: 1px solid var(--c-line-10);
   display: flex;
@@ -356,16 +346,24 @@
   align-items: stretch;
   text-align: center;
 }
+/* O bloco ocupa o espaço entre o topo e o rodapé. O QR cresce para preencher o que sobra
+   depois da legenda (flex + aspect-ratio), então nunca estoura a altura herdada da frente
+   e se adapta a legenda em 1 ou 2 linhas. */
 .qrBlock {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-top: 12px; /* afasta do furo */
+  padding-block: 8px;
 }
 .qrFrame {
-  width: 78%;
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: 232px;
+  max-width: 100%;
+  aspect-ratio: 1;
   padding: 12px;
   border-radius: 16px;
   background: #fff;
@@ -373,14 +371,15 @@
 .qrFrame svg {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
 }
 .caption {
+  flex: none;
   margin-top: 16px;
-  max-width: 22ch;
   font-size: 15px;
   line-height: 1.4;
   color: var(--c-ice-90);
+  text-wrap: balance;
 }
 
 /* ── Chip abaixo do crachá ── */

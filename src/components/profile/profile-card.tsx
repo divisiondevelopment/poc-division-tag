@@ -92,17 +92,17 @@ export function ProfileCard({
         {/* Direita: ações, CTA, bio, links. No mobile o fim reserva espaço para o CTA fixo
             (16 margem + 56 CTA + 24 respiro + safe-area). lg:pt alinha com o topo do crachá
             (cordão 140 + pendurada 58). */}
-        <div className="mx-auto mt-8 flex w-full max-w-[480px] flex-col gap-6 px-4 pb-[calc(96px+env(safe-area-inset-bottom))] lg:mx-0 lg:mt-0 lg:max-w-none lg:px-0 lg:pb-12 lg:pt-[198px]">
+        <div className="mx-auto mt-8 flex w-full max-w-[432px] flex-col gap-6 px-4 pb-[calc(96px+env(safe-area-inset-bottom))] lg:mx-0 lg:mt-0 lg:max-w-none lg:px-0 lg:pb-12 lg:pt-[198px]">
           <ActionRow
             profile={{ phone: profile.phone, email: profile.email, location: profile.location }}
             onExchange={() => setShowExchange(true)}
           />
 
-          {/* CTA dominante: fixo no rodapé da viewport no mobile (no tablet, na largura da coluna: 480 − 2×16), em fluxo no desktop */}
+          {/* CTA dominante: fixo no rodapé da viewport no mobile (no tablet, na largura da coluna e do crachá: 432 − 2×16), em fluxo no desktop */}
           <button
             type="button"
             onClick={handleSaveContact}
-            className={`${ctaClass} fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-30 md:inset-x-auto md:left-1/2 md:w-[448px] md:-translate-x-1/2 lg:static lg:w-full lg:translate-x-0`}
+            className={`${ctaClass} fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-30 md:inset-x-auto md:left-1/2 md:w-[400px] md:-translate-x-1/2 lg:static lg:w-full lg:translate-x-0`}
           >
             <UserPlusIcon size={ICON_SIZE} weight="fill" />
             Salvar contato

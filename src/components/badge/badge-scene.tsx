@@ -229,19 +229,15 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
                   <div className={styles.grain} />
                   <m.div className={styles.sheen} style={{ x: sheenX, opacity: sheenOpacity }} />
                   <div className={`${styles.content} ${styles.frontContent}`}>
-                    <p className={styles.eyebrow} aria-hidden="true">
-                      Division
-                    </p>
-
-                    {/* Foto 96 à esquerda; selo holográfico alinhado ao topo da foto, à direita */}
+                    {/* Foto 88 à esquerda; selo holográfico alinhado ao topo da foto, à direita */}
                     <div className={styles.topRow}>
                       <div className={styles.photo}>
                         {avatar && (
                           <Image
                             src={avatar}
                             alt={name}
-                            width={96}
-                            height={96}
+                            width={88}
+                            height={88}
                             priority
                             draggable={false}
                             className={styles.photoImg}
@@ -253,7 +249,7 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
                       </m.div>
                     </div>
 
-                    {/* Nome e campos ancorados acima do rodapé; a sobra fica entre a foto e o nome */}
+                    {/* Altura pelo conteúdo: espaçamentos fixos, sem espaço flexível */}
                     <h1 className={styles.name}>{name}</h1>
 
                     <dl className={`${styles.fields} ${role ? "" : styles.fieldsSingle}`}>
