@@ -14,7 +14,7 @@ import {
   useTransform,
   useVelocity,
 } from "motion/react";
-import { IdentificationCardIcon, QrCodeIcon } from "@phosphor-icons/react";
+import { ContactlessPaymentIcon, IdentificationCardIcon, QrCodeIcon } from "@phosphor-icons/react";
 import { QRCodeSVG } from "qrcode.react";
 import styles from "./badge.module.css";
 
@@ -43,6 +43,11 @@ const MAX_YAW = 6; // ° de rotateY
 const YAW_GAIN = 0.04; // ° de yaw por °/s
 const SHEEN_REST = 0.35; // intensidade do reflexo em repouso (relativa à v1)
 const SHEEN_FULL_AT = 200; // °/s para intensidade total
+// v3: selo holográfico (só transform/opacity → compositor)
+const SEAL_REST = 0.4;
+const SEAL_SPIN = 6; // ° do gradiente por ° de rotação do crachá
+const SEAL_YAW_SPIN = 18; // ° do gradiente por ° de yaw
+const SEAL_SHIFT = 1.6; // px de deslocamento por ° de yaw
 const SHADOW_DRIFT = 1.15; // a sombra gira 15% além do crachá → desloca-se mais na horizontal
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
@@ -98,6 +103,18 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
     return SHEEN_REST + (1 - SHEEN_REST) * clamp(speed / SHEEN_FULL_AT, 0, 1);
   });
   const sheenOpacity = useSpring(sheenTarget, { stiffness: 200, damping: 30 });
+
+  // Selo holográfico: o gradiente cônico gira/desliza com a rotação e o yaw; a opacidade
+  // sobe com a velocidade. Estático em reduced motion.
+  const sealRotate = useTransform(() =>
+    reduceRef.current ? 0 : rotate.get() * SEAL_SPIN + yaw.get() * SEAL_YAW_SPIN,
+  );
+  const sealX = useTransform(() => (reduceRef.current ? 0 : yaw.get() * SEAL_SHIFT));
+  const sealOpacity = useTransform(() =>
+    reduceRef.current
+      ? SEAL_REST
+      : SEAL_REST + (0.9 - SEAL_REST) * clamp(Math.abs(swingVelocity.get()) / SHEEN_FULL_AT, 0, 1),
+  );
 
   // Sombra projetada: gira em torno do mesmo pivô com ganho > 1, o que a desloca
   // horizontalmente além do crachá conforme o ângulo (luz frontal-superior).
@@ -209,29 +226,49 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
                   animate={{ opacity: reduce && flipped ? 0 : 1 }}
                   transition={fade}
                 >
-                  <MonogramPattern />
+                  <div className={styles.grain} />
                   <m.div className={styles.sheen} style={{ x: sheenX, opacity: sheenOpacity }} />
                   <div className={`${styles.content} ${styles.frontContent}`}>
-                    {avatar && (
-                      <Image
-                        src={avatar}
-                        alt={name}
-                        width={88}
-                        height={88}
-                        priority
-                        draggable={false}
-                        className={styles.avatar}
-                      />
-                    )}
-                    <div className={styles.identity}>
-                      <h1 className={styles.name}>{name}</h1>
-                      <p className={styles.meta}>
-                        {role}
-                        {role && <br />}
-                        {company}
-                      </p>
+                    <p className={styles.eyebrow} aria-hidden="true">
+                      Division
+                    </p>
+
+                    <div className={styles.portrait}>
+                      {avatar && (
+                        <Image
+                          src={avatar}
+                          alt={name}
+                          fill
+                          sizes="(min-width: 1024px) 252px, 72vw"
+                          priority
+                          draggable={false}
+                          className={styles.portraitImg}
+                        />
+                      )}
                     </div>
-                    <Wordmark />
+
+                    <h1 className={styles.name}>{name}</h1>
+
+                    <dl className={`${styles.fields} ${role ? "" : styles.fieldsSingle}`}>
+                      {role && (
+                        <div>
+                          <dt className={styles.label}>Cargo</dt>
+                          <dd className={styles.value}>{role}</dd>
+                        </div>
+                      )}
+                      <div>
+                        <dt className={styles.label}>Empresa</dt>
+                        <dd className={styles.value}>{company}</dd>
+                      </div>
+                    </dl>
+
+                    <div className={styles.sealRow} aria-hidden="true">
+                      <m.div className={styles.seal} style={{ opacity: sealOpacity }}>
+                        <m.div className={styles.sealFoil} style={{ rotate: sealRotate, x: sealX }} />
+                      </m.div>
+                    </div>
+
+                    <BadgeFooter />
                   </div>
                 </m.section>
 
@@ -245,14 +282,16 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
                   animate={{ opacity: reduce && !flipped ? 0 : 1 }}
                   transition={fade}
                 >
-                  <MonogramPattern />
+                  <div className={styles.grain} />
                   <m.div className={styles.sheen} style={{ x: sheenX, opacity: sheenOpacity }} />
                   <div className={`${styles.content} ${styles.backContent}`}>
-                    <div className={styles.qrFrame}>
-                      <QRCodeSVG value={qrUrl} size={200} bgColor="#FFFFFF" fgColor={QR_FG} level="M" />
+                    <div className={styles.qrBlock}>
+                      <div className={styles.qrFrame}>
+                        <QRCodeSVG value={qrUrl} size={200} bgColor="#FFFFFF" fgColor={QR_FG} level="M" />
+                      </div>
+                      <p className={styles.caption}>Aponte a câmera para salvar meu contato</p>
                     </div>
-                    <p className={styles.caption}>Aponte a câmera para salvar meu contato</p>
-                    <Wordmark />
+                    <BadgeFooter />
                   </div>
                 </m.section>
               </m.div>
@@ -288,10 +327,11 @@ function safeId(raw: string) {
   return raw.replace(/[^a-zA-Z0-9_-]/g, "");
 }
 
-function Wordmark() {
+function BadgeFooter() {
   return (
-    <div className={styles.wordmark} aria-label="Division">
-      DIVISION
+    <div className={styles.footer}>
+      <span className={styles.footerMark}>Division Tag</span>
+      <ContactlessPaymentIcon size={16} weight="regular" aria-hidden="true" className={styles.footerIcon} />
     </div>
   );
 }
@@ -382,39 +422,6 @@ function Clasp() {
       <rect x="27.5" y="38" width="4.5" height="8" rx="1.6" fill="#C9D1DD" stroke="#6E7A8E" strokeWidth="0.8" />
       {/* argola inferior: a barra de baixo passa pelo furo */}
       <rect x="13" y="61" width="18" height="29" rx="9" fill="none" stroke={metal} strokeWidth="3.4" />
-    </svg>
-  );
-}
-
-function MonogramPattern() {
-  const id = safeId(useId());
-  // Grid reto de "D" a 14%; a máscara em degradê (CSS) some até ~55% da altura.
-  return (
-    <svg className={styles.pattern} width="100%" height="100%" aria-hidden="true">
-      <defs>
-        {/* x=50% + translate(-30): uma coluna de "D" centrada no crachá, cortes simétricos nas bordas */}
-        <pattern
-          id={`${id}d`}
-          x="50%"
-          width="60"
-          height="60"
-          patternUnits="userSpaceOnUse"
-          patternTransform="translate(-30 0)"
-        >
-          <text
-            x="30"
-            y="47"
-            textAnchor="middle"
-            fontSize="48"
-            fontWeight="600"
-            fill="#FFFFFF"
-            fillOpacity="0.14"
-          >
-            D
-          </text>
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill={`url(#${id}d)`} />
     </svg>
   );
 }
