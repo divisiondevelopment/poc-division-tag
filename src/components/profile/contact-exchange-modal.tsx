@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, type FormEvent } from "react";
-import { Check, X } from "lucide-react";
-import { ICON, fieldClass, iconButtonClass, primaryButtonClass, textLinkClass } from "@/components/profile/styles";
+import { CheckIcon, XIcon } from "@phosphor-icons/react";
+import { ICON_SIZE, ctaClass, fieldClass, iconButtonClass, textLinkClass } from "@/components/profile/styles";
 import { trackEvent } from "@/lib/events";
 
 interface Props {
@@ -77,13 +77,13 @@ export function ContactExchangeModal({ profileName, page }: Props) {
       onClick={close}
     >
       <div
-        className="reveal glass-on-navy w-full max-w-[400px] rounded-card border border-line p-6 shadow-glass"
+        className="w-full max-w-[400px] rounded-card border border-line bg-navy p-6 shadow-cta"
         onClick={(e) => e.stopPropagation()}
       >
         {submitted ? (
           <div className="flex flex-col items-center gap-4 py-4 text-center">
-            <div className="flex size-14 items-center justify-center rounded-full border border-line bg-glass-strong text-highlight">
-              <Check size={28} strokeWidth={ICON.strokeWidth} aria-hidden="true" />
+            <div className="flex size-14 items-center justify-center rounded-full bg-surface-opaque text-highlight">
+              <CheckIcon size={28} weight="bold" aria-hidden="true" />
             </div>
             <div className="flex flex-col gap-2">
               <h2 className="text-role font-semibold text-ice">Contato enviado!</h2>
@@ -108,7 +108,7 @@ export function ContactExchangeModal({ profileName, page }: Props) {
                 </p>
               </div>
               <button onClick={close} aria-label="Fechar" className={iconButtonClass}>
-                <X {...ICON} />
+                <XIcon size={ICON_SIZE} weight="bold" />
               </button>
             </div>
 
@@ -153,7 +153,7 @@ export function ContactExchangeModal({ profileName, page }: Props) {
                 Apenas <span className="font-medium text-ice">{profileName}</span> terá acesso aos seus dados.
               </p>
 
-              <button type="submit" className={primaryButtonClass}>
+              <button type="submit" className={`${ctaClass} mt-1 w-full`}>
                 Enviar
               </button>
             </form>
@@ -162,7 +162,7 @@ export function ContactExchangeModal({ profileName, page }: Props) {
             <div className="mt-3 text-center">
               <button
                 onClick={skip}
-                className="rounded-control px-3 py-2 text-body text-ice-70 transition-colors hover:text-ice"
+                className="rounded-full px-3 py-2 text-body text-ice-70 transition-colors hover:text-ice"
               >
                 Agora não
               </button>

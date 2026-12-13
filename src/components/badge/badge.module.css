@@ -1,56 +1,38 @@
-/* Protótipo isolado: tokens locais da rota /lab/badge */
-.root {
+/* Crachá interativo: usado por /lab/badge e pelo perfil /[username].
+   Tokens locais; a página dona da cena define fundo e fonte. */
+.scene {
   --c-brand: #174ebc;
   --c-brand-deep: #194184;
   --c-navy: #0a1730;
-  --c-ink: #05080f;
   --c-highlight: #9eccfa;
   --c-white-75: rgb(255 255 255 / 0.75);
-  --c-white-60: rgb(255 255 255 / 0.6);
   --c-white-90: rgb(255 255 255 / 0.9);
+  --c-wordmark: rgb(158 204 250 / 0.55); /* #9ECCFA a 55% */
   --c-pvc-edge: rgb(221 232 249 / 0.25);
   --c-glass: rgb(255 255 255 / 0.08);
   --c-glass-hover: rgb(255 255 255 / 0.14);
   --c-glass-line: rgb(221 232 249 / 0.2);
 
-  --strap: 112px;
+  /* 128: comprimento mínimo para "DIVISION" (~100px) aparecer inteiro acima da ponteira */
+  --strap: 128px;
   --card-w: min(72vw, 280px);
   --card-h: calc(var(--card-w) / 0.68);
-  --hang: 58px; /* distância do pivô ao topo do crachá (mosquetão 1,29× maior) */
+  --hang: 58px; /* distância do pivô ao topo do crachá */
   --pad: 24px;
   /* "DIVISION" em General Sans 400 mede 4,2525 em (medido na rota); 4,27 dá folga de ~0,4% */
   --wm-em: 4.27;
 
-  position: relative;
-  min-height: 100svh;
-  font-family: var(--font-general-sans), system-ui, sans-serif;
-  color: #fff;
-  -webkit-font-smoothing: antialiased;
-}
-
-@media (min-width: 1024px) {
-  .root {
-    --strap: 140px;
-    --card-w: 300px;
-  }
-}
-
-.bg {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  background: linear-gradient(180deg, var(--c-brand) 0%, var(--c-navy) 40%, var(--c-ink) 100%);
-}
-
-/* ── Cena ── */
-.hero {
-  position: relative;
-  z-index: 1;
-  min-height: 100svh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-bottom: 48px;
+  color: #fff;
+}
+
+@media (min-width: 1024px) {
+  .scene {
+    --strap: 140px;
+    --card-w: 300px;
+  }
 }
 
 .pivot {
@@ -78,7 +60,7 @@
   left: 0;
 }
 
-/* Grupo que balança: mosquetão + crachá, pivô no topo */
+/* Grupo que balança: fecho + crachá, pivô no topo */
 .swing {
   position: absolute;
   inset: 0;
@@ -95,7 +77,8 @@
   cursor: grabbing;
 }
 
-.carabiner {
+/* Argola em D + lobster clasp; a argola de baixo passa pelo furo do crachá */
+.clasp {
   position: absolute;
   top: -8px;
   left: calc(50% - 22px);
@@ -216,10 +199,10 @@
   align-items: center;
   text-align: center;
 }
-/* nome + cargo ancorados no terço inferior, logo acima do wordmark */
+/* nome + cargo ancorados no terço inferior; 24px de respiro até o wordmark */
 .identity {
   margin-top: auto;
-  padding-bottom: 20px;
+  padding-bottom: 24px;
 }
 
 .avatar {
@@ -254,7 +237,7 @@
   font-weight: 400;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--c-white-90);
+  color: var(--c-wordmark);
   text-align: left;
 }
 .backContent .wordmark {
@@ -262,7 +245,6 @@
 }
 
 .qrFrame {
-  margin-top: 0;
   width: 74%;
   padding: 12px;
   border-radius: 16px;
@@ -275,42 +257,18 @@
 }
 .caption {
   margin-top: 16px;
+  margin-bottom: 24px; /* respiro mínimo até o wordmark */
   max-width: 22ch;
   font-size: 15px;
   line-height: 1.4;
   color: var(--c-white-75);
 }
 
-/* ── Controles abaixo do crachá ── */
+/* ── Chip abaixo do crachá ── */
 .controls {
   margin-top: 24px;
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: 0;
-}
-
-/* A dica recolhe (largura → 0) depois do primeiro flip para o chip re-centralizar. */
-.hintSlot {
-  display: grid;
-  grid-template-columns: 1fr;
-  opacity: 1;
-  transition:
-    grid-template-columns 300ms ease,
-    opacity 200ms ease;
-}
-.hintSlot[data-hidden] {
-  grid-template-columns: 0fr;
-  opacity: 0;
-}
-/* o recorte encolhe até 0; o padding fica no texto, dentro do recorte */
-.hintClip {
-  min-width: 0;
-  overflow: hidden;
-}
-.hintClip > .hint {
-  white-space: nowrap;
-  padding-right: 12px;
 }
 
 .chip {
@@ -343,47 +301,8 @@
   outline-offset: 2px;
 }
 
-.hint {
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--c-white-60);
-}
-
-/* ── Notas do lab (dá altura para testar a oscilação no scroll) ── */
-.notes {
-  position: relative;
-  z-index: 1;
-  max-width: 420px;
-  margin: 0 auto;
-  padding: 24px 24px 96px;
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--c-white-75);
-}
-.notes h2 {
-  margin-bottom: 12px;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--c-white-60);
-}
 @media (prefers-reduced-motion: reduce) {
-  .hintSlot,
   .chip {
     transition: none;
   }
-}
-
-.notes li + li {
-  margin-top: 8px;
-}
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }

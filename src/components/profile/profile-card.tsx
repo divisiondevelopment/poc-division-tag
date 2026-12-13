@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeftRight, UserPlus } from "lucide-react";
-import { Avatar } from "@/components/ui/avatar";
-import { ActionGrid, ShareButton } from "@/components/profile/action-grid";
-import { SocialLinks, linkRowClass, LinkRowContent } from "@/components/profile/social-links";
-import { GlobeIcon } from "@/components/profile/icons";
-import { ICON, primaryButtonClass, secondaryButtonClass } from "@/components/profile/styles";
+import { UserPlusIcon } from "@phosphor-icons/react";
+import { BadgeScene } from "@/components/badge/badge-scene";
+import { ActionRow, ShareButton } from "@/components/profile/action-grid";
+import { SocialLinks } from "@/components/profile/social-links";
+import { ProfileFooter } from "@/components/profile/profile-footer";
 import { ContactExchangeForm } from "@/components/profile/contact-exchange-form";
+import { ICON_SIZE, blockClass, ctaClass } from "@/components/profile/styles";
 import type { UserProfile } from "@/types";
 
 function getInitials(name: string) {
@@ -37,7 +37,15 @@ function buildVCard(
     .join("\r\n");
 }
 
-export function ProfileCard({ profile, page }: { profile: UserProfile; page: string }) {
+export function ProfileCard({
+  profile,
+  page,
+  qrUrl,
+}: {
+  profile: UserProfile;
+  page: string;
+  qrUrl: string;
+}) {
   const [showExchange, setShowExchange] = useState(false);
 
   function handleSaveContact() {
@@ -63,81 +71,56 @@ export function ProfileCard({ profile, page }: { profile: UserProfile; page: str
         />
       )}
 
-      <div className="relative w-full max-w-[420px] lg:w-[420px] lg:flex-none">
-        {/* Brilho azul atrás do avatar */}
-        <div className="glow-avatar" aria-hidden="true" />
+      {/* Compartilhar: canto superior direito da página, fora do crachá */}
+      <ShareButton
+        profile={{ name: profile.name, role: profile.role, company: profile.company }}
+        className="absolute right-4 top-4 z-20"
+      />
 
-        <section className="relative flex h-full flex-col gap-6 rounded-card border border-line bg-glass p-6 shadow-glass backdrop-blur-glass">
-          {/* Compartilhar */}
-          <div className="absolute right-4 top-4">
-            <ShareButton
-              profile={{ name: profile.name, role: profile.role, company: profile.company }}
-            />
-          </div>
+      <div className="mx-auto w-full max-w-[960px] lg:grid lg:grid-cols-2 lg:items-start lg:gap-12 lg:px-8">
+        {/* Esquerda: cena do crachá (sticky no desktop; o cordão entra pelo topo da viewport) */}
+        <div className="lg:sticky lg:top-0">
+          <BadgeScene
+            name={profile.name}
+            role={profile.role}
+            company={profile.company}
+            avatar={profile.avatar}
+            qrUrl={qrUrl}
+          />
+        </div>
 
-          {/* Identidade */}
-          <div className="reveal flex flex-col items-center gap-4 text-center">
-            <div className="rounded-full border-2 border-brand p-1">
-              <Avatar
-                src={profile.avatar}
-                alt={profile.name}
-                fallback={getInitials(profile.name)}
-                size="xl"
-                imageClassName="object-top"
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <h1 className="font-display text-name font-bold text-ice">{profile.name}</h1>
-              <p className="text-balance text-role text-ice-70">
-                {profile.role}
-                {profile.role && profile.company && <span className="mx-2 text-ice-50">·</span>}
-                {profile.company}
-              </p>
-            </div>
-            {profile.bio && (
-              <p className="max-w-[34ch] text-balance text-body text-ice-70">{profile.bio}</p>
-            )}
-          </div>
+        {/* Direita: ações, CTA, bio, links. No mobile o fim reserva espaço para o CTA fixo
+            (16 margem + 56 CTA + 24 respiro + safe-area). lg:pt alinha com o topo do crachá
+            (cordão 140 + pendurada 58). */}
+        <div className="mx-auto mt-8 flex w-full max-w-[480px] flex-col gap-6 px-4 pb-[calc(96px+env(safe-area-inset-bottom))] lg:mx-0 lg:mt-0 lg:max-w-none lg:px-0 lg:pb-12 lg:pt-[198px]">
+          <ActionRow
+            profile={{ phone: profile.phone, email: profile.email, location: profile.location }}
+            onExchange={() => setShowExchange(true)}
+          />
 
-          {/* Ações principais */}
-          <div className="reveal flex flex-col gap-3" style={{ animationDelay: "60ms" }}>
-            <button onClick={handleSaveContact} className={primaryButtonClass}>
-              <UserPlus {...ICON} />
-              Salvar Contato
-            </button>
-            <button onClick={() => setShowExchange(true)} className={secondaryButtonClass}>
-              <ArrowLeftRight {...ICON} />
-              Trocar Contato
-            </button>
-          </div>
+          {/* CTA dominante: fixo no rodapé da viewport no mobile (no tablet, na largura da coluna: 480 − 2×16), em fluxo no desktop */}
+          <button
+            type="button"
+            onClick={handleSaveContact}
+            className={`${ctaClass} fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-30 md:inset-x-auto md:left-1/2 md:w-[448px] md:-translate-x-1/2 lg:static lg:w-full lg:translate-x-0`}
+          >
+            <UserPlusIcon size={ICON_SIZE} weight="fill" />
+            Salvar contato
+          </button>
 
-          {/* Ações rápidas */}
-          <div className="reveal" style={{ animationDelay: "120ms" }}>
-            <ActionGrid profile={{ phone: profile.phone, location: profile.location }} />
-          </div>
+          {profile.bio && <p className={`${blockClass} p-5 text-body text-ice-85`}>{profile.bio}</p>}
 
-          {/* Links */}
-          <div className="reveal" style={{ animationDelay: "180ms" }}>
-            <SocialLinks
-              links={profile.socialLinks}
-              leading={
-                profile.website ? (
-                  <li>
-                    <button
-                      onClick={() =>
-                        window.open(profile.website, "_blank", "noopener,noreferrer")
-                      }
-                      className={linkRowClass}
-                    >
-                      <LinkRowContent icon={<GlobeIcon />} label="Visitar Site" />
-                    </button>
-                  </li>
-                ) : undefined
-              }
-            />
-          </div>
-        </section>
+          <SocialLinks links={profile.socialLinks} />
+
+          <ProfileFooter className="pt-2" />
+        </div>
       </div>
+
+      {/* Esmaecimento atrás do CTA fixo (mobile) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[calc(104px+env(safe-area-inset-bottom))] bg-gradient-to-t from-ink via-ink/80 to-transparent lg:hidden"
+      />
     </>
   );
 }

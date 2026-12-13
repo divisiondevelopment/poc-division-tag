@@ -1,11 +1,18 @@
 "use client";
 
-import { MapPin, MessageCircle, Share2 } from "lucide-react";
+import type { ReactNode } from "react";
+import {
+  ArrowsLeftRightIcon,
+  EnvelopeSimpleIcon,
+  MapPinIcon,
+  PhoneIcon,
+  ShareNetworkIcon,
+  WhatsappLogoIcon,
+} from "@phosphor-icons/react";
 import type { UserProfile } from "@/types";
-import { ICON, iconButtonClass } from "@/components/profile/styles";
+import { ICON_SIZE, iconButtonClass } from "@/components/profile/styles";
 
 type ShareProfile = Pick<UserProfile, "name" | "role" | "company">;
-type ActionGridProps = { profile: Pick<UserProfile, "phone" | "location"> };
 
 async function shareProfile(profile: ShareProfile) {
   const url = window.location.href;
@@ -24,70 +31,93 @@ async function shareProfile(profile: ShareProfile) {
   }
 }
 
-export function ShareButton({ profile }: { profile: ShareProfile }) {
+export function ShareButton({ profile, className = "" }: { profile: ShareProfile; className?: string }) {
   return (
     <button
       type="button"
       onClick={() => shareProfile(profile)}
       aria-label="Compartilhar"
-      className={iconButtonClass}
+      className={`${iconButtonClass} ${className}`}
     >
-      <Share2 {...ICON} />
+      <ShareNetworkIcon size={ICON_SIZE} weight="fill" />
     </button>
   );
 }
 
-interface ActionItem {
-  icon: React.ReactNode;
-  label: string;
-  onPress: (() => void) | null;
-}
+type Action = { key: string; label: string; icon: ReactNode } & (
+  | { href: string; external?: boolean }
+  | { onPress: () => void }
+);
 
-export function ActionGrid({ profile }: ActionGridProps) {
-  const actions: ActionItem[] = [
-    {
-      icon: <MessageCircle {...ICON} />,
+const ACTION_ICON = { size: 24, weight: "fill" } as const;
+
+const circleClass =
+  "flex size-14 items-center justify-center rounded-full bg-surface-opaque text-white transition-[background-color,transform] group-hover:bg-surface-opaque-hover group-active:scale-95";
+
+/**
+ * Linha de ações em círculo. Ordem: WhatsApp, Ligar, E-mail, Trocar (+ Maps, se houver local).
+ * Só renderiza as que têm dado.
+ */
+export function ActionRow({
+  profile,
+  onExchange,
+}: {
+  profile: Pick<UserProfile, "phone" | "email" | "location">;
+  onExchange: () => void;
+}) {
+  const actions: Action[] = [];
+  if (profile.phone) {
+    actions.push({
+      key: "whatsapp",
       label: "WhatsApp",
-      onPress: profile.phone
-        ? () => window.open(`https://wa.me/${profile.phone}`, "_blank", "noopener,noreferrer")
-        : null,
-    },
-    ...(profile.location
-      ? [{
-          icon: <MapPin {...ICON} />,
-          label: "Maps",
-          onPress: () =>
-            window.open(
-              `https://maps.google.com/?q=${encodeURIComponent(profile.location!)}`,
-              "_blank",
-              "noopener,noreferrer"
-            ),
-        } as ActionItem]
-      : []),
-  ];
+      icon: <WhatsappLogoIcon {...ACTION_ICON} />,
+      onPress: () => window.open(`https://wa.me/${profile.phone}`, "_blank", "noopener,noreferrer"),
+    });
+    actions.push({ key: "call", label: "Ligar", icon: <PhoneIcon {...ACTION_ICON} />, href: `tel:+${profile.phone}` });
+  }
+  if (profile.email) {
+    actions.push({
+      key: "email",
+      label: "E-mail",
+      icon: <EnvelopeSimpleIcon {...ACTION_ICON} />,
+      href: `mailto:${profile.email}`,
+    });
+  }
+  actions.push({ key: "exchange", label: "Trocar", icon: <ArrowsLeftRightIcon {...ACTION_ICON} />, onPress: onExchange });
+  if (profile.location) {
+    actions.push({
+      key: "maps",
+      label: "Maps",
+      icon: <MapPinIcon {...ACTION_ICON} />,
+      onPress: () =>
+        window.open(
+          `https://maps.google.com/?q=${encodeURIComponent(profile.location!)}`,
+          "_blank",
+          "noopener,noreferrer",
+        ),
+    });
+  }
+
+  // 4 ou menos: centralizadas com espaço fixo; 5: distribuídas na largura.
+  const layout = actions.length > 4 ? "justify-between" : "justify-center gap-4";
 
   return (
-    <div className="flex justify-center gap-4">
-      {actions.map(({ icon, label, onPress }) => {
-        const disabled = onPress === null;
-        return (
-          <button
-            key={label}
-            type="button"
-            onClick={onPress ?? undefined}
-            disabled={disabled}
-            className={`group flex flex-col items-center gap-2 ${
-              disabled ? "cursor-default opacity-40" : "cursor-pointer"
-            }`}
-          >
-            <span
-              className={`flex size-14 items-center justify-center rounded-control border border-line bg-glass text-ice transition-colors ${
-                disabled ? "" : "group-hover:border-line-hover group-hover:bg-glass-strong"
-              }`}
-            >
-              {icon}
-            </span>
-            <span className="text-caption text-ice-70">{label}</span>
+    <div className={`flex ${layout}`}>
+      {actions.map((a) => {
+        const body = (
+          <>
+            <span className={circleClass}>{a.icon}</span>
+            <span className="text-caption text-ice-70">{a.label}</span>
+          </>
+        );
+        const itemClass = "group flex w-16 flex-col items-center gap-2 text-center";
+        return "href" in a ? (
+          <a key={a.key} href={a.href} className={itemClass}>
+            {body}
+          </a>
+        ) : (
+          <button key={a.key} type="button" onClick={a.onPress} className={itemClass}>
+            {body}
           </button>
         );
       })}

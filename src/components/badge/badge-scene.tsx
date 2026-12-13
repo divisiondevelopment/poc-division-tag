@@ -24,6 +24,7 @@ type Props = {
   company: string;
   avatar?: string;
   qrUrl: string;
+  className?: string;
 };
 
 // Mola do pêndulo: subamortecida (ζ ≈ 0,32), assenta em ~1,2 s.
@@ -47,7 +48,7 @@ const SHADOW_DRIFT = 1.15; // a sombra gira 15% além do crachá → desloca-se 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const QR_FG = "#0A1730";
 
-export function BadgeScene({ name, role, company, avatar, qrUrl }: Props) {
+export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Props) {
   const reduce = useReducedMotion();
   const reduceRef = useRef(reduce);
   useEffect(() => {
@@ -55,7 +56,6 @@ export function BadgeScene({ name, role, company, avatar, qrUrl }: Props) {
   }, [reduce]);
 
   const [flipped, setFlipped] = useState(false);
-  const [hintSeen, setHintSeen] = useState(false);
 
   // ── Ângulo do pêndulo (arraste + entrada) ──
   const angle = useMotionValue(0);
@@ -125,7 +125,6 @@ export function BadgeScene({ name, role, company, avatar, qrUrl }: Props) {
   // mantém o foco depois do flip; o rótulo muda e é anunciado via aria-live.
   function toggleFlip() {
     setFlipped((f) => !f);
-    setHintSeen(true);
   }
 
   function release() {
@@ -182,7 +181,7 @@ export function BadgeScene({ name, role, company, avatar, qrUrl }: Props) {
 
   return (
     <LazyMotion features={domAnimation} strict>
-      <main className={styles.hero}>
+      <div className={`${styles.scene} ${className ?? ""}`}>
         <div ref={pivotRef} className={styles.pivot}>
           <m.div className={styles.strap} style={{ rotate: strapRotate }} aria-hidden="true">
             <Strap />
@@ -196,7 +195,7 @@ export function BadgeScene({ name, role, company, avatar, qrUrl }: Props) {
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerCancel}
           >
-            <Carabiner />
+            <Clasp />
 
             <div className={styles.stage}>
               <m.div className={styles.flipper} style={{ rotateY: flipperRotateY }}>
@@ -268,14 +267,7 @@ export function BadgeScene({ name, role, company, avatar, qrUrl }: Props) {
           />
         </div>
 
-        {/* Dica + chip numa linha. A dica recolhe após o primeiro flip (resposta a input,
-            fora do cálculo de CLS); o chip permanece e guarda o foco. */}
         <div className={styles.controls}>
-          <div className={styles.hintSlot} data-hidden={hintSeen || undefined} aria-hidden={hintSeen}>
-            <div className={styles.hintClip}>
-              <p className={styles.hint}>Toque no crachá para ver o QR</p>
-            </div>
-          </div>
           <button type="button" className={styles.chip} onClick={toggleFlip}>
             {flipped ? (
               <IdentificationCardIcon size={18} weight="regular" aria-hidden="true" />
@@ -285,7 +277,7 @@ export function BadgeScene({ name, role, company, avatar, qrUrl }: Props) {
             <span aria-live="polite">{flipped ? "Ver frente" : "Ver QR"}</span>
           </button>
         </div>
-      </main>
+      </div>
     </LazyMotion>
   );
 }
@@ -304,23 +296,19 @@ function Wordmark() {
   );
 }
 
+// Cada "DIVISION" é ancorado pelo fim (textAnchor="end" no eixo girado): o primeiro
+// termina 6px acima da ponteira e os demais sobem a cada STRAP_PITCH, então a palavra
+// mais próxima do mosquetão aparece sempre inteira, qualquer que seja o comprimento visível.
+const STRAP_H = 720;
+const CRIMP_Y = STRAP_H - 20;
+const STRAP_PITCH = 124;
+
 function Strap() {
   const id = safeId(useId());
+  const anchors = Array.from({ length: 6 }, (_, k) => CRIMP_Y - 6 - k * STRAP_PITCH);
   return (
-    <svg width="36" height="720" viewBox="0 0 36 720">
+    <svg width="36" height={STRAP_H} viewBox={`0 0 36 ${STRAP_H}`}>
       <defs>
-        <pattern id={`${id}t`} width="36" height="124" patternUnits="userSpaceOnUse">
-          <text
-            transform="translate(13.4 10) rotate(90)"
-            fontSize="13"
-            fontWeight="600"
-            letterSpacing="3.2"
-            fill="#FFFFFF"
-            fillOpacity="0.8"
-          >
-            DIVISION
-          </text>
-        </pattern>
         <linearGradient id={`${id}c`} x1="0" x2="1">
           <stop offset="0" stopColor="#6E7A8E" />
           <stop offset="0.35" stopColor="#F4F6F9" />
@@ -333,23 +321,39 @@ function Strap() {
           <stop offset="1" stopColor="#000" stopOpacity="0.35" />
         </linearGradient>
       </defs>
-      <rect width="36" height="720" fill="#0A1730" />
-      <rect width="36" height="720" fill={`url(#${id}t)`} />
-      <rect width="36" height="720" fill={`url(#${id}g)`} />
-      <rect x="2.5" width="1" height="720" fill="#FFFFFF" fillOpacity="0.1" />
-      <rect x="32.5" width="1" height="720" fill="#FFFFFF" fillOpacity="0.1" />
-      {/* ponteira metálica que prende no mosquetão */}
-      <rect x="1" y="700" width="34" height="20" rx="4" fill={`url(#${id}c)`} />
-      <rect x="1" y="706" width="34" height="1.2" fill="#000" fillOpacity="0.18" />
+      <rect width="36" height={STRAP_H} fill="#0A1730" />
+      {anchors.map((y) => (
+        <text
+          key={y}
+          transform={`translate(13.4 ${y}) rotate(90)`}
+          textAnchor="end"
+          fontSize="13"
+          fontWeight="600"
+          letterSpacing="3.2"
+          fill="#FFFFFF"
+          fillOpacity="0.8"
+        >
+          DIVISION
+        </text>
+      ))}
+      <rect width="36" height={STRAP_H} fill={`url(#${id}g)`} />
+      <rect x="2.5" width="1" height={STRAP_H} fill="#FFFFFF" fillOpacity="0.1" />
+      <rect x="32.5" width="1" height={STRAP_H} fill="#FFFFFF" fillOpacity="0.1" />
+      {/* ponteira metálica */}
+      <rect x="1" y={CRIMP_Y} width="34" height="20" rx="4" fill={`url(#${id}c)`} />
+      <rect x="1" y={CRIMP_Y + 6} width="34" height="1.2" fill="#000" fillOpacity="0.18" />
     </svg>
   );
 }
 
-function Carabiner() {
+// Argola em D (presa à ponteira) → giratório → lobster clasp → argola que passa pelo furo.
+// viewBox 44×95 em px reais; o topo do crachá fica em y=66 e o furo em y=80–92, então a
+// barra inferior da argola (y≈90) aparece só através do furo.
+function Clasp() {
   const id = safeId(useId());
-  // Mesmo desenho da v1 (viewBox 34×74), renderizado 1,29× maior via CSS.
+  const metal = `url(#${id}m)`;
   return (
-    <svg className={styles.carabiner} viewBox="0 0 34 74" aria-hidden="true">
+    <svg className={styles.clasp} viewBox="0 0 44 95" aria-hidden="true">
       <defs>
         <linearGradient id={`${id}m`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#F4F6F9" />
@@ -357,12 +361,27 @@ function Carabiner() {
           <stop offset="0.7" stopColor="#E6EBF2" />
           <stop offset="1" stopColor="#6E7A8E" />
         </linearGradient>
+        <linearGradient id={`${id}b`} x1="0" x2="1">
+          <stop offset="0" stopColor="#8D98AA" />
+          <stop offset="0.4" stopColor="#F4F6F9" />
+          <stop offset="0.75" stopColor="#B9C2D0" />
+          <stop offset="1" stopColor="#6E7A8E" />
+        </linearGradient>
       </defs>
-      {/* corpo em D */}
-      <rect x="4" y="4" width="26" height="63" rx="13" fill="none" stroke={`url(#${id}m)`} strokeWidth="5" />
-      {/* trava (gate) */}
-      <line x1="25" y1="18" x2="25" y2="46" stroke="#5B6678" strokeWidth="2.2" strokeLinecap="round" />
-      <circle cx="25" cy="47.5" r="2" fill="#C9D1DD" />
+      {/* argola em D: barra reta em cima (sob a ponteira), curva embaixo */}
+      <path d="M9 6 H35 V10 A13 11 0 0 1 9 10 Z" fill="none" stroke={metal} strokeWidth="3.2" strokeLinejoin="round" />
+      {/* giratório */}
+      <rect x="19" y="19.5" width="6" height="7" rx="2" fill={`url(#${id}b)`} />
+      {/* corpo do lobster clasp (gota) */}
+      <path
+        d="M22 26 C30.5 26 33.5 37 33.5 46 C33.5 56 29 63 22 63 C15 63 10.5 56 10.5 46 C10.5 37 13.5 26 22 26 Z"
+        fill={`url(#${id}b)`}
+      />
+      {/* abertura interna + gatilho */}
+      <path d="M22 33 C26.5 33 28 39 28 45 C28 51 25.8 56 22 56" fill="none" stroke="#5B6678" strokeWidth="1.6" strokeLinecap="round" />
+      <rect x="27.5" y="38" width="4.5" height="8" rx="1.6" fill="#C9D1DD" stroke="#6E7A8E" strokeWidth="0.8" />
+      {/* argola inferior: a barra de baixo passa pelo furo */}
+      <rect x="13" y="61" width="18" height="29" rx="9" fill="none" stroke={metal} strokeWidth="3.4" />
     </svg>
   );
 }

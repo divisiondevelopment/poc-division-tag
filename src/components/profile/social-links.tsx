@@ -1,48 +1,37 @@
 import type { ReactNode } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { GithubLogoIcon, GlobeIcon, InstagramLogoIcon, LinkedinLogoIcon } from "@phosphor-icons/react";
 import type { SocialLink } from "@/types";
-import { ICON } from "@/components/profile/styles";
-import { GitHubIcon, GlobeIcon, InstagramIcon, LinkedInIcon } from "@/components/profile/icons";
+import { ICON_SIZE, blockClass } from "@/components/profile/styles";
+
+const ICON = { size: ICON_SIZE, weight: "fill" } as const;
 
 const PLATFORM_ICONS: Record<string, ReactNode> = {
-  linkedin: <LinkedInIcon />,
-  instagram: <InstagramIcon />,
-  github: <GitHubIcon />,
-  website: <GlobeIcon />,
+  linkedin: <LinkedinLogoIcon {...ICON} />,
+  instagram: <InstagramLogoIcon {...ICON} />,
+  github: <GithubLogoIcon {...ICON} />,
+  website: <GlobeIcon {...ICON} />,
 };
 
-export const linkRowClass =
-  "flex h-14 w-full items-center gap-3 px-4 text-left text-body font-medium text-ice transition-colors hover:bg-glass-strong";
-
-export function LinkRowContent({ icon, label }: { icon: ReactNode; label: string }) {
-  return (
-    <>
-      <span className="text-ice">{icon}</span>
-      <span className="flex-1">{label}</span>
-      <ArrowUpRight {...ICON} className="text-ice-50" aria-hidden="true" />
-    </>
-  );
-}
-
-// `leading` permite ao card acrescentar linhas (ex.: "Visitar site") antes dos links.
-export function SocialLinks({ links, leading }: { links: SocialLink[]; leading?: ReactNode }) {
-  if (!links.length && !leading) return null;
+/** Lista agrupada num bloco opaco: linhas de 60px, separadores só entre itens, sem seta. */
+export function SocialLinks({ links }: { links: SocialLink[] }) {
+  if (!links.length) return null;
 
   return (
-    <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-control border border-line">
-      {leading}
+    <ul className={`${blockClass} divide-y divide-line-soft overflow-hidden`}>
       {links.map((link) => {
-        const icon = PLATFORM_ICONS[link.platform.toLowerCase()] ?? <GlobeIcon />;
+        const icon = PLATFORM_ICONS[link.platform.toLowerCase()] ?? <GlobeIcon {...ICON} />;
         return (
           <li key={link.platform}>
             <a
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={link.label ?? link.platform}
-              className={linkRowClass}
+              className="flex h-15 items-center gap-3 px-4 text-body font-medium text-ice transition-colors hover:bg-surface-opaque-hover"
             >
-              <LinkRowContent icon={icon} label={link.label ?? link.platform} />
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+                {icon}
+              </span>
+              {link.label ?? link.platform}
             </a>
           </li>
         );

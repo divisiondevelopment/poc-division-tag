@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Bricolage_Grotesque } from "next/font/google";
 import { WaitlistForm } from "./waitlist-form";
+
+// Bricolage só nesta página (saiu do layout raiz; o perfil usa General Sans).
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600", "700", "800"],
+});
 
 export const metadata: Metadata = {
   title: "O que é o Division Tag",
@@ -9,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function DivisionTagPage() {
   return (
-    <main className="min-h-screen bg-[var(--color-background)] px-5 py-10">
+    <main className={`${bricolage.className} min-h-screen bg-[var(--color-background)] px-5 py-10`}>
       <article className="mx-auto max-w-2xl text-[#0A1730]">
         <Link href="/tiago" className="text-sm text-[#174EBC] font-medium no-underline hover:underline">
           ← Voltar

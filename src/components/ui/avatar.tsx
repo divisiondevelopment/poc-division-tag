@@ -24,7 +24,7 @@ export function Avatar({ src, alt, fallback, size = "md", className = "", imageC
   return (
     <div
       className={[
-        "relative rounded-full overflow-hidden bg-glass-strong flex items-center justify-center shrink-0",
+        "relative rounded-full overflow-hidden bg-surface-opaque flex items-center justify-center shrink-0",
         sizeClasses[size],
         className,
       ].join(" ")}

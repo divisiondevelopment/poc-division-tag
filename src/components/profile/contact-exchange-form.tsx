@@ -2,10 +2,8 @@
 
 import { useState, useEffect, type FormEvent } from "react";
 import { Avatar } from "@/components/ui/avatar";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
-import { visitorUrl } from "@/lib/mock-profile";
-import { QrPanel } from "@/components/profile/qr-panel";
-import { ICON, fieldClass, iconButtonClass, primaryButtonClass, textLinkClass } from "@/components/profile/styles";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "@phosphor-icons/react";
+import { ICON_SIZE, ctaClass, fieldClass, iconButtonClass, textLinkClass } from "@/components/profile/styles";
 import { PoweredBy } from "@/components/profile/profile-footer";
 import { trackEvent } from "@/lib/events";
 
@@ -101,16 +99,15 @@ export function ContactExchangeForm({
   );
 
   return (
-    <div className="profile-root fixed inset-0 z-40 overflow-y-auto bg-navy">
-      <div className="relative mx-auto flex min-h-full w-full max-w-[900px] flex-col items-center justify-center gap-8 px-4 py-12 lg:flex-row lg:items-stretch">
-        {/* Form */}
-        <div className="relative w-full max-w-[420px] lg:w-[420px] lg:flex-none">
-          <div className="glow-avatar" aria-hidden="true" />
-          <section className="reveal relative flex h-full flex-col gap-6 rounded-card border border-line bg-glass p-6 shadow-glass backdrop-blur-glass">
+    <div className="profile-root profile-bg fixed inset-0 z-40 overflow-y-auto">
+      <div className="relative mx-auto flex min-h-full w-full max-w-[440px] flex-col items-center justify-center gap-6 px-4 py-12">
+        {/* Form: o QR agora está no verso do crachá, sem painel separado */}
+        <div className="relative w-full">
+          <section className="relative flex flex-col gap-6 rounded-card border border-line bg-navy p-6 shadow-cta">
             {submitted ? (
               <div className="flex flex-col items-center gap-4 py-8 text-center">
-                <div className="flex size-14 items-center justify-center rounded-full border border-line bg-glass-strong text-highlight">
-                  <Check size={28} strokeWidth={ICON.strokeWidth} aria-hidden="true" />
+                <div className="flex size-14 items-center justify-center rounded-full bg-surface-opaque text-highlight">
+                  <CheckIcon size={28} weight="bold" aria-hidden="true" />
                 </div>
                 <div className="flex flex-col gap-2">
                   <h2 className="text-role font-semibold text-ice">Contato enviado!</h2>
@@ -119,7 +116,7 @@ export function ContactExchangeForm({
                   </p>
                 </div>
                 <button onClick={onBack} className={`${textLinkClass} inline-flex items-center gap-2`}>
-                  <ArrowLeft {...ICON} />
+                  <ArrowLeftIcon size={ICON_SIZE} weight="bold" />
                   Voltar ao perfil
                 </button>
               </div>
@@ -127,7 +124,7 @@ export function ContactExchangeForm({
               <>
                 <div className="absolute left-4 top-4">
                   <button onClick={onBack} aria-label="Voltar" className={iconButtonClass}>
-                    <ArrowLeft {...ICON} />
+                    <ArrowLeftIcon size={ICON_SIZE} weight="bold" />
                   </button>
                 </div>
 
@@ -191,9 +188,9 @@ export function ContactExchangeForm({
                     Apenas <span className="font-medium text-ice">{profileName}</span> terá acesso aos seus dados.
                   </p>
 
-                  <button type="submit" className={primaryButtonClass}>
+                  <button type="submit" className={`${ctaClass} mt-1 w-full`}>
                     Enviar
-                    <ArrowRight {...ICON} />
+                    <ArrowRightIcon size={ICON_SIZE} weight="bold" />
                   </button>
                 </form>
               </>
@@ -201,13 +198,7 @@ export function ContactExchangeForm({
           </section>
         </div>
 
-        {/* QR — desktop */}
-        <div className="hidden flex-col items-center gap-4 lg:flex lg:flex-1">
-          <div className="w-full flex-1">
-            <QrPanel url={visitorUrl(page)} />
-          </div>
-          <PoweredBy />
-        </div>
+        <PoweredBy />
       </div>
     </div>
   );

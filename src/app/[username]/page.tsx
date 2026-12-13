@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { profiles, profileUrl, visitorUrl } from "@/lib/mock-profile";
 import { ProfileCard } from "@/components/profile/profile-card";
-import { QrPanel } from "@/components/profile/qr-panel";
-import { ProfileFooter } from "@/components/profile/profile-footer";
 import { ContactExchangeModal } from "@/components/profile/contact-exchange-modal";
 import { EventTracker } from "@/components/profile/event-tracker";
+import { generalSans } from "@/fonts/general-sans";
 
 type Props = { params: Promise<{ username: string }> };
 
@@ -32,21 +31,10 @@ export default async function UsernamePage({ params }: Props) {
   const qr = visitorUrl(username);
 
   return (
-    <div className="profile-root relative min-h-screen overflow-clip bg-navy">
-      <div className="glow-footer" aria-hidden="true" />
-      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[900px] flex-col items-center justify-center gap-8 px-4 py-12">
-        <div className="flex w-full flex-col items-center gap-6 lg:flex-row lg:items-stretch lg:gap-8">
-          <ProfileCard profile={profile} page={username} />
-          <div className="w-full max-w-[420px] lg:hidden">
-            <QrPanel url={qr} />
-          </div>
-          <div className="hidden lg:block lg:flex-1">
-            <QrPanel url={qr} />
-          </div>
-        </div>
-        <ProfileFooter />
-      </div>
-
+    <div
+      className={`${generalSans.variable} profile-root profile-bg relative min-h-screen overflow-x-clip`}
+    >
+      <ProfileCard profile={profile} page={username} qrUrl={qr} />
       <ContactExchangeModal profileName={profile.name} page={username} />
       <EventTracker page={username} />
     </div>

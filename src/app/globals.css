@@ -19,26 +19,23 @@
 
   /* ── Perfil: paleta ── */
   --color-brand: #174ebc;
-  --color-brand-hover: color-mix(in srgb, var(--color-brand) 80%, var(--color-highlight));
   --color-brand-deep: #194184;
   --color-highlight: #9eccfa;
   --color-navy: #0a1730;
+  --color-ink: #05080f;
   --color-ice: #dde8f9;
 
-  /* ── Perfil: neutros derivados da paleta ── */
-  --color-ice-70: rgb(221 232 249 / 0.7); /* texto secundário (AA em todos os fundos) */
-  --color-ice-50: rgb(221 232 249 / 0.5); /* só elementos que não são texto (setas, separador) */
+  /* ── Perfil: derivados (referência Revolut: superfícies opacas) ── */
+  --color-surface-opaque: color-mix(in srgb, var(--color-navy) 80%, var(--color-brand-deep)); /* #0D1F41 */
+  --color-surface-opaque-hover: color-mix(in srgb, var(--color-surface-opaque) 88%, var(--color-ice));
+  --color-ice-85: rgb(221 232 249 / 0.85);
+  --color-ice-70: rgb(221 232 249 / 0.7);
+  --color-ice-50: rgb(221 232 249 / 0.5);
   --color-line: rgb(221 232 249 / 0.12);
-  --color-line-hover: rgb(221 232 249 / 0.24);
-  --color-glass: rgb(255 255 255 / 0.06);
-  --color-glass-strong: rgb(255 255 255 / 0.08);
+  --color-line-soft: rgb(221 232 249 / 0.08);
   --color-scrim: rgb(10 23 48 / 0.7);
 
-  /* ── Perfil: tipografia (32 / 18 / 15 / 13) ── */
-  --font-display: var(--font-bricolage), system-ui, sans-serif;
-  --font-ui: var(--font-inter), system-ui, sans-serif;
-  --text-name: 2rem;
-  --text-name--line-height: 1.15;
+  /* ── Perfil: tipografia (General Sans em tudo; a família vem de .profile-root) ── */
   --text-role: 1.125rem;
   --text-role--line-height: 1.4;
   --text-body: 0.9375rem;
@@ -46,15 +43,13 @@
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1.4;
 
-  /* ── Perfil: raios (24 card · 16 botões/itens · 12 campos · 999 pílulas) ── */
+  /* ── Perfil: raios (24 diálogo · 20 bloco · 12 campo · 999 pílula/círculo) ── */
   --radius-card: 24px;
-  --radius-control: 16px;
+  --radius-block: 20px;
   --radius-field: 12px;
 
-  /* ── Perfil: vidro ── */
-  --blur-glass: 20px;
   --blur-scrim: 8px;
-  --shadow-glass: 0 8px 32px rgb(10 23 48 / 0.35);
+  --shadow-cta: 0 8px 24px rgb(0 0 0 / 0.35);
 }
 
 /* em @layer base para que utilities (border-line etc.) tenham precedência */
@@ -74,12 +69,24 @@ body {
 
 html:has(.profile-root),
 body:has(.profile-root) {
-  background-color: var(--color-navy);
+  background-color: var(--color-ink);
 }
 
+/* A variável --font-general-sans é criada pela classe do next/font no próprio .profile-root,
+   então a família precisa ser resolvida aqui (um token no :root não a enxergaria). */
 .profile-root {
-  font-family: var(--font-ui);
+  font-family: var(--font-general-sans), system-ui, sans-serif;
   color: var(--color-ice);
+}
+
+/* Fundo: o mesmo gradiente do lab, rolando com a página (azul só no topo) */
+.profile-bg {
+  background: linear-gradient(
+    180deg,
+    var(--color-brand) 0%,
+    var(--color-navy) 40%,
+    var(--color-ink) 100%
+  );
 }
 
 /* Foco visível em tudo que é clicável */
@@ -91,64 +98,7 @@ body:has(.profile-root) {
   outline-offset: 0;
 }
 
-/* Brilhos de fundo (sem imagem) */
-.glow-avatar,
-.glow-footer {
-  position: absolute;
-  pointer-events: none;
-}
-.glow-avatar {
-  z-index: -1;
-  left: 50%;
-  top: 72px;
-  width: 640px;
-  height: 520px;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--color-brand) 42%, transparent),
-    transparent
-  );
-}
-.glow-footer {
-  left: 50%;
-  bottom: 0;
-  width: 960px;
-  height: 360px;
-  transform: translate(-50%, 45%);
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--color-brand) 28%, transparent),
-    transparent
-  );
-}
-
-/* Vidro opaco sobre navy (modal): contraste previsível sobre qualquer fundo */
-.glass-on-navy {
-  background:
-    linear-gradient(var(--color-glass), var(--color-glass)),
-    var(--color-navy);
-}
-
-/* Entrada: fade + 8px, 300ms, escalonada via animation-delay inline */
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.reveal {
-  animation: reveal 300ms ease-out both;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
-    animation: none;
-  }
   .profile-root *,
   .profile-root *::before,
   .profile-root *::after {
