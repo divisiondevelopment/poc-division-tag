@@ -301,10 +301,28 @@
   outline-offset: 2px;
 }
 
-/* ── Desktop: capa larga e coluna central de 520 ── */
+/* ── Desktop: capa larga; a folha vira a coluna de 520, com a faixa escura continuando dos lados ── */
 @media (min-width: 1024px) {
   .root[data-style="cartao"] {
     --cover-h: 360px;
+    display: flex;
+    flex-direction: column;
+    background: var(--band);
+  }
+  .sheet {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .sheet > .sheetBody {
+    flex: none;
+    align-self: stretch;
+    padding: 20px 20px calc(32px + env(safe-area-inset-bottom));
+    border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+    background: var(--sheet);
   }
 }
 

@@ -76,6 +76,12 @@ html:has([data-style="cartao"]),
 body:has([data-style="cartao"]) {
   background-color: #ffffff;
 }
+@media (min-width: 1024px) {
+  html:has([data-style="cartao"]),
+  body:has([data-style="cartao"]) {
+    background-color: #0a1730; /* a faixa escura continua ao lado da folha */
+  }
+}
 
 /* A variável --font-geist é criada pela classe do next/font no próprio .profile-root,
    então a família precisa ser resolvida aqui (um token no :root não a enxergaria). */

@@ -43,10 +43,10 @@ const lightCls = {
   doneIcon: light.done,
   title: light.title,
   text: light.text,
-  eyebrow: light.eyebrow,
+  eyebrow: "",
   link: light.link,
   iconBtn: light.iconBtn,
-  ring: light.ring,
+  ring: "",
   fieldHidden: `${light.field} ${light.fieldHidden}`,
   fieldEmail: light.field,
   ph: light.ph,
@@ -173,19 +173,28 @@ export function ContactExchangeForm({
                 </div>
 
                 <div className="flex flex-col items-center gap-4 text-center">
-                  <div className={c.ring}>
-                    <Avatar
-                      src={profileAvatar}
-                      alt={profileName}
-                      fallback={profileAvatarFallback}
-                      size="xl"
-                      imageClassName="object-top"
-                    />
-                  </div>
+                  {isLight ? (
+                    <div className={light.avatarSq}>
+                      {profileAvatar ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={profileAvatar} alt={profileName} />
+                      ) : (
+                        <span>{profileAvatarFallback}</span>
+                      )}
+                    </div>
+                  ) : (
+                    <div className={c.ring}>
+                      <Avatar
+                        src={profileAvatar}
+                        alt={profileName}
+                        fallback={profileAvatarFallback}
+                        size="xl"
+                        imageClassName="object-top"
+                      />
+                    </div>
+                  )}
                   <div className="flex flex-col gap-2">
-                    <p className={c.eyebrow}>
-                      Division Tag Connect
-                    </p>
+                    {!isLight && <p className={c.eyebrow}>Division Tag Connect</p>}
                     <h2 className={c.title}>
                       Trocar contato com {profileName}
                     </h2>

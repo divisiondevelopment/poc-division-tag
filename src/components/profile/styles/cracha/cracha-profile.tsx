@@ -8,6 +8,8 @@ import { SocialLinks } from "@/components/profile/styles/cracha/social-links";
 import { ProfileFooter } from "@/components/profile/shared/profile-footer";
 import { ContactExchangeForm } from "@/components/profile/shared/contact-exchange-form";
 import { ICON_SIZE, ctaPrimaryClass, ctaSecondaryClass, sectionTitleClass } from "@/components/profile/shared/styles";
+import { ProfileModules } from "@/components/profile/shared/modules/modules-renderer";
+import { crachaModules } from "@/components/profile/styles/cracha/modules";
 import { getInitials } from "@/components/profile/shared/format";
 import { useProfileActions } from "@/components/profile/shared/use-profile-actions";
 import type { UserProfile } from "@/types";
@@ -85,6 +87,8 @@ export default function CrachaProfile({
               <SocialLinks links={profile.socialLinks} />
             </section>
           )}
+
+          <ProfileModules modules={profile.modules} skin={crachaModules} />
 
           {(profile.phone || profile.email || profile.location) && (
             <section className="flex flex-col gap-3">

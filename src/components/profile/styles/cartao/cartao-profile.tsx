@@ -18,6 +18,8 @@ import {
 } from "@phosphor-icons/react";
 import { ContactExchangeForm } from "@/components/profile/shared/contact-exchange-form";
 import { displayUrl, formatPhone, getInitials, mapsUrl, roleAtCompany } from "@/components/profile/shared/format";
+import { ProfileModules } from "@/components/profile/shared/modules/modules-renderer";
+import { cartaoModules } from "@/components/profile/styles/cartao/modules";
 import { useProfileActions } from "@/components/profile/shared/use-profile-actions";
 import type { UserProfile } from "@/types";
 import styles from "./cartao.module.css";
@@ -28,6 +30,8 @@ const SOCIAL_ICONS: Record<string, ReactNode> = {
   github: <GithubLogoIcon size={28} weight="fill" />,
   website: <GlobeIcon size={28} weight="fill" />,
 };
+
+const DEFAULT_FOCUS = { x: 50, y: 20, zoom: 1 };
 
 type Row = { key: string; icon: ReactNode; text: string; href: string; external?: boolean };
 
@@ -47,6 +51,7 @@ export default function CartaoProfile({ profile, page }: { profile: UserProfile;
   const { showExchange, openExchange, closeExchange, saveContact, share } = useProfileActions(profile);
   const rows = contactRows(profile);
   const logo = profile.companyLogoDark;
+  const focus = { ...DEFAULT_FOCUS, ...profile.photoFocus };
 
   return (
     <>
@@ -103,6 +108,11 @@ export default function CartaoProfile({ profile, page }: { profile: UserProfile;
                   priority
                   sizes="(min-width: 1024px) 240px, 46vw"
                   className={styles.photoImg}
+                  style={{
+                    objectPosition: `${focus.x}% ${focus.y}%`,
+                    transformOrigin: `${focus.x}% ${focus.y}%`,
+                    transform: focus.zoom === 1 ? undefined : `scale(${focus.zoom})`,
+                  }}
                 />
               )}
             </div>
@@ -150,6 +160,8 @@ export default function CartaoProfile({ profile, page }: { profile: UserProfile;
               </ul>
             </section>
           )}
+
+          <ProfileModules modules={profile.modules} skin={cartaoModules} />
 
           {rows.length > 0 && (
             <section>
