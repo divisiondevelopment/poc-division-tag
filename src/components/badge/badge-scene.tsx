@@ -14,7 +14,7 @@ import {
   useTransform,
   useVelocity,
 } from "motion/react";
-import { ContactlessPaymentIcon, IdentificationCardIcon, QrCodeIcon } from "@phosphor-icons/react";
+import { IdentificationCardIcon, QrCodeIcon } from "@phosphor-icons/react";
 import { QRCodeSVG } from "qrcode.react";
 import styles from "./badge.module.css";
 
@@ -41,13 +41,8 @@ const MAX_SCROLL_TILT = 7; // °
 // v2: profundidade derivada da velocidade angular (não altera a física acima)
 const MAX_YAW = 6; // ° de rotateY
 const YAW_GAIN = 0.04; // ° de yaw por °/s
-const SHEEN_REST = 0.35; // intensidade do reflexo em repouso (relativa à v1)
+const SHEEN_MAX = 0.25; // opacidade máxima do reflexo (0 em repouso)
 const SHEEN_FULL_AT = 200; // °/s para intensidade total
-// v3: selo holográfico (só transform/opacity → compositor)
-const SEAL_REST = 0.4;
-const SEAL_SPIN = 6; // ° do gradiente por ° de rotação do crachá
-const SEAL_YAW_SPIN = 18; // ° do gradiente por ° de yaw
-const SEAL_SHIFT = 1.6; // px de deslocamento por ° de yaw
 const SHADOW_DRIFT = 1.15; // a sombra gira 15% além do crachá → desloca-se mais na horizontal
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
@@ -100,21 +95,9 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
 
   const sheenTarget = useTransform(() => {
     const speed = Math.abs(swingVelocity.get()) + Math.abs(flipVelocity.get()) * 0.5;
-    return SHEEN_REST + (1 - SHEEN_REST) * clamp(speed / SHEEN_FULL_AT, 0, 1);
+    return SHEEN_MAX * clamp(speed / SHEEN_FULL_AT, 0, 1);
   });
   const sheenOpacity = useSpring(sheenTarget, { stiffness: 200, damping: 30 });
-
-  // Selo holográfico: o gradiente cônico gira/desliza com a rotação e o yaw; a opacidade
-  // sobe com a velocidade. Estático em reduced motion.
-  const sealRotate = useTransform(() =>
-    reduceRef.current ? 0 : rotate.get() * SEAL_SPIN + yaw.get() * SEAL_YAW_SPIN,
-  );
-  const sealX = useTransform(() => (reduceRef.current ? 0 : yaw.get() * SEAL_SHIFT));
-  const sealOpacity = useTransform(() =>
-    reduceRef.current
-      ? SEAL_REST
-      : SEAL_REST + (0.9 - SEAL_REST) * clamp(Math.abs(swingVelocity.get()) / SHEEN_FULL_AT, 0, 1),
-  );
 
   // Sombra projetada: gira em torno do mesmo pivô com ganho > 1, o que a desloca
   // horizontalmente além do crachá conforme o ângulo (luz frontal-superior).
@@ -226,10 +209,8 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
                   animate={{ opacity: reduce && flipped ? 0 : 1 }}
                   transition={fade}
                 >
-                  <div className={styles.grain} />
                   <m.div className={styles.sheen} style={{ x: sheenX, opacity: sheenOpacity }} />
                   <div className={`${styles.content} ${styles.frontContent}`}>
-                    {/* Foto 88 à esquerda; selo holográfico alinhado ao topo da foto, à direita */}
                     <div className={styles.topRow}>
                       <div className={styles.photo}>
                         {avatar && (
@@ -244,9 +225,6 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
                           />
                         )}
                       </div>
-                      <m.div className={styles.seal} style={{ opacity: sealOpacity }} aria-hidden="true">
-                        <m.div className={styles.sealFoil} style={{ rotate: sealRotate, x: sealX }} />
-                      </m.div>
                     </div>
 
                     {/* Altura pelo conteúdo: espaçamentos fixos, sem espaço flexível */}
@@ -264,8 +242,6 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
                         <dd className={styles.value}>{company}</dd>
                       </div>
                     </dl>
-
-                    <BadgeFooter />
                   </div>
                 </m.section>
 
@@ -279,7 +255,6 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
                   animate={{ opacity: reduce && !flipped ? 0 : 1 }}
                   transition={fade}
                 >
-                  <div className={styles.grain} />
                   <m.div className={styles.sheen} style={{ x: sheenX, opacity: sheenOpacity }} />
                   <div className={`${styles.content} ${styles.backContent}`}>
                     <div className={styles.qrBlock}>
@@ -287,9 +262,7 @@ export function BadgeScene({ name, role, company, avatar, qrUrl, className }: Pr
                         <QRCodeSVG value={qrUrl} size={200} bgColor="#FFFFFF" fgColor={QR_FG} level="M" />
                       </div>
                       <p className={styles.caption}>Aponte a câmera para salvar meu contato</p>
-                    </div>
-                    <BadgeFooter />
-                  </div>
+                    </div>                  </div>
                 </m.section>
               </m.div>
             </div>
@@ -324,25 +297,11 @@ function safeId(raw: string) {
   return raw.replace(/[^a-zA-Z0-9_-]/g, "");
 }
 
-function BadgeFooter() {
-  return (
-    <div className={styles.footer}>
-      <span className={styles.footerMark}>Division Tag</span>
-      <ContactlessPaymentIcon size={16} weight="regular" aria-hidden="true" className={styles.footerIcon} />
-    </div>
-  );
-}
-
-// Cada "DIVISION" é ancorado pelo fim (textAnchor="end" no eixo girado): o primeiro
-// termina 6px acima da ponteira e os demais sobem a cada STRAP_PITCH, então a palavra
-// mais próxima do mosquetão aparece sempre inteira, qualquer que seja o comprimento visível.
 const STRAP_H = 720;
 const CRIMP_Y = STRAP_H - 20;
-const STRAP_PITCH = 124;
 
 function Strap() {
   const id = safeId(useId());
-  const anchors = Array.from({ length: 6 }, (_, k) => CRIMP_Y - 6 - k * STRAP_PITCH);
   return (
     <svg width="36" height={STRAP_H} viewBox={`0 0 36 ${STRAP_H}`}>
       <defs>
@@ -352,6 +311,10 @@ function Strap() {
           <stop offset="0.7" stopColor="#AEB8C8" />
           <stop offset="1" stopColor="#6E7A8E" />
         </linearGradient>
+        {/* trama: linhas verticais finas, estáticas */}
+        <pattern id={`${id}w`} width="3" height="8" patternUnits="userSpaceOnUse">
+          <rect width="1" height="8" fill="#FFFFFF" fillOpacity="0.06" />
+        </pattern>
         <linearGradient id={`${id}g`} x1="0" x2="1">
           <stop offset="0" stopColor="#000" stopOpacity="0.35" />
           <stop offset="0.5" stopColor="#000" stopOpacity="0" />
@@ -359,23 +322,8 @@ function Strap() {
         </linearGradient>
       </defs>
       <rect width="36" height={STRAP_H} fill="#0A1730" />
-      {anchors.map((y) => (
-        <text
-          key={y}
-          transform={`translate(13.4 ${y}) rotate(90)`}
-          textAnchor="end"
-          fontSize="13"
-          fontWeight="600"
-          letterSpacing="3.2"
-          fill="#FFFFFF"
-          fillOpacity="0.8"
-        >
-          DIVISION
-        </text>
-      ))}
+      <rect width="36" height={STRAP_H} fill={`url(#${id}w)`} />
       <rect width="36" height={STRAP_H} fill={`url(#${id}g)`} />
-      <rect x="2.5" width="1" height={STRAP_H} fill="#FFFFFF" fillOpacity="0.1" />
-      <rect x="32.5" width="1" height={STRAP_H} fill="#FFFFFF" fillOpacity="0.1" />
       {/* ponteira metálica */}
       <rect x="1" y={CRIMP_Y} width="34" height="20" rx="4" fill={`url(#${id}c)`} />
       <rect x="1" y={CRIMP_Y + 6} width="34" height="1.2" fill="#000" fillOpacity="0.18" />
