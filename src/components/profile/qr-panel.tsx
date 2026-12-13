@@ -1,28 +1,21 @@
 "use client";
 
 import { QRCodeSVG } from "qrcode.react";
+import { QR_BG, QR_FG } from "@/lib/tokens";
 
 export function QrPanel({ url }: { url: string }) {
   return (
-    <div className="flex flex-col items-center gap-4 text-center px-2 md:gap-8 md:px-10">
-      <div className="bg-white rounded-2xl p-6 shadow-[0_4px_32px_rgba(10,23,48,0.08)]">
-        <QRCodeSVG
-          value={url}
-          size={192}
-          bgColor="#FFFFFF"
-          fgColor="#0A1730"
-          level="M"
-        />
+    <div
+      className="reveal flex h-full w-full flex-col items-center justify-center gap-6 rounded-card border border-line bg-glass p-6 text-center shadow-glass backdrop-blur-glass"
+      style={{ animationDelay: "240ms" }}
+    >
+      {/* QR em fundo branco para leitura */}
+      <div className="rounded-control bg-white p-4">
+        <QRCodeSVG value={url} size={192} bgColor={QR_BG} fgColor={QR_FG} level="M" />
       </div>
-
-      <div className="max-w-[240px]">
-        <p className="text-[#0A1730] font-semibold text-base leading-snug">
-          Aponte seu celular para salvar o contato
-        </p>
-        <p className="text-[#7A90B0] text-sm mt-1.5">
-          Escaneie o QR Code para acessar este perfil
-        </p>
-      </div>
+      <p className="max-w-[240px] text-body text-ice-70">
+        Aponte a câmera para salvar meu contato
+      </p>
     </div>
   );
 }

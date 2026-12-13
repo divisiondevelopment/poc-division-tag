@@ -4,6 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+  /* ── Legado: ainda usado por /division-tag e por components/ui/* ── */
   --color-background: #f4f7fb;
   --color-surface: #ffffff;
   --color-surface-elevated: #eef2fb;
@@ -15,14 +16,142 @@
   --color-success: #00c47a;
   --color-destructive: #dc2626;
   --radius: 0.75rem;
+
+  /* ── Perfil: paleta ── */
+  --color-brand: #174ebc;
+  --color-brand-hover: color-mix(in srgb, var(--color-brand) 80%, var(--color-highlight));
+  --color-brand-deep: #194184;
+  --color-highlight: #9eccfa;
+  --color-navy: #0a1730;
+  --color-ice: #dde8f9;
+
+  /* ── Perfil: neutros derivados da paleta ── */
+  --color-ice-70: rgb(221 232 249 / 0.7); /* texto secundário (AA em todos os fundos) */
+  --color-ice-50: rgb(221 232 249 / 0.5); /* só elementos que não são texto (setas, separador) */
+  --color-line: rgb(221 232 249 / 0.12);
+  --color-line-hover: rgb(221 232 249 / 0.24);
+  --color-glass: rgb(255 255 255 / 0.06);
+  --color-glass-strong: rgb(255 255 255 / 0.08);
+  --color-scrim: rgb(10 23 48 / 0.7);
+
+  /* ── Perfil: tipografia (32 / 18 / 15 / 13) ── */
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-ui: var(--font-inter), system-ui, sans-serif;
+  --text-name: 2rem;
+  --text-name--line-height: 1.15;
+  --text-role: 1.125rem;
+  --text-role--line-height: 1.4;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.4;
+
+  /* ── Perfil: raios (24 card · 16 botões/itens · 12 campos · 999 pílulas) ── */
+  --radius-card: 24px;
+  --radius-control: 16px;
+  --radius-field: 12px;
+
+  /* ── Perfil: vidro ── */
+  --blur-glass: 20px;
+  --blur-scrim: 8px;
+  --shadow-glass: 0 8px 32px rgb(10 23 48 / 0.35);
 }
 
-* {
-  border-color: var(--color-border);
+/* em @layer base para que utilities (border-line etc.) tenham precedência */
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
 }
 
 body {
   background-color: var(--color-background);
   color: var(--color-text-primary);
   -webkit-font-smoothing: antialiased;
+}
+
+/* ───────── Perfil ───────── */
+
+html:has(.profile-root),
+body:has(.profile-root) {
+  background-color: var(--color-navy);
+}
+
+.profile-root {
+  font-family: var(--font-ui);
+  color: var(--color-ice);
+}
+
+/* Foco visível em tudo que é clicável */
+.profile-root :is(a, button, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+.profile-root input:focus-visible {
+  outline-offset: 0;
+}
+
+/* Brilhos de fundo (sem imagem) */
+.glow-avatar,
+.glow-footer {
+  position: absolute;
+  pointer-events: none;
+}
+.glow-avatar {
+  z-index: -1;
+  left: 50%;
+  top: 72px;
+  width: 640px;
+  height: 520px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-brand) 42%, transparent),
+    transparent
+  );
+}
+.glow-footer {
+  left: 50%;
+  bottom: 0;
+  width: 960px;
+  height: 360px;
+  transform: translate(-50%, 45%);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-brand) 28%, transparent),
+    transparent
+  );
+}
+
+/* Vidro opaco sobre navy (modal): contraste previsível sobre qualquer fundo */
+.glass-on-navy {
+  background:
+    linear-gradient(var(--color-glass), var(--color-glass)),
+    var(--color-navy);
+}
+
+/* Entrada: fade + 8px, 300ms, escalonada via animation-delay inline */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.reveal {
+  animation: reveal 300ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+  .profile-root *,
+  .profile-root *::before,
+  .profile-root *::after {
+    transition-duration: 0.01ms !important;
+  }
 }

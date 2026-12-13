@@ -14,7 +14,7 @@ const sizeClasses = {
   sm: "w-10 h-10 text-sm",
   md: "w-14 h-14 text-base",
   lg: "w-20 h-20 text-xl",
-  xl: "w-[88px] h-[88px] text-2xl",
+  xl: "size-24 text-3xl",
 };
 
 export function Avatar({ src, alt, fallback, size = "md", className = "", imageClassName = "", ...props }: AvatarProps) {
@@ -24,7 +24,7 @@ export function Avatar({ src, alt, fallback, size = "md", className = "", imageC
   return (
     <div
       className={[
-        "relative rounded-full overflow-hidden bg-[var(--color-surface-elevated)] border-2 border-[var(--color-border)] flex items-center justify-center shrink-0",
+        "relative rounded-full overflow-hidden bg-glass-strong flex items-center justify-center shrink-0",
         sizeClasses[size],
         className,
       ].join(" ")}
@@ -39,7 +39,7 @@ export function Avatar({ src, alt, fallback, size = "md", className = "", imageC
           onError={() => setFailed(true)}
         />
       ) : (
-        <span className="font-semibold text-[var(--color-text-muted)] select-none">
+        <span className="font-semibold text-ice-70 select-none">
           {fallback}
         </span>
       )}

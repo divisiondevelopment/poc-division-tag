@@ -32,24 +32,19 @@ export default async function UsernamePage({ params }: Props) {
   const qr = visitorUrl(username);
 
   return (
-    <div className="relative min-h-screen bg-[var(--color-background)]">
-      <img
-        src="/brand/division.png"
-        alt=""
-        className="pointer-events-none absolute left-1/2 top-2 z-0 w-[min(560px,130vw)] -translate-x-1/2 opacity-60 select-none"
-      />
-      <div className="relative z-10 md:flex md:min-h-screen">
-        <div className="flex flex-col items-center md:flex-1 md:justify-center px-5 pt-20 pb-8 md:py-16">
+    <div className="profile-root relative min-h-screen overflow-clip bg-navy">
+      <div className="glow-footer" aria-hidden="true" />
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[900px] flex-col items-center justify-center gap-8 px-4 py-12">
+        <div className="flex w-full flex-col items-center gap-6 lg:flex-row lg:items-stretch lg:gap-8">
           <ProfileCard profile={profile} page={username} />
-          <div className="mt-8 w-full max-w-[400px] md:hidden">
+          <div className="w-full max-w-[420px] lg:hidden">
             <QrPanel url={qr} />
           </div>
-          <ProfileFooter />
+          <div className="hidden lg:block lg:flex-1">
+            <QrPanel url={qr} />
+          </div>
         </div>
-
-        <div className="hidden md:flex md:flex-1 md:items-center md:justify-center border-l border-[var(--color-border)] min-h-screen">
-          <QrPanel url={qr} />
-        </div>
+        <ProfileFooter />
       </div>
 
       <ContactExchangeModal profileName={profile.name} page={username} />

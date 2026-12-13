@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, type FormEvent } from "react";
-import { X } from "lucide-react";
+import { Check, X } from "lucide-react";
+import { ICON, fieldClass, iconButtonClass, primaryButtonClass, textLinkClass } from "@/components/profile/styles";
 import { trackEvent } from "@/lib/events";
 
 interface Props {
@@ -17,9 +18,6 @@ function maskPhone(raw: string): string {
   if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
-
-const inputClass =
-  "w-full px-4 py-3 rounded-lg border border-[#E2E8F4] text-sm text-[#0A1730] placeholder:text-[#B0BDCF] focus:outline-none focus:border-[#174EBC] focus:ring-1 focus:ring-[#174EBC] transition-colors bg-white";
 
 export function ContactExchangeModal({ profileName, page }: Props) {
   const sessionKey = `contact-exchange-shown:${page}`;
@@ -75,41 +73,25 @@ export function ContactExchangeModal({ profileName, page }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-5"
+      className="profile-root fixed inset-0 z-50 flex items-center justify-center bg-scrim px-4 backdrop-blur-scrim"
       onClick={close}
     >
       <div
-        className="w-full max-w-[360px] bg-white rounded-[20px] p-6 shadow-[0_8px_48px_rgba(0,0,0,0.15)]"
+        className="reveal glass-on-navy w-full max-w-[400px] rounded-card border border-line p-6 shadow-glass"
         onClick={(e) => e.stopPropagation()}
       >
         {submitted ? (
-          <div className="flex flex-col items-center text-center py-4 gap-4">
-            <div className="w-14 h-14 rounded-full bg-[#EEF4FF] flex items-center justify-center">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="28"
-                height="28"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#174EBC"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
+          <div className="flex flex-col items-center gap-4 py-4 text-center">
+            <div className="flex size-14 items-center justify-center rounded-full border border-line bg-glass-strong text-highlight">
+              <Check size={28} strokeWidth={ICON.strokeWidth} aria-hidden="true" />
             </div>
-            <div>
-              <h2 className="text-lg font-bold text-[#0A1730]">Contato enviado!</h2>
-              <p className="text-[#7A90B0] text-sm mt-1.5 leading-snug">
+            <div className="flex flex-col gap-2">
+              <h2 className="text-role font-semibold text-ice">Contato enviado!</h2>
+              <p className="text-body text-ice-70">
                 {profileName} receberá seus dados em breve.
               </p>
             </div>
-            <button
-              onClick={close}
-              className="text-sm text-[#174EBC] font-medium hover:underline"
-            >
+            <button onClick={close} className={textLinkClass}>
               Fechar
             </button>
           </div>
@@ -117,25 +99,21 @@ export function ContactExchangeModal({ profileName, page }: Props) {
           <>
             {/* Header */}
             <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="font-semibold text-[#0A1730] leading-snug">
+              <div className="flex flex-col gap-2">
+                <h2 className="text-role font-semibold text-ice">
                   Trocar contato com {profileName}
                 </h2>
-                <p className="text-[#7A90B0] text-sm mt-1 leading-snug">
+                <p className="text-body text-ice-70">
                   Deixe seus dados e {profileName} entra em contato
                 </p>
               </div>
-              <button
-                onClick={close}
-                aria-label="Fechar"
-                className="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-[#7A90B0] hover:bg-[#F4F7FB] hover:text-[#0A1730] transition-colors mt-0.5"
-              >
-                <X size={16} />
+              <button onClick={close} aria-label="Fechar" className={iconButtonClass}>
+                <X {...ICON} />
               </button>
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="flex flex-col gap-2.5 mt-5">
+            <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-3">
               <div className="relative">
                 <input
                   type="text"
@@ -144,11 +122,11 @@ export function ContactExchangeModal({ profileName, page }: Props) {
                   placeholder="Nome · Empresa"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className={`${inputClass} placeholder:text-transparent`}
+                  className={`${fieldClass} placeholder:text-transparent`}
                 />
                 {!name && (
-                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#B0BDCF] text-sm">
-                    Nome · Empresa <span className="text-[#DC2626]">*</span>
+                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-body text-ice-70">
+                    Nome · Empresa <span className="text-highlight">*</span>
                   </span>
                 )}
               </div>
@@ -162,32 +140,29 @@ export function ContactExchangeModal({ profileName, page }: Props) {
                   placeholder="WhatsApp"
                   value={phone}
                   onChange={(e) => setPhone(maskPhone(e.target.value))}
-                  className={`${inputClass} placeholder:text-transparent`}
+                  className={`${fieldClass} placeholder:text-transparent`}
                 />
                 {!phone && (
-                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#B0BDCF] text-sm">
-                    WhatsApp — (11) 99999-9999 <span className="text-[#DC2626]">*</span>
+                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-body text-ice-70">
+                    WhatsApp — (11) 99999-9999 <span className="text-highlight">*</span>
                   </span>
                 )}
               </div>
 
-              <p className="text-xs text-[#7A90B0]">
-                Apenas <span className="font-medium">{profileName}</span> terá acesso aos seus dados.
+              <p className="text-caption text-ice-70">
+                Apenas <span className="font-medium text-ice">{profileName}</span> terá acesso aos seus dados.
               </p>
 
-              <button
-                type="submit"
-                className="w-full py-3 rounded-lg bg-[#174EBC] text-white text-sm font-semibold hover:bg-[#1247A3] transition-colors"
-              >
+              <button type="submit" className={primaryButtonClass}>
                 Enviar
               </button>
             </form>
 
             {/* Dismiss */}
-            <div className="text-center mt-3">
+            <div className="mt-3 text-center">
               <button
                 onClick={skip}
-                className="text-sm text-[#7A90B0] hover:text-[#0A1730] transition-colors"
+                className="rounded-control px-3 py-2 text-body text-ice-70 transition-colors hover:text-ice"
               >
                 Agora não
               </button>

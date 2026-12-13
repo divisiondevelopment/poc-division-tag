@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeftRight } from "lucide-react";
+import { ArrowLeftRight, UserPlus } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
-import { Separator } from "@/components/ui/separator";
-import { ActionGrid } from "@/components/profile/action-grid";
-import { SocialLinks } from "@/components/profile/social-links";
+import { ActionGrid, ShareButton } from "@/components/profile/action-grid";
+import { SocialLinks, linkRowClass, LinkRowContent } from "@/components/profile/social-links";
+import { GlobeIcon } from "@/components/profile/icons";
+import { ICON, primaryButtonClass, secondaryButtonClass } from "@/components/profile/styles";
 import { ContactExchangeForm } from "@/components/profile/contact-exchange-form";
 import type { UserProfile } from "@/types";
 
@@ -62,86 +63,80 @@ export function ProfileCard({ profile, page }: { profile: UserProfile; page: str
         />
       )}
 
-      {/* Profile card */}
-      <div className="relative w-full max-w-[400px] mt-14">
-        {/* Floating avatar */}
-        <div className="absolute -top-14 left-1/2 -translate-x-1/2 z-10">
-          <Avatar
-            src={profile.avatar}
-            alt={profile.name}
-            fallback={getInitials(profile.name)}
-            size="xl"
-            className="ring-4 ring-white shadow-lg"
-            imageClassName="object-top"
-          />
-        </div>
+      <div className="relative w-full max-w-[420px] lg:w-[420px] lg:flex-none">
+        {/* Brilho azul atrás do avatar */}
+        <div className="glow-avatar" aria-hidden="true" />
 
-        {/* Card */}
-        <div className="bg-white rounded-t-3xl shadow-[0_4px_40px_rgba(10,23,48,0.10)] px-6 pb-6 pt-12">
-          {/* Identity */}
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-[#0A1730] leading-tight tracking-tight">
-              {profile.name}
-            </h1>
-            <p className="text-[#7A90B0] text-base mt-1 font-medium">
-              {profile.role}
-              {profile.role && profile.company && <span className="mx-2 opacity-40">·</span>}
-              {profile.company}
-            </p>
-          </div>
-
-          <Separator className="mt-4" />
-
-          {/* Trocar Contato */}
-          <button
-            onClick={() => setShowExchange(true)}
-            className="mt-4 w-full flex items-center justify-center gap-2.5 py-3.5 rounded-lg bg-[#174EBC] text-white text-base font-semibold hover:bg-[#1247A3] transition-colors"
-          >
-            <ArrowLeftRight size={18} />
-            Trocar Contato
-          </button>
-
-          {/* Primary action buttons */}
-          <div className="mt-4 flex flex-col gap-2">
-            <button
-              onClick={handleSaveContact}
-              className="w-full py-3.5 rounded-lg bg-[#E4E9F2] text-[#3E4C63] text-base font-semibold hover:bg-[#D5DCE8] transition-colors"
-            >
-              Salvar Contato
-            </button>
-
-            {profile.website && (
-              <button
-                onClick={() =>
-                  window.open(profile.website, "_blank", "noopener,noreferrer")
-                }
-                className="w-full py-3.5 rounded-lg border border-[#174EBC] text-[#174EBC] text-base font-semibold hover:bg-[#174EBC] hover:text-white transition-colors"
-              >
-                Visitar Site
-              </button>
-            )}
-          </div>
-
-          {/* Action grid */}
-          <div className="mt-4">
-            <ActionGrid
-              profile={{
-                name: profile.name,
-                role: profile.role,
-                company: profile.company,
-                phone: profile.phone,
-                location: profile.location,
-              }}
+        <section className="relative flex h-full flex-col gap-6 rounded-card border border-line bg-glass p-6 shadow-glass backdrop-blur-glass">
+          {/* Compartilhar */}
+          <div className="absolute right-4 top-4">
+            <ShareButton
+              profile={{ name: profile.name, role: profile.role, company: profile.company }}
             />
           </div>
 
-          {/* Social links */}
-          {profile.socialLinks.length > 0 && (
-            <div className="mt-4">
-              <SocialLinks links={profile.socialLinks} />
+          {/* Identidade */}
+          <div className="reveal flex flex-col items-center gap-4 text-center">
+            <div className="rounded-full border-2 border-brand p-1">
+              <Avatar
+                src={profile.avatar}
+                alt={profile.name}
+                fallback={getInitials(profile.name)}
+                size="xl"
+                imageClassName="object-top"
+              />
             </div>
-          )}
-        </div>
+            <div className="flex flex-col gap-2">
+              <h1 className="font-display text-name font-bold text-ice">{profile.name}</h1>
+              <p className="text-balance text-role text-ice-70">
+                {profile.role}
+                {profile.role && profile.company && <span className="mx-2 text-ice-50">·</span>}
+                {profile.company}
+              </p>
+            </div>
+            {profile.bio && (
+              <p className="max-w-[34ch] text-balance text-body text-ice-70">{profile.bio}</p>
+            )}
+          </div>
+
+          {/* Ações principais */}
+          <div className="reveal flex flex-col gap-3" style={{ animationDelay: "60ms" }}>
+            <button onClick={handleSaveContact} className={primaryButtonClass}>
+              <UserPlus {...ICON} />
+              Salvar Contato
+            </button>
+            <button onClick={() => setShowExchange(true)} className={secondaryButtonClass}>
+              <ArrowLeftRight {...ICON} />
+              Trocar Contato
+            </button>
+          </div>
+
+          {/* Ações rápidas */}
+          <div className="reveal" style={{ animationDelay: "120ms" }}>
+            <ActionGrid profile={{ phone: profile.phone, location: profile.location }} />
+          </div>
+
+          {/* Links */}
+          <div className="reveal" style={{ animationDelay: "180ms" }}>
+            <SocialLinks
+              links={profile.socialLinks}
+              leading={
+                profile.website ? (
+                  <li>
+                    <button
+                      onClick={() =>
+                        window.open(profile.website, "_blank", "noopener,noreferrer")
+                      }
+                      className={linkRowClass}
+                    >
+                      <LinkRowContent icon={<GlobeIcon />} label="Visitar Site" />
+                    </button>
+                  </li>
+                ) : undefined
+              }
+            />
+          </div>
+        </section>
       </div>
     </>
   );

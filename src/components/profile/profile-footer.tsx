@@ -1,12 +1,12 @@
-export function PoweredBy({ className = "text-xs" }: { className?: string }) {
+export function PoweredBy({ className = "text-caption" }: { className?: string }) {
   return (
-    <p className={`text-[#7A90B0] ${className}`}>
+    <p className={`text-ice-70 ${className}`}>
       Powered by{" "}
       <a
         href="https://divisiondev.com.br"
         target="_blank"
         rel="noopener noreferrer"
-        className="font-semibold text-[#174EBC] no-underline hover:underline"
+        className="font-semibold text-ice no-underline transition-colors hover:text-highlight hover:underline"
       >
         Division Development
       </a>
@@ -16,13 +16,18 @@ export function PoweredBy({ className = "text-xs" }: { className?: string }) {
 
 export function ProfileFooter() {
   return (
-    <footer className="mt-4 pb-4 text-center">
+    <footer
+      className="reveal flex flex-col items-center gap-2 pb-4 text-center text-caption"
+      style={{ animationDelay: "300ms" }}
+    >
+      <span className="font-medium text-ice-70">Division Tag</span>
       <PoweredBy />
-      <p className="text-sm mt-2">
-        <a href="/division-tag" className="text-[#174EBC] font-medium no-underline hover:underline">
-          O que é o Division Tag?
-        </a>
-      </p>
+      <a
+        href="/division-tag"
+        className="text-ice-70 no-underline transition-colors hover:text-ice hover:underline"
+      >
+        O que é o Division Tag?
+      </a>
     </footer>
   );
 }
