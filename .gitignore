@@ -41,3 +41,7 @@ yarn-error.log*
 next-env.d.ts
 agent-skills/
 skills/
+
+# mídia gerada em auditorias (vídeos/GIFs ficam só localmente)
+docs/audit/*.gif
+docs/audit/*.mp4

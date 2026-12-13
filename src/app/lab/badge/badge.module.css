@@ -7,11 +7,19 @@
   --c-highlight: #9eccfa;
   --c-white-75: rgb(255 255 255 / 0.75);
   --c-white-60: rgb(255 255 255 / 0.6);
+  --c-white-90: rgb(255 255 255 / 0.9);
+  --c-pvc-edge: rgb(221 232 249 / 0.25);
+  --c-glass: rgb(255 255 255 / 0.08);
+  --c-glass-hover: rgb(255 255 255 / 0.14);
+  --c-glass-line: rgb(221 232 249 / 0.2);
 
   --strap: 112px;
   --card-w: min(72vw, 280px);
   --card-h: calc(var(--card-w) / 0.68);
-  --hang: 46px; /* distância do pivô ao topo do crachá */
+  --hang: 58px; /* distância do pivô ao topo do crachá (mosquetão 1,29× maior) */
+  --pad: 24px;
+  /* "DIVISION" em General Sans 400 mede 4,2525 em (medido na rota); 4,27 dá folga de ~0,4% */
+  --wm-em: 4.27;
 
   position: relative;
   min-height: 100svh;
@@ -56,8 +64,8 @@
 .strap {
   position: absolute;
   bottom: calc(100% - 4px);
-  left: calc(50% - 14px);
-  width: 28px;
+  left: calc(50% - 18px);
+  width: 36px;
   height: calc(var(--strap) + 4px);
   overflow: hidden;
   transform-origin: 50% 0;
@@ -74,6 +82,7 @@
 .swing {
   position: absolute;
   inset: 0;
+  z-index: 1;
   transform-origin: 50% 0;
   will-change: transform;
   touch-action: pan-y;
@@ -88,10 +97,10 @@
 
 .carabiner {
   position: absolute;
-  top: -6px;
-  left: calc(50% - 17px);
-  width: 34px;
-  height: 74px;
+  top: -8px;
+  left: calc(50% - 22px);
+  width: 44px;
+  height: 95px;
   z-index: 0;
   pointer-events: none;
 }
@@ -106,14 +115,21 @@
   z-index: 1;
 }
 
-.shadow {
+/* Sombra projetada: mesma caixa do crachá, 22px abaixo, desfocada.
+   Gira em torno do pivô (topo do .pivot) junto com o ângulo. */
+.dropShadow {
   position: absolute;
-  inset: 0;
-  border-radius: 20px;
-  box-shadow:
-    0 28px 60px rgb(0 0 0 / 0.45),
-    0 8px 18px rgb(0 0 0 / 0.25);
+  top: calc(var(--hang) + 22px);
+  left: 6%;
+  width: 88%;
+  height: var(--card-h);
+  border-radius: 28px;
+  background: rgb(0 0 0 / 0.3);
+  filter: blur(28px);
+  transform-origin: 50% calc(-1 * (var(--hang) + 22px));
+  will-change: transform;
   pointer-events: none;
+  z-index: 0;
 }
 
 .flipper {
@@ -131,7 +147,8 @@
   overflow: hidden;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  /* espessura do PVC */
+  box-shadow: inset 0 0 0 1.5px var(--c-pvc-edge);
   -webkit-mask-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='12'%3E%3Crect width='46' height='12' rx='6'/%3E%3C/svg%3E"),
     linear-gradient(#000 0 0);
@@ -148,7 +165,7 @@
   mask-composite: exclude;
 }
 .front {
-  background: linear-gradient(160deg, var(--c-brand-deep) 0%, var(--c-brand) 100%);
+  background: linear-gradient(180deg, var(--c-brand) 0%, var(--c-brand-deep) 100%);
 }
 .back {
   background: linear-gradient(160deg, var(--c-navy) 0%, var(--c-brand-deep) 100%);
@@ -161,6 +178,9 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* visível no topo, some totalmente em 55% da altura */
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 55%);
+  mask-image: linear-gradient(180deg, #000 0%, transparent 55%);
 }
 
 .sheen {
@@ -186,14 +206,25 @@
   height: 100%;
   display: flex;
   flex-direction: column;
+  padding: 44px var(--pad) var(--pad); /* 44 = abaixo do furo (14 + 12 + 18) */
+}
+.frontContent {
+  align-items: flex-start;
+  text-align: left;
+}
+.backContent {
   align-items: center;
-  padding: 52px 20px 20px;
   text-align: center;
+}
+/* nome + cargo ancorados no terço inferior, logo acima do wordmark */
+.identity {
+  margin-top: auto;
+  padding-bottom: 20px;
 }
 
 .avatar {
-  width: 96px;
-  height: 96px;
+  width: 88px;
+  height: 88px;
   border-radius: 999px;
   object-fit: cover;
   object-position: top;
@@ -202,7 +233,6 @@
 }
 
 .name {
-  margin-top: 20px;
   font-size: 28px;
   line-height: 1.1;
   font-weight: 600;
@@ -216,19 +246,23 @@
   color: var(--c-white-75);
 }
 
+/* Wordmark: ocupa a largura útil (card − 2×padding) numa linha. */
 .wordmark {
-  margin-top: auto;
   width: 100%;
-  padding-top: 14px;
-  border-top: 1px solid rgb(255 255 255 / 0.14);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--c-white-75);
+  font-size: calc((var(--card-w) - 2 * var(--pad)) / var(--wm-em));
+  line-height: 0.8;
+  font-weight: 400;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--c-white-90);
+  text-align: left;
+}
+.backContent .wordmark {
+  margin-top: auto;
 }
 
 .qrFrame {
-  margin-top: 8px;
+  margin-top: 0;
   width: 74%;
   padding: 12px;
   border-radius: 16px;
@@ -247,32 +281,69 @@
   color: var(--c-white-75);
 }
 
-.iconButton {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 2;
+/* ── Controles abaixo do crachá ── */
+.controls {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+/* A dica recolhe (largura → 0) depois do primeiro flip para o chip re-centralizar. */
+.hintSlot {
   display: grid;
-  place-items: center;
-  width: 36px;
+  grid-template-columns: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-columns 300ms ease,
+    opacity 200ms ease;
+}
+.hintSlot[data-hidden] {
+  grid-template-columns: 0fr;
+  opacity: 0;
+}
+/* o recorte encolhe até 0; o padding fica no texto, dentro do recorte */
+.hintClip {
+  min-width: 0;
+  overflow: hidden;
+}
+.hintClip > .hint {
+  white-space: nowrap;
+  padding-right: 12px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   height: 36px;
+  padding: 0 14px 0 12px;
   border-radius: 999px;
-  border: 1px solid rgb(255 255 255 / 0.22);
-  background: rgb(255 255 255 / 0.1);
-  color: #fff;
+  border: 1px solid var(--c-glass-line);
+  background: var(--c-glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--c-white-90);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
-.iconButton:hover {
-  background: rgb(255 255 255 / 0.18);
+.chip:hover {
+  background: var(--c-glass-hover);
+  border-color: var(--c-pvc-edge);
 }
-.iconButton:focus-visible {
+.chip:focus-visible {
   outline: 2px solid var(--c-highlight);
   outline-offset: 2px;
 }
 
 .hint {
-  margin-top: 20px;
   font-size: 13px;
   line-height: 1.4;
   color: var(--c-white-60);
@@ -297,6 +368,13 @@
   text-transform: uppercase;
   color: var(--c-white-60);
 }
+@media (prefers-reduced-motion: reduce) {
+  .hintSlot,
+  .chip {
+    transition: none;
+  }
+}
+
 .notes li + li {
   margin-top: 8px;
 }

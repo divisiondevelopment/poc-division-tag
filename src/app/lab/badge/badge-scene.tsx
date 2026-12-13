@@ -14,7 +14,7 @@ import {
   useTransform,
   useVelocity,
 } from "motion/react";
-import { ArrowCounterClockwiseIcon, QrCodeIcon } from "@phosphor-icons/react";
+import { IdentificationCardIcon, QrCodeIcon } from "@phosphor-icons/react";
 import { QRCodeSVG } from "qrcode.react";
 import styles from "./badge.module.css";
 
@@ -36,6 +36,13 @@ const TAP_SLOP = 6; // px antes de considerar arraste
 const MAX_ANGLE = 38; // °
 const SCROLL_GAIN = 0.004; // ° por px/s
 const MAX_SCROLL_TILT = 7; // °
+
+// v2: profundidade derivada da velocidade angular (não altera a física acima)
+const MAX_YAW = 6; // ° de rotateY
+const YAW_GAIN = 0.04; // ° de yaw por °/s
+const SHEEN_REST = 0.35; // intensidade do reflexo em repouso (relativa à v1)
+const SHEEN_FULL_AT = 200; // °/s para intensidade total
+const SHADOW_DRIFT = 1.15; // a sombra gira 15% além do crachá → desloca-se mais na horizontal
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const QR_FG = "#0A1730";
@@ -77,6 +84,25 @@ export function BadgeScene({ name, role, company, avatar, qrUrl }: Props) {
     return `${clamp(rotate.get() * 1.2 + sweep, -40, 40)}%`;
   });
 
+  // ── Profundidade (v2): tudo derivado da velocidade angular, volta a 0 em repouso ──
+  const swingVelocity = useVelocity(rotate);
+  const flipVelocity = useVelocity(flipY);
+  const yawTarget = useTransform(swingVelocity, (v) =>
+    reduceRef.current ? 0 : clamp(-v * YAW_GAIN, -MAX_YAW, MAX_YAW),
+  );
+  const yaw = useSpring(yawTarget, { stiffness: 260, damping: 28 });
+  const flipperRotateY = useTransform(() => flipY.get() + yaw.get());
+
+  const sheenTarget = useTransform(() => {
+    const speed = Math.abs(swingVelocity.get()) + Math.abs(flipVelocity.get()) * 0.5;
+    return SHEEN_REST + (1 - SHEEN_REST) * clamp(speed / SHEEN_FULL_AT, 0, 1);
+  });
+  const sheenOpacity = useSpring(sheenTarget, { stiffness: 200, damping: 30 });
+
+  // Sombra projetada: gira em torno do mesmo pivô com ganho > 1, o que a desloca
+  // horizontalmente além do crachá conforme o ângulo (luz frontal-superior).
+  const shadowRotate = useTransform(rotate, (r) => r * SHADOW_DRIFT);
+
   // ── Arraste / toque ──
   const pivotRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x0: number; a0: number; L: number; moved: boolean } | null>(null);
@@ -95,18 +121,9 @@ export function BadgeScene({ name, role, company, avatar, qrUrl }: Props) {
     return () => window.clearTimeout(t);
   }, [reduce, angle]);
 
-  // Ao virar pelo botão, o foco passa para o botão da outra face (a de origem fica inert).
-  const frontButton = useRef<HTMLButtonElement>(null);
-  const backButton = useRef<HTMLButtonElement>(null);
-  const moveFocus = useRef(false);
-  useEffect(() => {
-    if (!moveFocus.current) return;
-    moveFocus.current = false;
-    (flipped ? backButton : frontButton).current?.focus({ preventScroll: true });
-  }, [flipped]);
-
-  function toggleFlip(fromButton = false) {
-    moveFocus.current = fromButton;
+  // O chip abaixo do crachá fica fora das faces (que alternam `inert`), então
+  // mantém o foco depois do flip; o rótulo muda e é anunciado via aria-live.
+  function toggleFlip() {
     setFlipped((f) => !f);
     setHintSeen(true);
   }
@@ -182,8 +199,7 @@ export function BadgeScene({ name, role, company, avatar, qrUrl }: Props) {
             <Carabiner />
 
             <div className={styles.stage}>
-              <div className={styles.shadow} />
-              <m.div className={styles.flipper} style={{ rotateY: flipY }}>
+              <m.div className={styles.flipper} style={{ rotateY: flipperRotateY }}>
                 {/* Frente */}
                 <m.section
                   className={`${styles.face} ${styles.front}`}
@@ -195,36 +211,28 @@ export function BadgeScene({ name, role, company, avatar, qrUrl }: Props) {
                   transition={fade}
                 >
                   <MonogramPattern />
-                  <m.div className={styles.sheen} style={{ x: sheenX }} />
-                  <button
-                    type="button"
-                    className={styles.iconButton}
-                    ref={frontButton}
-                    aria-label="Mostrar QR code"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={() => toggleFlip(true)}
-                  >
-                    <QrCodeIcon size={20} weight="regular" />
-                  </button>
-                  <div className={styles.content}>
+                  <m.div className={styles.sheen} style={{ x: sheenX, opacity: sheenOpacity }} />
+                  <div className={`${styles.content} ${styles.frontContent}`}>
                     {avatar && (
                       <Image
                         src={avatar}
                         alt={name}
-                        width={96}
-                        height={96}
+                        width={88}
+                        height={88}
                         priority
                         draggable={false}
                         className={styles.avatar}
                       />
                     )}
-                    <h1 className={styles.name}>{name}</h1>
-                    <p className={styles.meta}>
-                      {role}
-                      {role && <br />}
-                      {company}
-                    </p>
-                    <div className={styles.wordmark}>Division Tag</div>
+                    <div className={styles.identity}>
+                      <h1 className={styles.name}>{name}</h1>
+                      <p className={styles.meta}>
+                        {role}
+                        {role && <br />}
+                        {company}
+                      </p>
+                    </div>
+                    <Wordmark />
                   </div>
                 </m.section>
 
@@ -239,40 +247,44 @@ export function BadgeScene({ name, role, company, avatar, qrUrl }: Props) {
                   transition={fade}
                 >
                   <MonogramPattern />
-                  <m.div className={styles.sheen} style={{ x: sheenX }} />
-                  <button
-                    type="button"
-                    className={styles.iconButton}
-                    ref={backButton}
-                    aria-label="Voltar para a frente do crachá"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={() => toggleFlip(true)}
-                  >
-                    <ArrowCounterClockwiseIcon size={20} weight="regular" />
-                  </button>
-                  <div className={styles.content}>
+                  <m.div className={styles.sheen} style={{ x: sheenX, opacity: sheenOpacity }} />
+                  <div className={`${styles.content} ${styles.backContent}`}>
                     <div className={styles.qrFrame}>
                       <QRCodeSVG value={qrUrl} size={200} bgColor="#FFFFFF" fgColor={QR_FG} level="M" />
                     </div>
                     <p className={styles.caption}>Aponte a câmera para salvar meu contato</p>
-                    <div className={styles.wordmark}>Division Tag</div>
+                    <Wordmark />
                   </div>
                 </m.section>
               </m.div>
             </div>
           </m.div>
+
+          {/* Sombra projetada (fora do grupo que balança: só desliza e acompanha o ângulo) */}
+          <m.div
+            className={styles.dropShadow}
+            style={{ rotate: shadowRotate }}
+            aria-hidden="true"
+          />
         </div>
 
-        {/* Espaço reservado: só a opacidade muda, sem layout shift */}
-        <m.p
-          className={styles.hint}
-          initial={false}
-          animate={{ opacity: hintSeen ? 0 : 1 }}
-          transition={{ duration: 0.3 }}
-          aria-hidden={hintSeen}
-        >
-          Toque no crachá para ver o QR
-        </m.p>
+        {/* Dica + chip numa linha. A dica recolhe após o primeiro flip (resposta a input,
+            fora do cálculo de CLS); o chip permanece e guarda o foco. */}
+        <div className={styles.controls}>
+          <div className={styles.hintSlot} data-hidden={hintSeen || undefined} aria-hidden={hintSeen}>
+            <div className={styles.hintClip}>
+              <p className={styles.hint}>Toque no crachá para ver o QR</p>
+            </div>
+          </div>
+          <button type="button" className={styles.chip} onClick={toggleFlip}>
+            {flipped ? (
+              <IdentificationCardIcon size={18} weight="regular" aria-hidden="true" />
+            ) : (
+              <QrCodeIcon size={18} weight="regular" aria-hidden="true" />
+            )}
+            <span aria-live="polite">{flipped ? "Ver frente" : "Ver QR"}</span>
+          </button>
+        </div>
       </main>
     </LazyMotion>
   );
@@ -284,19 +296,27 @@ function safeId(raw: string) {
   return raw.replace(/[^a-zA-Z0-9_-]/g, "");
 }
 
+function Wordmark() {
+  return (
+    <div className={styles.wordmark} aria-label="Division">
+      DIVISION
+    </div>
+  );
+}
+
 function Strap() {
   const id = safeId(useId());
   return (
-    <svg width="28" height="640" viewBox="0 0 28 640">
+    <svg width="36" height="720" viewBox="0 0 36 720">
       <defs>
-        <pattern id={`${id}t`} width="28" height="92" patternUnits="userSpaceOnUse">
+        <pattern id={`${id}t`} width="36" height="124" patternUnits="userSpaceOnUse">
           <text
-            transform="translate(10.5 8) rotate(90)"
-            fontSize="10"
+            transform="translate(13.4 10) rotate(90)"
+            fontSize="13"
             fontWeight="600"
-            letterSpacing="2.6"
+            letterSpacing="3.2"
             fill="#FFFFFF"
-            fillOpacity="0.6"
+            fillOpacity="0.8"
           >
             DIVISION
           </text>
@@ -313,20 +333,21 @@ function Strap() {
           <stop offset="1" stopColor="#000" stopOpacity="0.35" />
         </linearGradient>
       </defs>
-      <rect width="28" height="640" fill="#0A1730" />
-      <rect width="28" height="640" fill={`url(#${id}t)`} />
-      <rect width="28" height="640" fill={`url(#${id}g)`} />
-      <rect x="2" width="1" height="640" fill="#FFFFFF" fillOpacity="0.1" />
-      <rect x="25" width="1" height="640" fill="#FFFFFF" fillOpacity="0.1" />
+      <rect width="36" height="720" fill="#0A1730" />
+      <rect width="36" height="720" fill={`url(#${id}t)`} />
+      <rect width="36" height="720" fill={`url(#${id}g)`} />
+      <rect x="2.5" width="1" height="720" fill="#FFFFFF" fillOpacity="0.1" />
+      <rect x="32.5" width="1" height="720" fill="#FFFFFF" fillOpacity="0.1" />
       {/* ponteira metálica que prende no mosquetão */}
-      <rect x="1" y="624" width="26" height="16" rx="3" fill={`url(#${id}c)`} />
-      <rect x="1" y="629" width="26" height="1" fill="#000" fillOpacity="0.18" />
+      <rect x="1" y="700" width="34" height="20" rx="4" fill={`url(#${id}c)`} />
+      <rect x="1" y="706" width="34" height="1.2" fill="#000" fillOpacity="0.18" />
     </svg>
   );
 }
 
 function Carabiner() {
   const id = safeId(useId());
+  // Mesmo desenho da v1 (viewBox 34×74), renderizado 1,29× maior via CSS.
   return (
     <svg className={styles.carabiner} viewBox="0 0 34 74" aria-hidden="true">
       <defs>
@@ -348,17 +369,28 @@ function Carabiner() {
 
 function MonogramPattern() {
   const id = safeId(useId());
+  // Grid reto de "D" a 14%; a máscara em degradê (CSS) some até ~55% da altura.
   return (
     <svg className={styles.pattern} width="100%" height="100%" aria-hidden="true">
       <defs>
+        {/* x=50% + translate(-30): uma coluna de "D" centrada no crachá, cortes simétricos nas bordas */}
         <pattern
           id={`${id}d`}
-          width="46"
-          height="46"
+          x="50%"
+          width="60"
+          height="60"
           patternUnits="userSpaceOnUse"
-          patternTransform="rotate(-14)"
+          patternTransform="translate(-30 0)"
         >
-          <text x="12" y="33" fontSize="30" fontWeight="600" fill="#FFFFFF" fillOpacity="0.12">
+          <text
+            x="30"
+            y="47"
+            textAnchor="middle"
+            fontSize="48"
+            fontWeight="600"
+            fill="#FFFFFF"
+            fillOpacity="0.14"
+          >
             D
           </text>
         </pattern>
