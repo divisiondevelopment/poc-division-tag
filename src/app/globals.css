@@ -1,143 +1,114 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
-
-/* ───────── Espaçamento (docs/design/espacamento.md) ─────────
-   Escala de 4 px e tokens semânticos, globais aos dois estilos. Nenhum valor de margin/padding/gap
-   fora destes tokens (npm run check:spacing). Geometria (posição do pêndulo, sobreposição da capa) não é espaçamento. */
-:root {
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-7: 32px;
-  --space-8: 40px;
-  --space-9: 48px;
-
-  --gutter: var(--space-5); /* margem lateral */
-  --gap-group: var(--space-3); /* dentro de um grupo */
-  --gap-between: var(--space-6); /* entre grupos */
-  --gap-section: var(--space-8); /* entre seções */
-  --gap-title: var(--space-4); /* título → conteúdo */
-  --sheet-top: var(--space-7); /* topo da folha → primeiro título */
-  --card-pad: var(--space-5); /* padding interno do cartão/crachá */
-  --photo-inset: 6px; /* recuo da foto no cartão (exceção da escala: 6 = metade de 12) */
-  --row-pad: var(--space-4); /* padding vertical das linhas de lista */
-}
-
+/* Tokens do design system do app/web (DESIGN.md).
+   Só estes valores existem: as cores, tamanhos de texto e raios padrão do Tailwind foram zerados.
+   Espaçamento: a escala padrão do Tailwind já é o grid de 4 (1, 2, 3, 4, 5, 6, 8, 10, 14 = 4 … 56 px). */
 @theme {
-  /* ── Legado: body e /division-tag ── */
-  --color-background: #f4f7fb;
-  --color-surface: #ffffff;
-  --color-surface-elevated: #eef2fb;
-  --color-border: #e2e8f4;
-  --color-accent: #174ebc;
-  --color-accent-hover: #1247a3;
-  --color-text-primary: #0a1730;
-  --color-text-muted: #7a90b0;
-  --color-success: #00c47a;
-  --color-destructive: #dc2626;
-  --radius: 0.75rem;
-
-  /* ── Perfil: paleta ── */
-  --color-brand: #174ebc;
-  --color-brand-deep: #194184;
+  --color-*: initial;
+  --color-bg: #ffffff;
+  --color-surface: #f3f6fb;
+  --color-surface-tint: #dde8f9;
   --color-highlight: #9eccfa;
-  --color-navy: #0a1730;
-  --color-ink: #05080f;
-  --color-ice: #dde8f9;
+  --color-primary: #0a1730;
+  --color-accent: #174ebc;
+  --color-accent-deep: #194184;
+  --color-text-2: #5a6478;
+  --color-text-3: #98a1b2;
+  --color-border: #e4e9f2;
+  --color-success: #1f9d55;
+  --color-danger: #d93b3b;
 
-  /* ── Perfil: derivados (referência Revolut: superfícies opacas) ── */
-  --color-surface-opaque: color-mix(in srgb, var(--color-navy) 80%, var(--color-brand-deep)); /* #0D1F41 */
-  --color-surface-opaque-hover: color-mix(in srgb, var(--color-surface-opaque) 88%, var(--color-ice));
-  --color-ice-85: rgb(221 232 249 / 0.85);
-  --color-ice-70: rgb(221 232 249 / 0.7);
-  --color-ice-50: rgb(221 232 249 / 0.5);
-  --color-line: rgb(221 232 249 / 0.12);
-  --color-line-soft: rgb(221 232 249 / 0.08);
-  --color-scrim: rgb(10 23 48 / 0.7);
+  /* Cor da empresa: card hero e botão principal. Pode ser sobrescrita por perfil (style="--color-brand: …"). */
+  --color-brand: #174ebc;
 
-  /* ── Perfil: tipografia (Geist em tudo; a família vem de .profile-root) ── */
-  --text-role: 1.125rem;
-  --text-role--line-height: 1.4;
-  --text-body: 0.9375rem;
-  --text-body--line-height: 1.5;
-  --text-caption: 0.8125rem;
-  --text-caption--line-height: 1.4;
-
-  /* ── Perfil: raios (24 diálogo · 20 bloco · 12 campo · 999 pílula/círculo) ── */
+  --radius-*: initial;
+  --radius-chip: 12px;
+  --radius-input: 16px;
   --radius-card: 24px;
-  --radius-block: 20px;
-  --radius-field: 12px;
+  --radius-hero: 32px;
 
-  --blur-scrim: 8px;
-  --shadow-cta: 0 8px 24px rgb(0 0 0 / 0.35);
+  /* margem de tela */
+  --spacing-screen: 20px;
+
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+
+  --text-*: initial;
+  --text-display: 34px;
+  --text-display--line-height: 38px;
+  --text-display--font-weight: 600;
+  --text-display--letter-spacing: -0.03em;
+  --text-title: 28px;
+  --text-title--line-height: 32px;
+  --text-title--font-weight: 600;
+  --text-section: 20px;
+  --text-section--line-height: 26px;
+  --text-section--font-weight: 600;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-body--font-weight: 400;
+  --text-secondary: 14px;
+  --text-secondary--line-height: 20px;
+  --text-secondary--font-weight: 400;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption--font-weight: 500;
+
+  --animate-sheet-in: sheet-in 240ms ease-out;
+  --animate-fade-in: fade-in 200ms ease-out;
+  --animate-toast-in: toast-in 200ms ease-out;
+
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
-/* em @layer base para que utilities (border-line etc.) tenham precedência */
 @layer base {
   * {
     border-color: var(--color-border);
   }
-}
 
-body {
-  background-color: var(--color-background);
-  color: var(--color-text-primary);
-  -webkit-font-smoothing: antialiased;
-}
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
 
-/* ───────── Perfil ───────── */
-
-html:has(.profile-root),
-body:has(.profile-root) {
-  background-color: var(--color-ink);
-}
-
-html:has([data-style="cartao"]),
-body:has([data-style="cartao"]) {
-  background-color: #ffffff;
-}
-@media (min-width: 1024px) {
-  html:has([data-style="cartao"]),
-  body:has([data-style="cartao"]) {
-    background-color: #0a1730; /* a faixa escura continua ao lado da folha */
+  /* foco visível em tudo que é clicável */
+  :is(a, button, input, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 }
 
-/* A variável --font-geist é criada pela classe do next/font no próprio .profile-root,
-   então a família precisa ser resolvida aqui (um token no :root não a enxergaria). */
-.profile-root {
-  --badge-offset: 198px; /* geometria: cordão 140 + pendurada 58, alinha a coluna da direita ao topo do crachá */
-  font-family: var(--font-geist), system-ui, sans-serif;
-  color: var(--color-ice);
-}
-
-/* Fundo: o mesmo gradiente do lab, rolando com a página (azul só no topo) */
-.profile-bg {
-  background: linear-gradient(
-    180deg,
-    var(--color-brand) 0%,
-    var(--color-navy) 40%,
-    var(--color-ink) 100%
-  );
-}
-
-/* Foco visível em tudo que é clicável */
-.profile-root :is(a, button, input, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-highlight);
-  outline-offset: 2px;
-}
-.profile-root input:focus-visible {
-  outline-offset: 0;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .profile-root *,
-  .profile-root *::before,
-  .profile-root *::after {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
 }

@@ -3,11 +3,6 @@ import type { UserProfile } from "@/types";
 /** Hífen não separável (U+2011) entre letras: "co-fundador" nunca quebra no hífen. Só na renderização. */
 export const nbHyphen = (s: string) => s.replace(/(\p{L})-(?=\p{L})/gu, "$1\u2011");
 
-/** "{cargo} na {empresa}", ou só a empresa quando não há cargo. */
-export function roleAtCompany(role: string, company: string) {
-  return role ? `${nbHyphen(role)} na ${nbHyphen(company)}` : nbHyphen(company);
-}
-
 /** 555195829213 → +55 (51) 9582-9213; fora do padrão BR, mostra só "+dígitos". */
 export function formatPhone(digits: string): string {
   const m = /^55(\d{2})(\d{4,5})(\d{4})$/.exec(digits);
@@ -17,6 +12,10 @@ export function formatPhone(digits: string): string {
 /** https://divisiondev.com.br/ → divisiondev.com.br */
 export function displayUrl(url: string): string {
   return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+}
+
+export function whatsappUrl(digits: string) {
+  return `https://wa.me/${digits}`;
 }
 
 export function mapsUrl(location: string) {

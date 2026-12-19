@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { trackEvent } from "@/lib/events";
 
 const inputClass =
-  "w-full px-4 py-3.5 rounded-lg border border-[#E2E8F4] text-base text-[#0A1730] placeholder:text-[#B0BDCF] focus:outline-none focus:border-[#174EBC] focus:ring-1 focus:ring-[#174EBC] bg-white";
+  "w-full px-4 py-3.5 rounded-lg border border-[#E2E8F4] text-base text-[#0A1730] placeholder:text-[#B0BDCF] focus:outline-none focus:border-[#174EBC] focus:ring-1 focus:ring-[#174EBC] bg-bg";
 
 export function WaitlistForm() {
   const [name, setName] = useState("");
@@ -56,7 +56,7 @@ export function WaitlistForm() {
       />
       <button
         type="submit"
-        className="w-full py-3.5 rounded-lg bg-[#174EBC] text-white text-base font-semibold hover:bg-[#1247A3] transition-colors"
+        className="w-full py-3.5 rounded-lg bg-[#174EBC] text-bg text-base font-semibold hover:bg-[#1247A3] transition-colors"
       >
         Entrar na lista de espera
       </button>

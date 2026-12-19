@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { geist } from "@/fonts/geist";
 import { profileUrl } from "@/lib/mock-profile";
 import "./globals.css";
 
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#174EBC",
+  themeColor: "#FFFFFF",
 };
 
 export default function RootLayout({
@@ -17,7 +18,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className="h-full antialiased">
+    <html lang="pt-BR" className={`${geist.variable} h-full`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

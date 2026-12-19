@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function DivisionTagPage() {
   return (
-    <main className={`${bricolage.className} min-h-screen bg-[var(--color-background)] px-5 py-10`}>
+    <main className={`${bricolage.className} min-h-screen bg-surface px-5 py-10`}>
       <article className="mx-auto max-w-2xl text-[#0A1730]">
         <Link href="/tiago" className="text-sm text-[#174EBC] font-medium no-underline hover:underline">
           ← Voltar

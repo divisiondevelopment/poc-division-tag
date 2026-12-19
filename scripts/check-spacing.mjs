@@ -1,17 +1,16 @@
-// Guarda do sistema de espaçamento (docs/design/espacamento.md):
-// falha, listando arquivo e linha, se houver valor de espaçamento fora dos tokens nos perfis.
-//  - CSS: margin/padding/gap com px literal (0 é permitido; var(--space-*) e demais tokens, sim).
-//    A definição dos tokens (propriedades personalizadas, "--x: 12px") não é verificada.
+// Guarda do grid de 4 (docs/design/espacamento.md):
+// falha, listando arquivo e linha, se houver espaçamento fora da escala do design system.
+//  - CSS: margin/padding/gap com px literal (0 é permitido; var(--…) e demais tokens, sim).
 //  - TSX: utilitários Tailwind de espaçamento com valor arbitrário em px ou fora da escala
-//    (0, 1, 2, 3, 4, 5, 6, 8, 10, 12 = 0, 4, 8, 12, 16, 20, 24, 32, 40, 48 px).
+//    (0, 1, 2, 3, 4, 5, 6, 8, 10, 14 = 0, 4, 8, 12, 16, 20, 24, 32, 40, 56 px) e "screen" (20 px, --spacing-screen).
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const roots = ["src/components/profile", "src/components/badge"];
+const roots = ["src/components/profile", "src/components/ui"];
 const CSS_PROP = /^\s*(margin|padding|gap|row-gap|column-gap)(-[a-z]+)*\s*:(.*)$/;
 const TW_SPACING =
   /^-?(?:p|px|py|pt|pb|pl|pr|ps|pe|m|mx|my|mt|mb|ml|mr|ms|me|gap|gap-x|gap-y|space-x|space-y)-(.+)$/;
-const SCALE = new Set(["auto", "0", "1", "2", "3", "4", "5", "6", "8", "10", "12"]);
+const SCALE = new Set(["auto", "0", "1", "2", "3", "4", "5", "6", "8", "10", "14", "screen"]);
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
