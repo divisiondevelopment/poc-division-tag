@@ -18,8 +18,11 @@
   --color-success: #1f9d55;
   --color-danger: #d93b3b;
 
-  /* Cor da empresa: card hero e botão principal. Pode ser sobrescrita por perfil (style="--color-brand: …"). */
+  /* Cor da empresa: card hero e botão principal. Sobrescritas por perfil em src/lib/brand.ts, que também
+     escolhe o texto (--color-on-brand) por contraste e deriva o fim do gradiente (--color-brand-deep). */
   --color-brand: #174ebc;
+  --color-brand-deep: var(--color-accent-deep);
+  --color-on-brand: var(--color-bg);
 
   --radius-*: initial;
   --radius-chip: 12px;
@@ -40,9 +43,11 @@
   --text-title: 28px;
   --text-title--line-height: 32px;
   --text-title--font-weight: 600;
+  --text-title--letter-spacing: -0.02em;
   --text-section: 20px;
   --text-section--line-height: 26px;
   --text-section--font-weight: 600;
+  --text-section--letter-spacing: -0.01em;
   --text-body: 16px;
   --text-body--line-height: 24px;
   --text-body--font-weight: 400;

@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check:spacing": "node scripts/check-spacing.mjs"
+    "check:spacing": "node scripts/check-spacing.mjs",
+    "check:brand": "node scripts/check-brand-contrast.mts"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",

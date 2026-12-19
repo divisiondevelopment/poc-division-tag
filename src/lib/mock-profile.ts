@@ -23,6 +23,33 @@ export const profiles: Record<string, UserProfile> = {
       { platform: "website", url: "https://divisiondev.com.br", label: "Website" },
     ],
     eventMode: { active: true },
+    modules: [
+      {
+        type: "featured",
+        title: "Destaques",
+        items: [
+          { icon: "file", label: "Meu currículo", url: "https://divisiondev.com.br" },
+          { icon: "calendar", label: "Agendar reunião", url: "https://divisiondev.com.br" },
+        ],
+      },
+      {
+        type: "faq",
+        title: "Perguntas frequentes",
+        items: [
+          { question: "Que tipo de projeto vocês fazem?", answer: "Produtos digitais sob medida: sites, aplicativos e sistemas internos, do primeiro commit até o ar." },
+          { question: "Quanto tempo leva um projeto?", answer: "Depende do escopo. Um MVP costuma levar de 4 a 8 semanas, com entregas quinzenais." },
+          { question: "Como começamos?", answer: "Uma conversa de 30 minutos para entender o problema; em seguida enviamos uma proposta com prazo e valor." },
+        ],
+      },
+      {
+        type: "videos",
+        title: "Vídeos",
+        items: [
+          { youtubeId: "jNQXAC9IVRw", title: "Primeiro vídeo do YouTube (demonstração)" },
+          { youtubeId: "aqz-KE-bpKQ", title: "Big Buck Bunny (demonstração)" },
+        ],
+      },
+    ],
   },
   bernardo: {
     id: "bernardo-mesquita",
@@ -40,6 +67,43 @@ export const profiles: Record<string, UserProfile> = {
       { platform: "instagram", url: "https://instagram.com/bernardomesquita", label: "Instagram" },
       { platform: "github", url: "https://github.com/BeeMesquitaa", label: "GitHub" },
       { platform: "website", url: "https://divisiontag.com", label: "Website" },
+    ],
+    modules: [
+      {
+        type: "featured",
+        title: "Destaques",
+        items: [
+          { icon: "file", label: "Meu portfólio", url: "https://divisiontag.com" },
+          { icon: "calendar", label: "Agendar reunião", url: "https://divisiontag.com" },
+        ],
+      },
+      {
+        type: "gallery",
+        title: "Galeria",
+        images: [
+          { src: "/mock/gallery-1.jpg", alt: "Fachada de vidro ao entardecer" },
+          { src: "/mock/gallery-2.jpg", alt: "Escada em espiral" },
+          { src: "/mock/gallery-3.jpg", alt: "Corredor com luz natural" },
+          { src: "/mock/gallery-4.jpg", alt: "Detalhe de concreto aparente" },
+        ],
+      },
+      {
+        type: "faq",
+        title: "Perguntas frequentes",
+        items: [
+          { question: "Você atende projetos fora de São Paulo?", answer: "Sim. A maior parte do trabalho é remota, com reuniões por vídeo e entregas no Figma." },
+          { question: "Faz design de produto do zero?", answer: "Sim: pesquisa, fluxos, protótipo e design system, até o handoff para o time de desenvolvimento." },
+        ],
+      },
+      {
+        type: "videos",
+        title: "Vídeos",
+        items: [
+          { youtubeId: "jNQXAC9IVRw", title: "Primeiro vídeo do YouTube (demonstração)" },
+          { youtubeId: "aqz-KE-bpKQ", title: "Big Buck Bunny (demonstração)" },
+        ],
+      },
+      { type: "map", title: "Onde estou", address: "Av. Paulista, 1000 · São Paulo, SP", lat: -23.5614, lng: -46.6559 },
     ],
     eventMode: {
       active: true,

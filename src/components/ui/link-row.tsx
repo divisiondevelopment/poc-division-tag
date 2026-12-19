@@ -23,7 +23,7 @@ export function LinkRow({ href, icon, label, detail }: LinkRowProps) {
         <span className="text-body font-semibold">{label}</span>
         {detail && <span className="truncate text-secondary text-text-2">{detail}</span>}
       </span>
-      <ArrowUpRightIcon size={20} aria-hidden="true" className="shrink-0 text-text-3" />
+      <ArrowUpRightIcon size={20} aria-hidden="true" className="shrink-0 text-text-2" />
     </a>
   );
 }
