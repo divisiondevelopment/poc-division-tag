@@ -6,7 +6,7 @@ import { DEFAULT_PALETTE } from "@/lib/palette";
 export function listPalettes(): string[] {
   try {
     const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
-    const names = [...css.matchAll(/^\[data-palette="([a-z0-9-]+)"\]/gm)].map((m) => m[1]);
+    const names = [...css.matchAll(/\[data-palette="([a-z0-9-]+)"\]\s*\{/g)].map((m) => m[1]);
     if (names.length) return names;
   } catch {
     // sem acesso ao arquivo em produção: só o padrão

@@ -5,8 +5,8 @@ import { brandVars, contrastRatio, parseHex } from "../src/lib/brand.ts";
 // Paletas lidas de globals.css ([data-palette="…"]): cada uma é testada.
 const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
 const palettes: Record<string, Record<string, string>> = {};
-for (const m of css.matchAll(/^\[data-palette="([a-z0-9-]+)"\]\s*\{([^}]*)\}/gm)) {
-  palettes[m[1]] = Object.fromEntries([...m[2].matchAll(/--color-([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((d) => [d[1], d[2]]));
+for (const m of css.matchAll(/\[data-palette="([a-z0-9-]+)"\]\s*\{([^}]*)\}/g)) {
+  palettes[m[1]] = Object.fromEntries([...m[2].matchAll(/--pal-([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((d) => [d[1], d[2]]));
 }
 assert.ok(Object.keys(palettes).length >= 2, "esperava ao menos 2 paletas em globals.css");
 
@@ -18,6 +18,10 @@ for (const [name, c] of Object.entries(palettes)) {
   const end = contrastRatio(rgb(c["on-accent"]), rgb(c["accent-deep"]));
   console.log(`[${name}] padrão ${c.accent}: texto ${c["on-accent"]}, início ${start.toFixed(2)}:1, fim ${c["accent-deep"]} ${end.toFixed(2)}:1`);
   assert.ok(start >= 4.5 && end >= 4.5, `${name}: on-accent abaixo de 4,5:1`);
+  // accent-on-dark: ícone e destaque sobre fundo escuro (primary), mínimo 3:1.
+  const dark = contrastRatio(rgb(c["accent-on-dark"]), rgb(c.primary));
+  console.log(`[${name}] accent-on-dark ${c["accent-on-dark"]} sobre primary ${c.primary}: ${dark.toFixed(2)}:1`);
+  assert.ok(dark >= 3, `${name}: accent-on-dark sobre primary = ${dark.toFixed(2)}:1 (mínimo 3:1)`);
   // accent-text é o texto/ícone de destaque sobre fundo claro: precisa passar em bg, surface e surface-tint.
   for (const bg of ["#ffffff", c.surface, c["surface-tint"]]) {
     const r = contrastRatio(rgb(c["accent-text"]), rgb(bg));

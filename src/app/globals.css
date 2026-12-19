@@ -3,23 +3,24 @@
 /* Tokens do design system do app/web (DESIGN.md).
    Só estes valores existem: as cores, tamanhos de texto e raios padrão do Tailwind foram zerados.
    Espaçamento: a escala padrão do Tailwind já é o grid de 4 (1, 2, 3, 4, 5, 6, 8, 10, 14 = 4 … 56 px).
-   Cores: os valores do @theme são os da paleta `acido` (padrão, vale sem data-palette). As demais paletas
-   sobrescrevem os mesmos tokens em blocos [data-palette="…"] mais abaixo. */
+   Cores: o @theme só aponta para --pal-*; os valores ficam nos blocos [data-palette] mais abaixo. */
 @theme {
   --color-*: initial;
   --color-bg: #ffffff;
-  --color-surface: #f4f5f1;
-  --color-surface-tint: #f1fcd6;
-  --color-primary: #121411;
-  --color-accent: #c4f24a;
-  --color-accent-deep: #9bcb1f;
-  --color-accent-text: #3f6212;
-  --color-on-accent: #121411;
-  --color-text-2: #585f52;
-  --color-text-3: #9aa092;
-  --color-border: #e4e7df;
-  --color-success: #3f6212;
   --color-danger: #d93b3b;
+  /* demais cores: vêm da paleta ativa (--pal-*, blocos [data-palette] abaixo) */
+  --color-surface: var(--pal-surface);
+  --color-surface-tint: var(--pal-surface-tint);
+  --color-primary: var(--pal-primary);
+  --color-accent: var(--pal-accent);
+  --color-accent-deep: var(--pal-accent-deep);
+  --color-accent-text: var(--pal-accent-text);
+  --color-accent-on-dark: var(--pal-accent-on-dark);
+  --color-on-accent: var(--pal-on-accent);
+  --color-text-2: var(--pal-text-2);
+  --color-text-3: var(--pal-text-3);
+  --color-border: var(--pal-border);
+  --color-success: var(--pal-success);
 
   /* Cor da empresa: card hero e botão principal. Sobrescritas por perfil em src/lib/brand.ts, que também
      escolhe o texto (--color-on-brand) por contraste e deriva o fim do gradiente (--color-brand-deep). */
@@ -94,34 +95,39 @@
 }
 
 /* Paletas (DESIGN.md, "Paletas em teste"). Escolhidas por data-palette no <html> (src/lib/palette.ts).
-   Para criar outra paleta, copie um bloco abaixo, troque o nome e os valores: nenhum componente muda.
+   Os valores vivem só aqui, em --pal-*. `acido` é o padrão (também vale sem data-palette), então é o único
+   bloco com :root: ajustar a paleta padrão = editar este bloco.
+   Para criar outra paleta, copie um bloco, troque o nome e os valores: nenhum componente muda.
    bg, danger e os raios são comuns a todas. */
+:root,
 [data-palette="acido"] {
-  --color-surface: #f4f5f1;
-  --color-surface-tint: #f1fcd6;
-  --color-primary: #121411;
-  --color-accent: #c4f24a;
-  --color-accent-deep: #9bcb1f;
-  --color-accent-text: #3f6212;
-  --color-on-accent: #121411;
-  --color-text-2: #585f52;
-  --color-text-3: #9aa092;
-  --color-border: #e4e7df;
-  --color-success: #3f6212;
+  --pal-surface: #f4f5f1;
+  --pal-surface-tint: #f1fcd6;
+  --pal-primary: #121411;
+  --pal-accent: #c4f24a;
+  --pal-accent-deep: #9bcb1f;
+  --pal-accent-text: #3f6212;
+  --pal-accent-on-dark: #c4f24a;
+  --pal-on-accent: #121411;
+  --pal-text-2: #585f52;
+  --pal-text-3: #9aa092;
+  --pal-border: #e4e7df;
+  --pal-success: #3f6212;
 }
 
 [data-palette="azul"] {
-  --color-surface: #f3f6fb;
-  --color-surface-tint: #dde8f9;
-  --color-primary: #0a1730;
-  --color-accent: #174ebc;
-  --color-accent-deep: #194184;
-  --color-accent-text: #174ebc;
-  --color-on-accent: #ffffff;
-  --color-text-2: #5a6478;
-  --color-text-3: #98a1b2;
-  --color-border: #e4e9f2;
-  --color-success: #1f9d55;
+  --pal-surface: #f3f6fb;
+  --pal-surface-tint: #dde8f9;
+  --pal-primary: #0a1730;
+  --pal-accent: #174ebc;
+  --pal-accent-deep: #194184;
+  --pal-accent-text: #174ebc;
+  --pal-accent-on-dark: #9eccfa;
+  --pal-on-accent: #ffffff;
+  --pal-text-2: #5a6478;
+  --pal-text-3: #98a1b2;
+  --pal-border: #e4e9f2;
+  --pal-success: #1f9d55;
 }
 
 @layer base {

@@ -40,6 +40,7 @@ A tabela acima é a paleta `acido` (padrão). A paleta `azul` usa os mesmos toke
 | `accent-deep` | `#9BCB1F` | `#194184` |
 | `accent-text` | `#3F6212` | `#174EBC` |
 | `on-accent` | `#121411` | `#FFFFFF` |
+| `accent-on-dark` | `#C4F24A` | `#9ECCFA` |
 | `primary` | `#121411` | `#0A1730` |
 | `text-2` | `#585F52` | `#5A6478` |
 | `text-3` | `#9AA092` | `#98A1B2` |
@@ -50,7 +51,7 @@ A tabela acima é a paleta `acido` (padrão). A paleta `azul` usa os mesmos toke
 
 Regras:
 - `accent` nunca é usado como cor de texto ou ícone sobre fundo claro (contraste insuficiente). Para isso existe `accent-text`.
-- Sobre fundo escuro (`primary`: toast, tab bar, cartão físico), ícones e destaques usam `accent`, não `accent-text`.
+- Sobre fundo escuro (`primary`: toast, tab bar, cartão físico), ícones e destaques usam `accent-on-dark`.
 - Texto sobre `accent` usa sempre o token `on-accent` (na paleta `acido`, `primary`; nunca branco).
 - Vermelho só para estado, nunca decoração.
 - Para não remeter à Wise: o verde é amarelado (`#C4F24A`, não verde-claro) e a tinta é quase preto neutro, não verde-escuro.
