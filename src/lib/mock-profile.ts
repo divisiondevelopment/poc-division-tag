@@ -13,6 +13,7 @@ export const profiles: Record<string, UserProfile> = {
     role: "Desenvolvedor e co-fundador",
     company: "Division Development",
     companyLogo: "/mock/division-development-mark.svg",
+    coverStyle: { preset: "oceano" },
     bio: "Co-fundador da Division Development. Construo produtos digitais do primeiro commit até o ar.",
     avatar: "/avatars/avatar.jpg",
     phone: "555195829213",
