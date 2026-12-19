@@ -31,10 +31,10 @@ export function contrastRatio(a: Rgb, b: Rgb): number {
 }
 
 /** Texto sobre a cor: branco se der 4,5:1; senão `primary` se der; senão o de maior contraste. */
-export function onBrandColor(brand: Rgb): "bg" | "primary" {
+export function onBrandColor(brand: Rgb, primary: string = PRIMARY): "bg" | "primary" {
   const white = contrastRatio(parseHex(WHITE)!, brand);
   if (white >= MIN_CONTRAST) return "bg";
-  const dark = contrastRatio(parseHex(PRIMARY)!, brand);
+  const dark = contrastRatio(parseHex(primary)!, brand);
   return dark >= MIN_CONTRAST || dark > white ? "primary" : "bg";
 }
 
@@ -44,12 +44,12 @@ const mixBlack = (rgb: Rgb, amount: number): Rgb => rgb.map((v) => v * (1 - amou
  * Variáveis CSS para a cor da empresa: --color-brand, --color-brand-deep (fim do gradiente, versão escura)
  * e --color-on-brand (texto). Sem cor, ou com valor inválido, vale o padrão de globals.css.
  */
-export function brandVars(brandColor?: string): Record<string, string> | undefined {
+export function brandVars(brandColor?: string, primary: string = PRIMARY): Record<string, string> | undefined {
   const brand = brandColor ? parseHex(brandColor) : null;
   if (!brand) return undefined;
 
-  const on = onBrandColor(brand);
-  const text = parseHex(on === "bg" ? WHITE : PRIMARY)!;
+  const on = onBrandColor(brand, primary);
+  const text = parseHex(on === "bg" ? WHITE : primary)!;
 
   // Escurece até 28% e recua se o texto deixar de ter 4,5:1 no fim do gradiente.
   let amount = 0.28;

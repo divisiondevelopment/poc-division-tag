@@ -28,9 +28,30 @@ Texto sobre `brand` é calculado por contraste: branco ou `primary`, o que ating
 | `success` | `#3F6212` | Somente estado (mesmo valor do `accent-text`) |
 | `danger` | `#D93B3B` | Somente estado |
 
+### Paletas em teste
+
+A tabela acima é a paleta `acido` (padrão). A paleta `azul` usa os mesmos tokens com outros valores. A troca é feita por `data-palette` no `<html>`; novas paletas entram como um bloco a mais no `globals.css`.
+
+| Token | `acido` | `azul` |
+|---|---|---|
+| `surface` | `#F4F5F1` | `#F3F6FB` |
+| `surface-tint` | `#F1FCD6` | `#DDE8F9` |
+| `accent` | `#C4F24A` | `#174EBC` |
+| `accent-deep` | `#9BCB1F` | `#194184` |
+| `accent-text` | `#3F6212` | `#174EBC` |
+| `on-accent` | `#121411` | `#FFFFFF` |
+| `primary` | `#121411` | `#0A1730` |
+| `text-2` | `#585F52` | `#5A6478` |
+| `text-3` | `#9AA092` | `#98A1B2` |
+| `border` | `#E4E7DF` | `#E4E9F2` |
+| `success` | `#3F6212` | `#1F9D55` |
+
+`brand` padrão = `accent` da paleta ativa. A cor da empresa (`brandColor`) continua sobrescrevendo `brand` em qualquer paleta.
+
 Regras:
 - `accent` nunca é usado como cor de texto ou ícone sobre fundo claro (contraste insuficiente). Para isso existe `accent-text`.
-- Texto sobre `accent` é sempre `primary`, nunca branco.
+- Sobre fundo escuro (`primary`: toast, tab bar, cartão físico), ícones e destaques usam `accent`, não `accent-text`.
+- Texto sobre `accent` usa sempre o token `on-accent` (na paleta `acido`, `primary`; nunca branco).
 - Vermelho só para estado, nunca decoração.
 - Para não remeter à Wise: o verde é amarelado (`#C4F24A`, não verde-claro) e a tinta é quase preto neutro, não verde-escuro.
 - O verde do produto deve se manter distante do verde do WhatsApp (`#25D366`), que aparece como ação no perfil.
@@ -71,7 +92,7 @@ Grid de 4: `4, 8, 12, 16, 20, 24, 32, 40, 56`.
 
 - Cards sem borda; separação por preenchimento.
 - Borda de 1px `border` só em inputs.
-- Selecionado: preenchimento `accent` + check em `primary`.
+- Selecionado: preenchimento `accent` + check em `on-accent`.
 
 ## Botões
 
@@ -125,7 +146,7 @@ Prompt base (um objeto por vez):
 
 ## Status
 
-- Cor do produto: verde ácido (em teste; alternativa avaliada: verde floresta #12704F)
+- Cor do produto: em decisão com os sócios. Paletas `acido` e `azul` alternáveis no perfil (alternativa já avaliada: verde floresta #12704F)
 - Nome do produto: em definição (candidato: Bippo)
 - Web (perfil público): redesign implementado direto no código (Next.js), validado no navegador
 - Canvas de design (Paper ou Doop): usado para registro de telas já validadas

@@ -1,20 +1,47 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { brandVars, contrastRatio, parseHex } from "../src/lib/brand.ts";
 
-// Texto sobre a cor da empresa: ≥ 4,5:1 nos dois extremos do gradiente do hero.
+// Paletas lidas de globals.css ([data-palette="…"]): cada uma é testada.
+const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+const palettes: Record<string, Record<string, string>> = {};
+for (const m of css.matchAll(/^\[data-palette="([a-z0-9-]+)"\]\s*\{([^}]*)\}/gm)) {
+  palettes[m[1]] = Object.fromEntries([...m[2].matchAll(/--color-([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((d) => [d[1], d[2]]));
+}
+assert.ok(Object.keys(palettes).length >= 2, "esperava ao menos 2 paletas em globals.css");
+
+const rgb = (hex: string) => parseHex(hex)!;
+
+// 1) Cor padrão de cada paleta: on-accent sobre accent e sobre accent-deep (hero e botão) ≥ 4,5:1.
+for (const [name, c] of Object.entries(palettes)) {
+  const start = contrastRatio(rgb(c["on-accent"]), rgb(c.accent));
+  const end = contrastRatio(rgb(c["on-accent"]), rgb(c["accent-deep"]));
+  console.log(`[${name}] padrão ${c.accent}: texto ${c["on-accent"]}, início ${start.toFixed(2)}:1, fim ${c["accent-deep"]} ${end.toFixed(2)}:1`);
+  assert.ok(start >= 4.5 && end >= 4.5, `${name}: on-accent abaixo de 4,5:1`);
+  // accent-text é o texto/ícone de destaque sobre fundo claro: precisa passar em bg, surface e surface-tint.
+  for (const bg of ["#ffffff", c.surface, c["surface-tint"]]) {
+    const r = contrastRatio(rgb(c["accent-text"]), rgb(bg));
+    assert.ok(r >= 4.5, `${name}: accent-text sobre ${bg} = ${r.toFixed(2)}:1`);
+  }
+}
+
+// 2) Cor da empresa (brandColor): texto escolhido por contraste, ≥ 4,5:1 nos dois extremos, em cada paleta.
 const cases: [string, "branco" | "primary"][] = [
   ["#C4F24A", "primary"],
   ["#174EBC", "branco"],
   ["#0A1730", "branco"],
 ];
-for (const [color, expected] of cases) {
-  const v = brandVars(color)!;
-  const text = parseHex(v["--color-on-brand"].includes("primary") ? "#121411" : "#ffffff")!;
-  const start = contrastRatio(text, parseHex(v["--color-brand"])!);
-  const end = contrastRatio(text, parseHex(v["--color-brand-deep"])!);
-  console.log(`${color}: texto ${expected}, início ${start.toFixed(2)}:1, fim ${v["--color-brand-deep"]} ${end.toFixed(2)}:1`);
-  assert.equal(v["--color-on-brand"].includes("primary") ? "primary" : "branco", expected);
-  assert.ok(start >= 4.5 && end >= 4.5, `${color}: contraste abaixo de 4,5:1`);
+for (const [name, c] of Object.entries(palettes)) {
+  for (const [color, expected] of cases) {
+    const v = brandVars(color, c.primary)!;
+    const isPrimary = v["--color-on-brand"].includes("primary");
+    const text = rgb(isPrimary ? c.primary : "#ffffff");
+    const start = contrastRatio(text, rgb(v["--color-brand"]));
+    const end = contrastRatio(text, rgb(v["--color-brand-deep"]));
+    console.log(`[${name}] ${color}: texto ${expected}, início ${start.toFixed(2)}:1, fim ${v["--color-brand-deep"]} ${end.toFixed(2)}:1`);
+    assert.equal(isPrimary ? "primary" : "branco", expected);
+    assert.ok(start >= 4.5 && end >= 4.5, `${name} ${color}: contraste abaixo de 4,5:1`);
+  }
 }
 assert.equal(brandVars(undefined), undefined);
 assert.equal(brandVars("red; background: url(x)"), undefined);

@@ -2,7 +2,9 @@
 
 /* Tokens do design system do app/web (DESIGN.md).
    Só estes valores existem: as cores, tamanhos de texto e raios padrão do Tailwind foram zerados.
-   Espaçamento: a escala padrão do Tailwind já é o grid de 4 (1, 2, 3, 4, 5, 6, 8, 10, 14 = 4 … 56 px). */
+   Espaçamento: a escala padrão do Tailwind já é o grid de 4 (1, 2, 3, 4, 5, 6, 8, 10, 14 = 4 … 56 px).
+   Cores: os valores do @theme são os da paleta `acido` (padrão, vale sem data-palette). As demais paletas
+   sobrescrevem os mesmos tokens em blocos [data-palette="…"] mais abaixo. */
 @theme {
   --color-*: initial;
   --color-bg: #ffffff;
@@ -12,6 +14,7 @@
   --color-accent: #c4f24a;
   --color-accent-deep: #9bcb1f;
   --color-accent-text: #3f6212;
+  --color-on-accent: #121411;
   --color-text-2: #585f52;
   --color-text-3: #9aa092;
   --color-border: #e4e7df;
@@ -20,9 +23,9 @@
 
   /* Cor da empresa: card hero e botão principal. Sobrescritas por perfil em src/lib/brand.ts, que também
      escolhe o texto (--color-on-brand) por contraste e deriva o fim do gradiente (--color-brand-deep). */
-  --color-brand: #c4f24a;
+  --color-brand: var(--color-accent);
   --color-brand-deep: var(--color-accent-deep);
-  --color-on-brand: var(--color-primary);
+  --color-on-brand: var(--color-on-accent);
 
   --radius-*: initial;
   --radius-chip: 12px;
@@ -88,6 +91,37 @@
       transform: translateY(0);
     }
   }
+}
+
+/* Paletas (DESIGN.md, "Paletas em teste"). Escolhidas por data-palette no <html> (src/lib/palette.ts).
+   Para criar outra paleta, copie um bloco abaixo, troque o nome e os valores: nenhum componente muda.
+   bg, danger e os raios são comuns a todas. */
+[data-palette="acido"] {
+  --color-surface: #f4f5f1;
+  --color-surface-tint: #f1fcd6;
+  --color-primary: #121411;
+  --color-accent: #c4f24a;
+  --color-accent-deep: #9bcb1f;
+  --color-accent-text: #3f6212;
+  --color-on-accent: #121411;
+  --color-text-2: #585f52;
+  --color-text-3: #9aa092;
+  --color-border: #e4e7df;
+  --color-success: #3f6212;
+}
+
+[data-palette="azul"] {
+  --color-surface: #f3f6fb;
+  --color-surface-tint: #dde8f9;
+  --color-primary: #0a1730;
+  --color-accent: #174ebc;
+  --color-accent-deep: #194184;
+  --color-accent-text: #174ebc;
+  --color-on-accent: #ffffff;
+  --color-text-2: #5a6478;
+  --color-text-3: #98a1b2;
+  --color-border: #e4e9f2;
+  --color-success: #1f9d55;
 }
 
 @layer base {
