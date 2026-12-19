@@ -1,7 +1,7 @@
 // Cor da empresa (slot --color-brand): escolhe o texto por contraste (WCAG) e deriva o fim do gradiente.
 
 // Espelham os tokens `primary` e `bg` de globals.css (aqui precisam ser números para calcular a luminância).
-const PRIMARY = "#0a1730";
+const PRIMARY = "#121411";
 const WHITE = "#ffffff";
 const MIN_CONTRAST = 4.5;
 

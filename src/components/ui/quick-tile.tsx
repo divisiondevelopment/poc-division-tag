@@ -18,7 +18,7 @@ export function QuickTile({ href, external, icon, label, detail }: QuickTileProp
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className="flex min-w-0 flex-col gap-4 rounded-card bg-surface p-5 transition-colors hover:bg-surface-tint"
     >
-      <span className="flex size-12 items-center justify-center rounded-full bg-surface-tint text-accent">{icon}</span>
+      <span className="flex size-12 items-center justify-center rounded-full bg-surface-tint text-accent-text">{icon}</span>
       <span className="flex min-w-0 flex-col">
         <span className="text-body font-semibold">{label}</span>
         {detail && <span className="text-secondary text-text-2 [overflow-wrap:anywhere]">{detail}</span>}

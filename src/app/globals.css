@@ -6,23 +6,23 @@
 @theme {
   --color-*: initial;
   --color-bg: #ffffff;
-  --color-surface: #f3f6fb;
-  --color-surface-tint: #dde8f9;
-  --color-highlight: #9eccfa;
-  --color-primary: #0a1730;
-  --color-accent: #174ebc;
-  --color-accent-deep: #194184;
-  --color-text-2: #5a6478;
-  --color-text-3: #98a1b2;
-  --color-border: #e4e9f2;
-  --color-success: #1f9d55;
+  --color-surface: #f4f5f1;
+  --color-surface-tint: #f1fcd6;
+  --color-primary: #121411;
+  --color-accent: #c4f24a;
+  --color-accent-deep: #9bcb1f;
+  --color-accent-text: #3f6212;
+  --color-text-2: #585f52;
+  --color-text-3: #9aa092;
+  --color-border: #e4e7df;
+  --color-success: #3f6212;
   --color-danger: #d93b3b;
 
   /* Cor da empresa: card hero e botão principal. Sobrescritas por perfil em src/lib/brand.ts, que também
      escolhe o texto (--color-on-brand) por contraste e deriva o fim do gradiente (--color-brand-deep). */
-  --color-brand: #174ebc;
+  --color-brand: #c4f24a;
   --color-brand-deep: var(--color-accent-deep);
-  --color-on-brand: var(--color-bg);
+  --color-on-brand: var(--color-primary);
 
   --radius-*: initial;
   --radius-chip: 12px;
@@ -104,7 +104,7 @@
 
   /* foco visível em tudo que é clicável */
   :is(a, button, input, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-accent-text);
     outline-offset: 2px;
   }
 }

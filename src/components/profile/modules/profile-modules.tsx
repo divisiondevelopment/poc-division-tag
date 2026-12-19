@@ -97,7 +97,7 @@ function MapModule({ module: m }: { module: Of<"map"> }) {
         </div>
         <div className="flex flex-col gap-3 p-5">
           <p className="flex items-start gap-2 text-body">
-            <MapPinIcon size={24} aria-hidden="true" className="shrink-0 text-accent" />
+            <MapPinIcon size={24} aria-hidden="true" className="shrink-0 text-accent-text" />
             {m.address}
           </p>
           <ButtonLink external href={mapsCoordsUrl(m.lat, m.lng)} icon={<ArrowUpRightIcon size={20} aria-hidden="true" />}>

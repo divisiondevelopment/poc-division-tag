@@ -1,30 +1,39 @@
 # Division Tag — Design System
 
-Versão 0.1 (em teste). Vale para web e app. Primeira aplicação: páginas web do perfil público.
+Versão 0.3 (em teste). Vale para web e app. Nome do produto provisório; marca própria, separada da Division Development.
 
 ## Princípio
 
-Interface neutra, cor da empresa. A estrutura usa azul Division e neutros; o perfil público tem um slot de marca (`brand`) que recebe a cor da empresa do usuário. Padrão do slot: `#174EBC`. Nada além do slot muda entre empresas.
+Interface neutra, cor da empresa. A estrutura usa neutros e o verde ácido do produto; o perfil público tem um slot de marca (`brand`) que recebe a cor da empresa do usuário. Padrão do slot: `#C4F24A`. Nada além do slot muda entre empresas.
+
+No perfil público, `brand` pinta apenas o card hero e o botão principal ("Salvar contato"). No app e no restante da interface, o botão principal usa `primary`.
+
+Texto sobre `brand` é calculado por contraste: branco ou `primary`, o que atingir no mínimo 4,5:1.
 
 ## Cores
 
 | Token | Valor | Uso |
 |---|---|---|
 | `bg` | `#FFFFFF` | Fundo |
-| `surface` | `#F3F6FB` | Cards neutros, botão secundário |
-| `surface-tint` | `#DDE8F9` | Destaque leve, círculo de ícone, fallback de avatar |
-| `highlight` | `#9ECCFA` | Estado selecionado, aba ativa |
-| `primary` | `#0A1730` | CTA principal, texto principal, tab bar |
-| `accent` | `#174EBC` | Links, ícones ativos |
-| `accent-deep` | `#194184` | Fim do gradiente, pressed |
-| `brand` | `#174EBC` (padrão) | Slot da cor da empresa no perfil público |
-| `text-2` | `#5A6478` | Texto secundário |
-| `text-3` | `#98A1B2` | Placeholder e desabilitado. Nunca em texto de leitura (contraste 2,6:1, abaixo do AA) |
-| `border` | `#E4E9F2` | Inputs, divisores, desabilitado |
-| `success` | `#1F9D55` | Somente estado |
+| `surface` | `#F4F5F1` | Cards neutros, botão secundário |
+| `surface-tint` | `#F1FCD6` | Destaque leve, círculo de ícone, fallback de avatar |
+| `accent` | `#C4F24A` | Cor do produto. Somente preenchimento: estado selecionado, aba ativa, destaques |
+| `accent-deep` | `#9BCB1F` | Fim do gradiente, pressed |
+| `accent-text` | `#3F6212` | Links e ícones ativos sobre fundo claro |
+| `primary` | `#121411` | CTA principal, texto principal, tab bar, texto sobre `accent` |
+| `brand` | `#C4F24A` (padrão) | Slot da cor da empresa no perfil público |
+| `text-2` | `#585F52` | Texto secundário |
+| `text-3` | `#9AA092` | Placeholder e desabilitado. Nunca em texto de leitura |
+| `border` | `#E4E7DF` | Inputs, divisores, desabilitado |
+| `success` | `#3F6212` | Somente estado (mesmo valor do `accent-text`) |
 | `danger` | `#D93B3B` | Somente estado |
 
-Regra: verde e vermelho só para estado, nunca decoração.
+Regras:
+- `accent` nunca é usado como cor de texto ou ícone sobre fundo claro (contraste insuficiente). Para isso existe `accent-text`.
+- Texto sobre `accent` é sempre `primary`, nunca branco.
+- Vermelho só para estado, nunca decoração.
+- Para não remeter à Wise: o verde é amarelado (`#C4F24A`, não verde-claro) e a tinta é quase preto neutro, não verde-escuro.
+- O verde do produto deve se manter distante do verde do WhatsApp (`#25D366`), que aparece como ação no perfil.
 
 ## Tipografia
 
@@ -62,12 +71,12 @@ Grid de 4: `4, 8, 12, 16, 20, 24, 32, 40, 56`.
 
 - Cards sem borda; separação por preenchimento.
 - Borda de 1px `border` só em inputs.
-- Selecionado: preenchimento `highlight` + check.
+- Selecionado: preenchimento `accent` + check em `primary`.
 
 ## Botões
 
 - Altura 56, pílula.
-- Principal: `primary`, texto branco.
+- Principal: `primary`, texto branco. No perfil público: `brand`, com texto por contraste.
 - Secundário: `surface`, texto `primary`.
 - Terciário: só texto `primary`, peso 600.
 - Desabilitado: `border`, texto `text-3`.
@@ -93,7 +102,7 @@ Lucide não é mais usado.
 
 ## Figuras
 
-- Estilo: objetos 3D/sticker com contorno branco, monocromáticos (`accent`, `highlight`, `surface-tint`, branco).
+- Estilo: objetos 3D/sticker com contorno branco, em `accent`, `surface-tint`, `primary` e branco.
 - Uso: onboarding, estados vazios, sucesso.
 - Proibido no perfil público: ali o conteúdo é da empresa.
 - Sem gamificação (medalhas, confete, conquistas).
@@ -102,7 +111,7 @@ Lucide não é mais usado.
 Prompt base (um objeto por vez):
 
 ```
-3D sticker illustration of a contactless NFC business card, soft clay style, monochrome blue palette (#174EBC, #9ECCFA, #DDE8F9, white), thick white outline, subtle soft shadow, isolated on plain white background, centered, no text
+3D sticker illustration of a contactless NFC business card, soft clay style, limited palette of acid lime green, near-black and white (#C4F24A, #F1FCD6, #121411, white), thick white outline, subtle soft shadow, isolated on plain white background, centered, no text
 ```
 
 ## Referências
@@ -112,10 +121,12 @@ Prompt base (um objeto por vez):
 - Mailio: fundo tintado, lista de benefícios em cards
 - Revolut: gradiente com propósito
 - basov.design (Dribbble): perfis públicos de cartão NFC
-- Wise (wise.design): sistema neutro para qualquer usuário
+- Wise (wise.design): sistema neutro para qualquer usuário (ver regra de cor para não parecer Wise)
 
 ## Status
 
+- Cor do produto: verde ácido (em teste; alternativa avaliada: verde floresta #12704F)
+- Nome do produto: em definição (candidato: Bippo)
 - Web (perfil público): redesign implementado direto no código (Next.js), validado no navegador
 - Canvas de design (Paper ou Doop): usado para registro de telas já validadas
 - App: segue este sistema; design posterior

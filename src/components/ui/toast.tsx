@@ -18,7 +18,7 @@ export function Toast({ message, tone = "success" }: ToastProps) {
       {message && (
         <div className="flex h-14 animate-toast-in items-center gap-3 rounded-full bg-primary pl-4 pr-6 text-secondary font-semibold text-bg">
           {tone === "success" ? (
-            <CheckCircleIcon size={24} weight="fill" aria-hidden="true" className="text-success" />
+            <CheckCircleIcon size={24} weight="fill" aria-hidden="true" className="text-accent" />
           ) : (
             <WarningCircleIcon size={24} weight="fill" aria-hidden="true" className="text-danger" />
           )}

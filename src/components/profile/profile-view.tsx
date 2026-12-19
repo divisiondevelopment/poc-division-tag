@@ -120,7 +120,7 @@ export function ProfileView({ profile, page, qrUrl, shareUrl }: Props) {
               aria-label={`Perfil de ${profile.name}`}
               className="flex flex-col gap-6 rounded-hero bg-linear-135 from-brand to-brand-deep p-6 text-on-brand"
             >
-              <div className="relative flex size-24 items-center justify-center overflow-hidden rounded-full bg-surface-tint text-title text-accent">
+              <div className="relative flex size-24 items-center justify-center overflow-hidden rounded-full bg-surface-tint text-title text-accent-text">
                 {profile.avatar ? (
                   <Image src={profile.avatar} alt={profile.name} fill priority sizes="96px" className="object-cover object-top" />
                 ) : (
