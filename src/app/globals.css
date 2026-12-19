@@ -116,6 +116,11 @@
   --pal-text-3: #9aa092;
   --pal-border: #e4e7df;
   --pal-success: #3f6212;
+  /* mesh da capa (4 cores calculadas de accent por meshColors em src/lib/brand.ts; check:brand confere) */
+  --pal-mesh-1: #c4f24a;
+  --pal-mesh-2: #f7f296;
+  --pal-mesh-3: #5fdb10;
+  --pal-mesh-4: #def7c0;
 }
 
 [data-palette="azul"] {
@@ -131,6 +136,10 @@
   --pal-text-3: #98a1b2;
   --pal-border: #e4e9f2;
   --pal-success: #1f9d55;
+  --pal-mesh-1: #174ebc;
+  --pal-mesh-2: #3dafe7;
+  --pal-mesh-3: #0e0e73;
+  --pal-mesh-4: #6a7fe3;
 }
 
 @layer base {

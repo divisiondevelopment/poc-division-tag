@@ -2,7 +2,6 @@
 
 import type { CSSProperties } from "react";
 import { ProfileTop } from "@/components/profile/profile-top";
-import { brandVars } from "@/lib/brand";
 import { COVER_PRESETS } from "@/lib/cover-presets";
 import { profiles } from "@/lib/mock-profile";
 import type { CoverStyle } from "@/types";
@@ -32,10 +31,9 @@ const scope = {
   "--color-on-brand": "var(--pal-on-accent)",
 } as CSSProperties;
 
-type Option = { label: string; palette: string; cover: CoverStyle; brandColor?: string; photo?: boolean };
+type Option = { label: string; palette: string; cover: CoverStyle; brandColor?: string };
 
 const options: Option[] = [
-  { label: "Foto desfocada (acido)", palette: "acido", cover: "photo" },
   { label: "brand-mesh · acido", palette: "acido", cover: "brand-mesh" },
   { label: "brand-mesh · azul", palette: "azul", cover: "brand-mesh" },
   { label: "brand-mesh · brandColor #174EBC", palette: "acido", cover: "brand-mesh", brandColor: "#174EBC" },
@@ -55,10 +53,10 @@ export function CoversLab() {
             <span className="text-secondary text-text-2">{o.label}</span>
             <div
               data-palette={o.palette}
-              style={{ ...scope, ...(o.brandColor ? brandVars(o.brandColor) : {}) } as CSSProperties}
+              style={scope}
               className="rounded-hero bg-bg px-screen py-5 text-primary"
             >
-              <ProfileTop profile={profile} coverStyle={o.cover} onShare={() => {}} />
+              <ProfileTop profile={{ ...profile, brandColor: o.brandColor }} coverStyle={o.cover} onShare={() => {}} />
             </div>
           </li>
         ))}

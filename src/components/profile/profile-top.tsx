@@ -5,7 +5,7 @@ import { QrCodeIcon, ShareNetworkIcon } from "@phosphor-icons/react";
 import { IconButton } from "@/components/ui/icon-button";
 import { CoverMesh } from "@/components/profile/cover-mesh";
 import { getInitials, nbHyphen } from "@/components/profile/format";
-import { resolveCover } from "@/lib/cover";
+import { coverColors } from "@/lib/cover";
 import type { CoverStyle, UserProfile } from "@/types";
 
 type Props = {
@@ -16,19 +16,15 @@ type Props = {
   onShare: () => void;
 };
 
-/** Topo do perfil: capa (160), foto quadrada de 112 sobre a capa, nome, cargo e empresa. */
+/** Topo do perfil: capa em mesh gradient (160), foto quadrada de 112 sobre a capa, nome, cargo e empresa. */
 export function ProfileTop({ profile, coverStyle, onShare }: Props) {
-  const cover = resolveCover(coverStyle ?? profile.coverStyle, !!profile.avatar);
+  const colors = coverColors(coverStyle ?? profile.coverStyle, profile.brandColor);
 
   return (
     <section aria-label={`Perfil de ${profile.name}`} className="flex flex-col gap-4">
       <div className="flex flex-col">
         <div className="relative h-40 overflow-hidden rounded-t-hero bg-surface-tint">
-          {cover.kind === "photo" && profile.avatar ? (
-            <Image src={profile.avatar} alt="" fill priority sizes="440px" className="scale-125 object-cover object-top blur-2xl" />
-          ) : (
-            cover.kind === "mesh" && <CoverMesh colors={cover.colors} />
-          )}
+          <CoverMesh colors={colors} />
           {/* botões com fundo surface sólido: legíveis sobre qualquer capa */}
           <div className="absolute right-3 top-3 flex items-center gap-2">
             <IconButton label="Compartilhar perfil" icon={<ShareNetworkIcon size={24} aria-hidden="true" />} onClick={onShare} />

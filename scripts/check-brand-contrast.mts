@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { brandVars, contrastRatio, parseHex } from "../src/lib/brand.ts";
+import { brandVars, contrastRatio, meshColors, parseHex } from "../src/lib/brand.ts";
 
 // Paletas lidas de globals.css ([data-palette="…"]): cada uma é testada.
 const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
@@ -18,6 +18,11 @@ for (const [name, c] of Object.entries(palettes)) {
   const end = contrastRatio(rgb(c["on-accent"]), rgb(c["accent-deep"]));
   console.log(`[${name}] padrão ${c.accent}: texto ${c["on-accent"]}, início ${start.toFixed(2)}:1, fim ${c["accent-deep"]} ${end.toFixed(2)}:1`);
   assert.ok(start >= 4.5 && end >= 4.5, `${name}: on-accent abaixo de 4,5:1`);
+  // mesh da capa: --pal-mesh-1…4 do globals.css devem ser exatamente meshColors(accent).
+  const expected = meshColors(c.accent)!;
+  const actual = [1, 2, 3, 4].map((i) => c[`mesh-${i}`]?.toLowerCase());
+  console.log(`[${name}] mesh ${actual.join(" ")}`);
+  assert.deepEqual(actual, expected, `${name}: --pal-mesh-* desatualizado; esperado ${expected.join(" ")}`);
   // accent-on-dark: ícone e destaque sobre fundo escuro (primary), mínimo 3:1.
   const dark = contrastRatio(rgb(c["accent-on-dark"]), rgb(c.primary));
   console.log(`[${name}] accent-on-dark ${c["accent-on-dark"]} sobre primary ${c.primary}: ${dark.toFixed(2)}:1`);

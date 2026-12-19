@@ -63,3 +63,44 @@ export function brandVars(brandColor?: string, primary: string = PRIMARY): Recor
     "--color-on-brand": on === "bg" ? "var(--color-bg)" : "var(--color-primary)",
   };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Mesh da capa: cores calculadas aqui (sem sintaxe de cor relativa do CSS, que o iOS < 18 não entende).
+
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+
+function rgbToHsl([r, g, b]: Rgb): [number, number, number] {
+  const [rr, gg, bb] = [r / 255, g / 255, b / 255];
+  const max = Math.max(rr, gg, bb);
+  const min = Math.min(rr, gg, bb);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (d === 0) return [0, 0, l * 100];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = max === rr ? ((gg - bb) / d + (gg < bb ? 6 : 0)) : max === gg ? (bb - rr) / d + 2 : (rr - gg) / d + 4;
+  return [h * 60, s * 100, l * 100];
+}
+
+function hslToRgb(h: number, s: number, l: number): Rgb {
+  const [hh, ss, ll] = [(((h % 360) + 360) % 360) / 360, s / 100, l / 100];
+  const q = ll < 0.5 ? ll * (1 + ss) : ll + ss - ll * ss;
+  const p = 2 * ll - q;
+  const f = (t: number) => {
+    const x = (t + 1) % 1;
+    return x < 1 / 6 ? p + (q - p) * 6 * x : x < 1 / 2 ? q : x < 2 / 3 ? p + (q - p) * (2 / 3 - x) * 6 : p;
+  };
+  return [f(hh + 1 / 3) * 255, f(hh) * 255, f(hh - 1 / 3) * 255];
+}
+
+/**
+ * As 4 cores do mesh gradient da capa a partir da cor base (brandColor ou accent da paleta):
+ * a própria cor, matiz −20° e +16 de luminosidade, matiz +20° e −16, matiz +10° (menos saturada) e +24.
+ * Devolve undefined se a cor for inválida.
+ */
+export function meshColors(baseColor: string): string[] | undefined {
+  const base = parseHex(baseColor);
+  if (!base) return undefined;
+  const [h, s, l] = rgbToHsl(base);
+  const variant = (dh: number, ds: number, dl: number) => toHex(hslToRgb(h + dh, clamp(s + ds, 0, 100), clamp(l + dl, 0, 100)));
+  return [toHex(base), variant(-20, 0, 16), variant(20, 0, -16), variant(10, -10, 24)];
+}

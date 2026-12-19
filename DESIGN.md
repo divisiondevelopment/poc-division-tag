@@ -61,7 +61,7 @@ Regras:
 
 Referência: perfil do Blinq. Estrutura do topo, de cima para baixo:
 
-- **Capa**: 160 de altura, raio 32 no topo, com a própria foto do perfil ampliada (`object-cover`) e desfocada (blur forte). Sem foto, a capa usa `brand-mesh`; o perfil pode escolher `coverStyle`: `photo`, `brand-mesh` ou um preset (ver Gradiente). Compartilhar e QR são `IconButton` sobrepostos no canto superior direito. Não há header com nome.
+- **Capa**: 160 de altura, raio 32 no topo, sempre em mesh gradient (`brand-mesh` ou preset, ver Gradiente); a foto do usuário aparece só no avatar quadrado, nunca na capa. Compartilhar e QR são `IconButton` sobrepostos no canto superior direito. Não há header com nome.
 - **Foto**: quadrado de 112 com raio 24 e borda de 4 na cor `bg`, alinhado à esquerda (margem de tela, 20), metade sobre a capa. Sem foto, iniciais sobre `surface-tint`.
 - **Identidade**, à esquerda: nome em Display (até duas linhas); cargo e empresa em corpo `text-2`, um por linha, com o logo da empresa (20 de altura) antes do nome da empresa.
 - **Contatos em lista** (WhatsApp, Telefone, Email, Localização): cada linha tem um quadrado de 40 (raio 12, fundo `surface-tint`, ícone `accent-text`) e o valor em Valor (18/24, 500, `primary`), truncado com reticências. A linha inteira é o link.
@@ -124,11 +124,11 @@ Permitido apenas em:
 2. Fundo de onboarding e login: `surface-tint` para `bg`, vertical.
 3. Capa do perfil público: mesh gradient (ver abaixo).
 
-**Mesh gradient da capa** (somente na capa do perfil público):
+**Mesh gradient da capa** (somente na capa do perfil público; a capa é sempre mesh, nunca a foto):
 - Feito por código: 3 a 4 `radial-gradient` sobrepostos em posições diferentes, com blur forte, mais uma camada de ruído fino (SVG `feTurbulence`, opacidade baixa) por cima. Sem imagens externas.
-- `brand-mesh`: as cores saem do `brand` ativo (`brandColor` da empresa ou `accent` da paleta), variando o matiz em cerca de ±20° e a luminosidade, para a capa ficar harmônica com a marca.
-- Presets (`src/lib/cover-presets.ts`, 3 a 4 cores suaves cada): Névoa, Areia, Oceano, Lavanda, Entardecer e Mata.
-- Prioridade quando o perfil não define `coverStyle`: foto desfocada se houver avatar; senão `brand-mesh`.
+- `brand-mesh` (padrão): as cores saem do `brand` ativo, variando o matiz em cerca de ±20° e a luminosidade de −16 a +24, para a capa ficar harmônica com a marca. São calculadas em código (`meshColors`, `src/lib/brand.ts`) a partir do `brandColor` da empresa; sem `brandColor`, usa as cores pré-calculadas de cada paleta (`--pal-mesh-1…4`). Não se usa sintaxe de cor relativa do CSS (`hsl(from …)`), que o iOS anterior ao 18 não suporta.
+- Presets (`src/lib/cover-presets.ts`, 3 a 4 cores suaves cada): Névoa, Areia, Oceano, Lavanda, Entardecer e Mata. Preset inexistente cai em `brand-mesh`.
+- `coverStyle` do perfil: `"brand-mesh"` ou `{ preset }`; ausente = `brand-mesh`.
 - Os botões sobre a capa mantêm fundo `surface` sólido, para ficarem legíveis em qualquer capa.
 
 Proibido: glass, glow, blur decorativo fora da capa, gradiente em botões.

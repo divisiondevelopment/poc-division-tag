@@ -14,8 +14,8 @@ export type ProfileModule =
   | { type: "videos"; title: string; items: { youtubeId: string; title: string }[] }
   | { type: "map"; title: string; address: string; lat: number; lng: number };
 
-/** Capa do perfil: foto desfocada, mesh gradient da cor da marca ou um preset (src/lib/cover-presets.ts). */
-export type CoverStyle = "photo" | "brand-mesh" | { preset: string };
+/** Capa do perfil, sempre mesh gradient: da cor da marca ou de um preset (src/lib/cover-presets.ts). */
+export type CoverStyle = "brand-mesh" | { preset: string };
 
 export interface UserProfile {
   id: string;
@@ -24,9 +24,9 @@ export interface UserProfile {
   company: string;
   /** Logo da empresa (20 px de altura, antes do nome da empresa). Sem logo, só o nome. */
   companyLogo?: string;
-  /** Cor da empresa (capa sem foto e botão principal). Padrão: --color-brand (#C4F24A). */
+  /** Cor da empresa (mesh da capa e botão principal). Padrão: --color-brand (#C4F24A). */
   brandColor?: string;
-  /** Ausente: foto desfocada se houver avatar; senão brand-mesh. */
+  /** Ausente (ou preset inexistente): brand-mesh. */
   coverStyle?: CoverStyle;
   bio?: string;
   avatar?: string;
