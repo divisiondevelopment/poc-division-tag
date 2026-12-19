@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bricolage_Grotesque } from "next/font/google";
+import { PRODUCT_NAME } from "@/lib/product";
 import { WaitlistForm } from "./waitlist-form";
 
 // Bricolage só nesta página (saiu do layout raiz; o perfil usa Geist).
@@ -11,7 +12,7 @@ const bricolage = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
-  title: "O que é o Division Tag",
+  title: `O que é o ${PRODUCT_NAME}`,
   description: "O cartão de visita que não termina na troca de contato.",
 };
 
@@ -23,14 +24,14 @@ export default function DivisionTagPage() {
           ← Voltar
         </Link>
 
-        <h1 className="mt-6 text-3xl font-bold tracking-tight">Division Tag</h1>
+        <h1 className="mt-6 text-3xl font-bold tracking-tight">{PRODUCT_NAME}</h1>
         <p className="mt-2 text-lg text-[#3E4C63]">
           O cartão de visita que não termina na troca de contato.
         </p>
 
         <h2 className="mt-10 text-xl font-semibold">O que é</h2>
         <p className="mt-2 leading-relaxed text-[#3E4C63]">
-          O Division Tag é um cartão físico com chip NFC e QR Code que abre o seu perfil digital completo. Basta aproximar o cartão do celular de alguém para essa pessoa ver quem você é, o que você faz e como falar com você. Sem baixar app, sem criar conta e sem digitar nada.
+          O {PRODUCT_NAME} é um cartão físico com chip NFC e QR Code que abre o seu perfil digital completo. Basta aproximar o cartão do celular de alguém para essa pessoa ver quem você é, o que você faz e como falar com você. Sem baixar app, sem criar conta e sem digitar nada.
         </p>
 
         <h2 className="mt-8 text-xl font-semibold">Como funciona</h2>
@@ -48,7 +49,7 @@ export default function DivisionTagPage() {
 
         <h2 className="mt-8 text-xl font-semibold">O que você ganha além do cartão</h2>
         <p className="mt-2 leading-relaxed text-[#3E4C63]">
-          A maioria dos cartões digitais resolve só a troca do contato. O Division Tag cuida do que vem depois:
+          A maioria dos cartões digitais resolve só a troca do contato. O {PRODUCT_NAME} cuida do que vem depois:
         </p>
         <ul className="mt-3 space-y-2 leading-relaxed text-[#3E4C63]">
           <li><span className="font-semibold text-[#0A1730]">Leads no seu painel:</span> todo mundo que escaneou seu cartão fica registrado, com data, horário e evento.</li>

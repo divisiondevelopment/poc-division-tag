@@ -19,9 +19,9 @@ export interface UserProfile {
   name: string;
   role: string;
   company: string;
-  /** Logo da empresa para fundo claro (barra superior). Sem logo, mostra o nome da empresa. */
+  /** Logo da empresa (20 px de altura, antes do nome da empresa). Sem logo, só o nome. */
   companyLogo?: string;
-  /** Cor da empresa (card hero e botão principal). Padrão: --color-brand (#C4F24A). */
+  /** Cor da empresa (capa sem foto e botão principal). Padrão: --color-brand (#C4F24A). */
   brandColor?: string;
   bio?: string;
   avatar?: string;

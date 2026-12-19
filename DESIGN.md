@@ -1,12 +1,12 @@
-# Division Tag — Design System
+# Bipo — Design System
 
-Versão 0.3 (em teste). Vale para web e app. Nome do produto provisório; marca própria, separada da Division Development.
+Versão 0.3 (em teste). Vale para web e app. Nome do produto provisório (constante `PRODUCT_NAME`, anteriormente "Division Tag"); marca própria, separada da Division Development.
 
 ## Princípio
 
 Interface neutra, cor da empresa. A estrutura usa neutros e o verde ácido do produto; o perfil público tem um slot de marca (`brand`) que recebe a cor da empresa do usuário. Padrão do slot: `#C4F24A`. Nada além do slot muda entre empresas.
 
-No perfil público, `brand` pinta apenas o card hero e o botão principal ("Salvar contato"). No app e no restante da interface, o botão principal usa `primary`.
+No perfil público, `brand` pinta apenas a capa sem foto (gradiente) e o botão principal ("Salvar contato"). No app e no restante da interface, o botão principal usa `primary`.
 
 Texto sobre `brand` é calculado por contraste: branco ou `primary`, o que atingir no mínimo 4,5:1.
 
@@ -57,6 +57,17 @@ Regras:
 - Para não remeter à Wise: o verde é amarelado (`#C4F24A`, não verde-claro) e a tinta é quase preto neutro, não verde-escuro.
 - O verde do produto deve se manter distante do verde do WhatsApp (`#25D366`), que aparece como ação no perfil.
 
+## Perfil público
+
+Referência: perfil do Blinq. Estrutura do topo, de cima para baixo:
+
+- **Capa**: 160 de altura, raio 32 no topo, com a própria foto do perfil ampliada (`object-cover`) e desfocada (blur forte). Sem foto, a capa usa o gradiente `brand` → `brand-deep` a 135°. Compartilhar e QR são `IconButton` sobrepostos no canto superior direito. Não há header com nome.
+- **Foto**: quadrado de 112 com raio 24 e borda de 4 na cor `bg`, alinhado à esquerda (margem de tela, 20), metade sobre a capa. Sem foto, iniciais sobre `surface-tint`.
+- **Identidade**, à esquerda: nome em Display (até duas linhas); cargo e empresa em corpo `text-2`, um por linha, com o logo da empresa (20 de altura) antes do nome da empresa.
+- **Contatos em lista** (WhatsApp, Telefone, Email, Localização): cada linha tem um quadrado de 40 (raio 12, fundo `surface-tint`, ícone `accent-text`) e o valor em Valor (18/24, 500, `primary`), truncado com reticências. A linha inteira é o link.
+- **CTAs** abaixo da lista: "Salvar contato" (`brand`) e "Trocar contato" (secundário).
+- Desktop: a mesma estrutura na coluna de 440, com o painel do QR ao lado.
+
 ## Tipografia
 
 Fonte: Geist. Pesos permitidos: 400, 500, 600.
@@ -69,6 +80,7 @@ Fonte: Geist. Pesos permitidos: 400, 500, 600.
 | Corpo | 16/24 | 400 | 0 |
 | Secundário | 14/20 | 400 | 0 |
 | Legenda | 12/16 | 500 | 0 |
+| Valor | 18/24 | 500 | 0 |
 
 Títulos de destaque podem misturar palavras em `text-2` e `primary`. Sem gradiente em texto.
 

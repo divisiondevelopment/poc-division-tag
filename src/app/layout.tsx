@@ -2,13 +2,14 @@ import type { Metadata, Viewport } from "next";
 import { geist } from "@/fonts/geist";
 import { PaletteSwitcher } from "@/components/layout/palette-switcher";
 import { paletteScript } from "@/lib/palette";
+import { PRODUCT_NAME } from "@/lib/product";
 import { listPalettes } from "@/lib/palette-list";
 import { profileUrl } from "@/lib/mock-profile";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(profileUrl),
-  title: "Division Tag",
+  title: PRODUCT_NAME,
 };
 
 export const viewport: Viewport = {
