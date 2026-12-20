@@ -9,7 +9,6 @@ import {
   type KeyboardEvent,
 } from "react";
 import Link from "next/link";
-import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { CircleNotchIcon } from "@phosphor-icons/react/dist/ssr/CircleNotch";
 import { PaperPlaneRightIcon } from "@phosphor-icons/react/dist/ssr/PaperPlaneRight";
 import { UserPlusIcon } from "@phosphor-icons/react/dist/ssr/UserPlus";
@@ -17,7 +16,6 @@ import { BippoMascot } from "@/components/brand/BippoMascot";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { IconTile } from "@/components/ui/icon-tile";
 import { Input } from "@/components/ui/input";
 import {
   createProfileUrl,
@@ -71,6 +69,7 @@ export function ExchangeSheet({
   const [sentToTeam, setSentToTeam] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
+  const mascot = useRef<SVGSVGElement>(null);
   const requestId = useRef<{ id: string; key: string } | null>(null);
   const hintId = useId();
   const first = firstName(recipient.name);
@@ -177,13 +176,19 @@ export function ExchangeSheet({
 
   const success = status === "success";
 
+  // O "bip" do mascote é o mesmo do clique: um clique sintético, uma vez por sucesso.
+  useEffect(() => {
+    if (!success || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const frame = requestAnimationFrame(() => {
+      mascot.current?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [success]);
+
   const successBody = (
     <div className="flex flex-col gap-6">
-      {/* sem figura 3D de sucesso no projeto: IconTile grande com Check */}
       <div className="flex justify-center">
-        <IconTile size="lg">
-          <CheckIcon size={40} weight="bold" aria-hidden="true" />
-        </IconTile>
+        <BippoMascot size={88} interactive svgRef={mascot} />
       </div>
       {!saved && !sentToTeam && (
         <Button
@@ -194,14 +199,11 @@ export function ExchangeSheet({
         </Button>
       )}
       <Card className="flex flex-col gap-4 p-5">
-        <div className="flex items-center gap-4">
-          <BippoMascot size={48} interactive className="shrink-0" />
-          <div className="flex flex-col gap-1">
-            <h3 className="text-section">Crie seu {PRODUCT_NAME} grátis</h3>
-            <p className="text-body text-text-2">
-              Tenha um cartão como este em 2 minutos.
-            </p>
-          </div>
+        <div className="flex flex-col gap-1">
+          <h3 className="text-section">Crie seu {PRODUCT_NAME} grátis</h3>
+          <p className="text-body text-text-2">
+            Tenha um cartão como este em 2 minutos.
+          </p>
         </div>
         <ButtonLink
           variant="secondary"
