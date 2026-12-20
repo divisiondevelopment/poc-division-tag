@@ -17,7 +17,7 @@ type ToastProps = {
 /** Aviso temporário: pílula primary com ícone de sucesso. Região "status" para leitores de tela. */
 export function Toast({ message, detail, tone = "success" }: ToastProps) {
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[60] flex justify-center px-screen" role="status" aria-live="polite">
+    <div data-intro-hide className="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[60] flex justify-center px-screen" role="status" aria-live="polite">
       {message && (
         <div className="flex min-h-14 max-w-full animate-toast-in items-center gap-3 rounded-full bg-primary py-2 pl-4 pr-6 text-bg">
           {tone === "success" ? (

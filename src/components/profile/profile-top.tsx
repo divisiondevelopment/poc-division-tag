@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BippoMascot } from "@/components/brand/BippoMascot";
-import { MascotIntro } from "@/components/brand/mascot-intro";
 import { PaletteSwitcher } from "@/components/layout/palette-switcher";
 import { CoverActions } from "@/components/profile/profile-ui";
 import { Cover } from "@/components/profile/cover";
@@ -52,7 +51,6 @@ export function ProfileTop({
         )}
         {interactive && <CoverActions />}
       </div>
-      {interactive && <MascotIntro />}
       <div className="flex flex-col gap-4 px-screen lg:px-6">
         <div className="relative z-10 -mt-14 flex size-28 items-center justify-center overflow-hidden rounded-card border-4 border-bg bg-surface-tint text-title text-accent-text">
           {profile.avatar ? (

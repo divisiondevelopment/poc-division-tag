@@ -38,6 +38,8 @@ const loadShare = () => import("@/components/profile/share-sheet");
 const loadActions = () => import("@/components/profile/actions");
 
 type Props = {
+  /** Overlay da entrada do mascote. Fica fora do <main>: o view-transition-name dele cria um stacking context que prenderia o overlay abaixo da barra flutuante. */
+  intro?: ReactNode;
   profile: UserProfile;
   /** Slug do perfil (usado nos eventos). */
   page: string;
@@ -75,6 +77,7 @@ const QrPlaceholder = ({
  * contatos, links…) chega pronto do servidor em `children`; a capa conversa com a casca pelo ProfileUiContext.
  */
 export function ProfileShell({
+  intro,
   profile,
   page,
   qrUrl,
@@ -185,6 +188,7 @@ export function ProfileShell({
         className={`min-h-dvh font-sans text-primary lg:bg-surface ${qrOpen ? "bg-surface" : "bg-bg"}`}
         style={brand}
       >
+        {intro}
         <div
           id={qrPanelId}
           inert={!qrOpen}

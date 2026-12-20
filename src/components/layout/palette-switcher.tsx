@@ -33,7 +33,7 @@ export function PaletteSwitcher({ palettes, inline = false }: { palettes: string
 
   return (
     <div
-      {...(inline ? { "data-cover-switcher": "" } : {})}
+      {...(inline ? { "data-cover-switcher": "" } : { "data-intro-hide": "" })}
       className={`in-data-[qr=open]:max-lg:hidden in-data-[event]:hidden flex items-center gap-2 rounded-full bg-surface-tint pl-4 ${
         inline
           ? "shrink-0"

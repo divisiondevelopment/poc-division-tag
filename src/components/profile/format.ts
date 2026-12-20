@@ -48,3 +48,6 @@ export function buildVCard(
     .filter(Boolean)
     .join("\r\n");
 }
+
+/** Primeiro nome ("Bernardo Mesquita" -> "Bernardo"). */
+export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;

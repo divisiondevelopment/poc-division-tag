@@ -398,20 +398,44 @@
 
 /* Entrada do mascote (DESIGN.md "Entrada do mascote"). O script do <head> define html[data-intro]:
    "run" mostra o overlay e esconde o slot; "skip", "done" ou sem JS: overlay escondido e slot visível.
-   O failsafe devolve a página se a hidratação não chegar (2 s). */
+   O failsafe devolve a página se a hidratação não chegar (4 s). */
 [data-intro-overlay] {
   display: none;
 }
 html[data-intro="run"] [data-intro-overlay] {
   display: flex;
-  animation: intro-failsafe 1ms linear 2s forwards;
+  animation: intro-failsafe 1ms linear 4s forwards;
 }
 html[data-intro="run"] [data-intro-slot] {
   visibility: hidden;
-  animation: intro-slot-failsafe 1ms linear 2s forwards;
+  animation: intro-slot-failsafe 1ms linear 4s forwards;
 }
 html[data-intro="run"] [data-intro-mascot] {
-  animation: intro-in 250ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: intro-in 300ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+/* Texto da entrada: as 6 frases ficam empilhadas (INTRO_PHRASES em src/lib/intro.ts) e só a de html[data-intro-phrase]
+   aparece, em 300 ms (com o primeiro bip), com fade + 4 px de subida em 200 ms. Ao mudar a quantidade de frases,
+   ajuste a lista de seletores abaixo. */
+[data-intro-text] {
+  opacity: 0;
+}
+html[data-intro="run"][data-intro-phrase="1"] [data-intro-text="1"],
+html[data-intro="run"][data-intro-phrase="2"] [data-intro-text="2"],
+html[data-intro="run"][data-intro-phrase="3"] [data-intro-text="3"],
+html[data-intro="run"][data-intro-phrase="4"] [data-intro-text="4"],
+html[data-intro="run"][data-intro-phrase="5"] [data-intro-text="5"],
+html[data-intro="run"][data-intro-phrase="6"] [data-intro-text="6"] {
+  animation: intro-text-in 200ms ease-out 300ms both;
+}
+@keyframes intro-text-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes intro-in {
   from {
@@ -431,6 +455,40 @@ html[data-intro="run"] [data-intro-mascot] {
 }
 @keyframes intro-slot-failsafe {
   to {
+    visibility: visible;
+  }
+}
+
+/* Cores da entrada (seguem a paleta ativa): texto das frases e arcos de vibração. */
+@utility intro-text-color {
+  color: color-mix(in oklab, var(--color-primary) 85%, var(--color-bg));
+}
+@utility intro-arc-color {
+  stroke: color-mix(in oklab, var(--color-primary) 45%, var(--color-bg));
+}
+
+/* Elementos fixos do perfil (barra flutuante, toast, seletor de paleta de teste) ficam fora da entrada: invisíveis e
+   sem foco enquanto html[data-intro="run"] e a página tem o overlay (o MascotIntro também os marca com inert). Ao fim natural da entrada
+   (html[data-intro-fade]) aparecem com fade de 200 ms; ao pular, na hora. O failsafe os devolve se a hidratação não chegar. */
+html[data-intro="run"]:has([data-intro-overlay]) [data-intro-hide] {
+  opacity: 0;
+  visibility: hidden;
+  animation: intro-hide-failsafe 1ms linear 4s forwards;
+}
+html[data-intro-fade] [data-intro-hide] {
+  animation: intro-reveal 200ms ease-out both;
+}
+@keyframes intro-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes intro-hide-failsafe {
+  to {
+    opacity: 1;
     visibility: visible;
   }
 }
