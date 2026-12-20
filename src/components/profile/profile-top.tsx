@@ -1,11 +1,5 @@
-"use client";
-
-import type { Ref } from "react";
 import Image from "next/image";
-import { QrCodeIcon } from "@phosphor-icons/react/dist/ssr/QrCode";
-import { ShareNetworkIcon } from "@phosphor-icons/react/dist/ssr/ShareNetwork";
-import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
-import { IconButton } from "@/components/ui/icon-button";
+import { CoverActions } from "@/components/profile/profile-ui";
 import { Cover } from "@/components/profile/cover";
 import { getInitials, nbHyphen } from "@/components/profile/format";
 import { blurProps } from "@/lib/blur";
@@ -16,26 +10,18 @@ type Props = {
   profile: UserProfile;
   /** Sobrescreve profile.coverStyle (usado em /lab/capas). */
   coverStyle?: CoverStyle;
-  /** Botão de compartilhar: link nativo ou sheet de fallback. Sem ele (e sem `qr`), a capa não tem botões (cartões do Modo Evento). */
-  onShare?: () => void;
-  /** QR inline (só abaixo de lg): estado, alternância, ref do botão (devolução de foco) e id do bloco controlado. */
   /** Foto acima da dobra (página do perfil): carrega com prioridade. */
   priorityImage?: boolean;
-  qr?: {
-    open: boolean;
-    onToggle: () => void;
-    buttonRef: Ref<HTMLButtonElement>;
-    panelId: string;
-  };
+  /** Botões de compartilhar e QR sobre a capa (só na página do perfil, dentro do ProfileShell). */
+  interactive?: boolean;
 };
 
 /** Topo do perfil: capa em gradiente (160) na largura total do contêiner, foto quadrada de 112 sobre a capa, nome, cargo e empresa na margem de tela. */
 export function ProfileTop({
   profile,
   coverStyle,
-  onShare,
-  qr,
   priorityImage = false,
+  interactive = false,
 }: Props) {
   const cover = resolveCover(
     coverStyle ?? profile.coverStyle,
@@ -46,37 +32,7 @@ export function ProfileTop({
     <section aria-label={`Perfil de ${profile.name}`} className="flex flex-col">
       <div className="relative h-40 overflow-hidden bg-surface-tint">
         <Cover cover={cover} />
-        {/* botões com fundo surface sólido: legíveis sobre qualquer capa */}
-        {(onShare || qr) && (
-          <div
-            className={`absolute right-5 flex ${qr?.open ? "top-5" : "top-[max(1.25rem,env(safe-area-inset-top))]"} items-center gap-2`}
-          >
-            {onShare && (
-              <IconButton
-                label="Compartilhar perfil"
-                icon={<ShareNetworkIcon size={24} aria-hidden="true" />}
-                onClick={onShare}
-              />
-            )}
-            {qr && (
-              <IconButton
-                ref={qr?.buttonRef}
-                label={qr?.open ? "Fechar QR code" : "Mostrar QR code"}
-                className="lg:hidden"
-                icon={
-                  qr?.open ? (
-                    <XIcon size={24} aria-hidden="true" />
-                  ) : (
-                    <QrCodeIcon size={24} aria-hidden="true" />
-                  )
-                }
-                aria-expanded={qr?.open ?? false}
-                aria-controls={qr?.panelId}
-                onClick={qr?.onToggle}
-              />
-            )}
-          </div>
-        )}
+        {interactive && <CoverActions />}
       </div>
       <div className="flex flex-col gap-4 px-screen lg:px-6">
         <div className="relative z-10 -mt-14 flex size-28 items-center justify-center overflow-hidden rounded-card border-4 border-bg bg-surface-tint text-title text-accent-text">

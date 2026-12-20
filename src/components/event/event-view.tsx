@@ -7,29 +7,20 @@ import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
 import { CaretLeftIcon } from "@phosphor-icons/react/dist/ssr/CaretLeft";
 import { CaretRightIcon } from "@phosphor-icons/react/dist/ssr/CaretRight";
-import { CheckCircleIcon } from "@phosphor-icons/react/dist/ssr/CheckCircle";
 import { UsersThreeIcon } from "@phosphor-icons/react/dist/ssr/UsersThree";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { IconTile } from "@/components/ui/icon-tile";
-import { LinkRow } from "@/components/ui/link-row";
 import { IconButton } from "@/components/ui/icon-button";
 import { Toast, useToast } from "@/components/ui/toast";
-import { ExchangeSheet } from "@/components/profile/exchange-sheet";
 import {
   detectPlatform,
   SAVE_INSTRUCTION,
   useSavedContacts,
 } from "@/lib/saved-contacts";
-import { saveContact, saveContacts } from "@/components/profile/actions";
-import { getInitials } from "@/components/profile/format";
 import Link from "next/link";
-import { EVENT_CARD_SECTIONS } from "@/lib/profile-sections";
-import { ProfileSections } from "@/components/profile/profile-sections";
 import { brandVars } from "@/lib/brand";
+import { preloadWhenIdle, useLazy } from "@/lib/use-lazy";
 import type { UserProfile } from "@/types";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 type Props = {
   eventName: string;
@@ -39,7 +30,14 @@ type Props = {
   /** Mesmo índice de `team`: o /{username} de cada perfil completo. */
   usernames: string[];
   eventSlug: string;
+  /** O conteúdo de cada card (ProfileSections), renderizado no servidor, no mesmo índice de `team`. */
+  cards: ReactNode[];
 };
+
+// Carregados sob demanda (fora do first load); baixados em ociosidade, depois da hidratação.
+const loadExchange = () => import("@/components/profile/exchange-sheet");
+const loadTeamSheet = () => import("@/components/event/team-sheet");
+const loadActions = () => import("@/components/profile/actions");
 
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -51,12 +49,19 @@ export function EventView({
   team,
   usernames,
   eventSlug,
+  cards: cardContent,
 }: Props) {
   const [active, setActive] = useState(0);
   const [sheet, setSheet] = useState(false);
   const [exchange, setExchange] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLElement | null)[]>([]);
+  const exchangeMod = useLazy(loadExchange, exchange);
+  const teamMod = useLazy(loadTeamSheet, sheet);
+  useEffect(
+    () => preloadWhenIdle([loadExchange, loadTeamSheet, loadActions]),
+    [],
+  );
   const toast = useToast();
   const savedContacts = useSavedContacts();
   const last = team.length - 1;
@@ -143,7 +148,8 @@ export function EventView({
   const activePage = usernames[active];
   const activeSaved = savedContacts.isSaved(activePage);
 
-  function handleSave() {
+  async function handleSave() {
+    const { saveContact } = await loadActions(); // gerador de .vcf sob demanda
     saveContact(person);
     savedContacts.mark(activePage);
     toast.show(
@@ -216,7 +222,7 @@ export function EventView({
               className="event-slide card-tactile flex w-full shrink-0 snap-center flex-col overflow-hidden rounded-hero bg-bg pb-8 lg:w-[440px]"
               style={brandVars(m.brandColor) as CSSProperties | undefined}
             >
-              <ProfileSections profile={m} sections={EVENT_CARD_SECTIONS} />
+              {cardContent[i]}
               <div className="flex flex-col gap-2 px-screen pt-6 lg:px-6">
                 <Button
                   variant="secondary"
@@ -266,7 +272,7 @@ export function EventView({
               <CheckIcon size={20} aria-hidden="true" className="shrink-0" />
             ) : undefined
           }
-          onClick={handleSave}
+          onClick={() => void handleSave()}
         >
           <span className="truncate">
             {activeSaved ? (
@@ -287,7 +293,8 @@ export function EventView({
           }
           className="pointer-events-auto min-w-0 flex-1"
           aria-label={`Salvar equipe (${team.length})`}
-          onClick={() => {
+          onClick={async () => {
+            const { saveContacts } = await loadActions();
             saveContacts(
               team,
               `Equipe_${company}_${eventName.replace(/\s+/g, "_")}.vcf`,
@@ -310,61 +317,33 @@ export function EventView({
           </span>
         </Button>
       </div>
-      <BottomSheet
-        open={sheet}
-        onClose={() => setSheet(false)}
-        title={`Equipe ${company}`}
-        description={`${eventName} · ${team.length} pessoas`}
-      >
-        <Card as="ul" className="divide-y divide-border overflow-hidden px-4">
-          {team.map((m, i) => (
-            <li key={m.id}>
-              <LinkRow
-                tile={
-                  <IconTile src={m.avatar}>
-                    <span
-                      className="text-secondary font-semibold"
-                      aria-hidden="true"
-                    >
-                      {getInitials(m.name)}
-                    </span>
-                  </IconTile>
-                }
-                label={m.name}
-                detail={m.role}
-                aria-current={i === active ? "true" : undefined}
-                trailing={
-                  i === active ? (
-                    <CheckCircleIcon
-                      size={24}
-                      weight="fill"
-                      aria-label="Pessoa ativa"
-                      className="shrink-0 text-accent-text"
-                    />
-                  ) : (
-                    <span className="size-6 shrink-0" aria-hidden="true" />
-                  )
-                }
-                onClick={() => {
-                  setSheet(false);
-                  goTo(i);
-                }}
-              />
-            </li>
-          ))}
-        </Card>
-      </BottomSheet>
-      <ExchangeSheet
-        open={exchange}
-        onClose={() => setExchange(false)}
-        recipient={{ name: person.name, page: activePage }}
-        team={{
-          members: team.map((m, i) => ({ name: m.name, page: usernames[i] })),
-        }}
-        eventSlug={eventSlug}
-        saved={activeSaved}
-        onSave={handleSave}
-      />
+      {teamMod && (
+        <teamMod.TeamSheet
+          open={sheet}
+          onClose={() => setSheet(false)}
+          company={company}
+          eventName={eventName}
+          team={team}
+          active={active}
+          onPick={(i) => {
+            setSheet(false);
+            goTo(i);
+          }}
+        />
+      )}
+      {exchangeMod && (
+        <exchangeMod.ExchangeSheet
+          open={exchange}
+          onClose={() => setExchange(false)}
+          recipient={{ name: person.name, page: activePage }}
+          team={{
+            members: team.map((m, i) => ({ name: m.name, page: usernames[i] })),
+          }}
+          eventSlug={eventSlug}
+          saved={activeSaved}
+          onSave={() => void handleSave()}
+        />
+      )}
       <Toast message={toast.message} detail={toast.detail} tone={toast.tone} />
     </div>
   );

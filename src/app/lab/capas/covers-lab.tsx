@@ -70,7 +70,7 @@ export function CoversLab() {
           style={scope}
           className="w-full max-w-[440px] overflow-hidden rounded-hero bg-bg pb-5 text-primary"
         >
-          <ProfileTop profile={{ ...profile, brandColor: selected.brandColor }} coverStyle={selected.cover} onShare={() => {}} />
+          <ProfileTop profile={{ ...profile, brandColor: selected.brandColor }} coverStyle={selected.cover} />
         </div>
       </div>
 

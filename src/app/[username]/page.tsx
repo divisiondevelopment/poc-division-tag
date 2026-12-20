@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { profiles, profileUrl, visitorUrl } from "@/lib/mock-profile";
 import { aboutDescription, profileTitle } from "@/lib/profile-meta";
 import { PRODUCT_NAME } from "@/lib/product";
-import { ProfileView } from "@/components/profile/profile-view";
+import { ProfileSections } from "@/components/profile/profile-sections";
+import { ProfileShell } from "@/components/profile/profile-shell";
 
 type Props = {
   params: Promise<{ username: string }>;
@@ -31,11 +32,8 @@ export default async function UsernamePage({ params }: Props) {
   if (!profile) notFound();
 
   return (
-    <ProfileView
-      profile={profile}
-      page={username}
-      qrUrl={visitorUrl(username)}
-      shareUrl={`${profileUrl}/${username}`}
-    />
+    <ProfileShell profile={profile} page={username} qrUrl={visitorUrl(username)} shareUrl={`${profileUrl}/${username}`}>
+      <ProfileSections profile={profile} top={{ priorityImage: true, interactive: true }} />
+    </ProfileShell>
   );
 }
