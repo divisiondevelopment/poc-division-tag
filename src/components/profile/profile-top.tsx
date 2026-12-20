@@ -13,8 +13,8 @@ type Props = {
   profile: UserProfile;
   /** Sobrescreve profile.coverStyle (usado em /lab/capas). */
   coverStyle?: CoverStyle;
-  /** Botão de compartilhar: link nativo ou sheet de fallback. */
-  onShare: () => void;
+  /** Botão de compartilhar: link nativo ou sheet de fallback. Sem ele (e sem `qr`), a capa não tem botões (cartões do Modo Evento). */
+  onShare?: () => void;
   /** QR inline (só abaixo de lg): estado, alternância, ref do botão (devolução de foco) e id do bloco controlado. */
   qr?: { open: boolean; onToggle: () => void; buttonRef: Ref<HTMLButtonElement>; panelId: string };
 };
@@ -28,9 +28,10 @@ export function ProfileTop({ profile, coverStyle, onShare, qr }: Props) {
       <div className="relative h-40 overflow-hidden bg-surface-tint">
         <Cover cover={cover} />
         {/* botões com fundo surface sólido: legíveis sobre qualquer capa */}
+        {(onShare || qr) && (
         <div className={`absolute right-5 flex ${qr?.open ? "top-5" : "top-[max(1.25rem,env(safe-area-inset-top))]"} items-center gap-2`}>
-          <IconButton label="Compartilhar perfil" icon={<ShareNetworkIcon size={24} aria-hidden="true" />} onClick={onShare} />
-          <IconButton
+          {onShare && <IconButton label="Compartilhar perfil" icon={<ShareNetworkIcon size={24} aria-hidden="true" />} onClick={onShare} />}
+          {qr && <IconButton
             ref={qr?.buttonRef}
             label={qr?.open ? "Fechar QR code" : "Mostrar QR code"}
             className="lg:hidden"
@@ -38,8 +39,9 @@ export function ProfileTop({ profile, coverStyle, onShare, qr }: Props) {
             aria-expanded={qr?.open ?? false}
             aria-controls={qr?.panelId}
             onClick={qr?.onToggle}
-          />
+          />}
         </div>
+        )}
       </div>
       <div className="flex flex-col gap-4 px-screen lg:px-6">
         <div className="relative z-10 -mt-14 flex size-28 items-center justify-center overflow-hidden rounded-card border-4 border-bg bg-surface-tint text-title text-accent-text">

@@ -82,6 +82,16 @@ Componente `QrCode` (`components/profile/qr-code.tsx`), geometria em `src/lib/qr
 - **Animação de entrada** (`animate`, só no QR inline): pontos do centro para fora, opacity e scale de 0,6 para 1 (300ms), com atraso proporcional à distância do centro (até 350ms no total); olhos e tile do centro entram juntos, no início. Só transform e opacity. Com `prefers-reduced-motion` não há animação. O QR do painel `lg` e o do sheet não animam.
 - **Validação**: decodificado com ZXing (motor da família Android) nos 8 casos: acido e azul com logo, avatar e vazio, mais brandColor #FFD400 e #000000. Falta conferir na câmera nativa do iPhone e do Android. Capturas em `docs/audit/qr-code-*.png`.
 
+### Seções do perfil: ordem, títulos e redes sociais
+
+Uma única constante, `PROFILE_SECTIONS` em `src/lib/profile-sections.ts` (`id` + `title` por seção), define a ordem no perfil comum e nos cartões do Modo Evento (`ProfileSections`, `components/profile/profile-sections.tsx`): **identidade, Sobre, Contato, Redes sociais, Links, Destaques, Galeria, Vídeos, Perguntas frequentes, Localização**. A ordem do array `profile.modules` e o `title` dos módulos nos dados não contam (vale o da constante). Seção sem conteúdo não renderiza, título incluído.
+
+- **Títulos**: toda seção (menos a identidade) tem título no estilo Seção (20/26, 600, -1%), `primary`, **12** acima do conteúdo (`gap-3`).
+- **Espaçamento**: **24** entre a identidade e a primeira seção que aparece, **32** entre as seções (`sectionGapClass`, calculado pela seção anterior que de fato aparece, sem espaço duplicado). O rodapé fica 48 abaixo da última.
+- **Sobre**: Corpo 16/24 `text-2`, no máximo 3 linhas (`line-clamp-3`). Se passar disso, botão de texto "Ler mais" (`primary` 600, 14/20, a 8 do texto, `aria-expanded`) que expande sem animar a altura e vira "Ler menos"; com até 3 linhas, sem botão.
+- **Redes sociais x Links**: `socialNetwork()` em `src/lib/social.ts` classifica cada item de `socialLinks`: rede social (LinkedIn, Instagram, GitHub, X, YouTube, TikTok, Facebook, Behance, Dribbble) pelo campo `platform` (alias `twitter` = X) ou, sem ele, pelo domínio da URL; qualquer outra URL é link comum (site, portfólio, agenda…). **Redes sociais**: fileira de `IconTile` (44x44, ícone Phosphor em `accent-text`, a própria área de toque de 44), gap 12 nos dois eixos, quebra de linha se não couber; cada tile é um link em nova aba com `aria-label="{Rede} de {nome}"`. **Links**: card com linhas (ícone de globo, título, URL e seta). Sem nenhum item de um tipo, a seção some.
+- **Cartões do Modo Evento** (`EVENT_CARD_SECTIONS`): identidade, Sobre, Contato, Redes sociais e Links.
+
 ## Tipografia
 
 Fonte: Geist. Pesos permitidos: 400, 500, 600.
