@@ -1,6 +1,7 @@
 "use client";
 
-import { LinkIcon, ShareNetworkIcon } from "@phosphor-icons/react";
+import { LinkIcon } from "@phosphor-icons/react/dist/ssr/Link";
+import { ShareNetworkIcon } from "@phosphor-icons/react/dist/ssr/ShareNetwork";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
 

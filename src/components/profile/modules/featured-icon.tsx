@@ -1,13 +1,11 @@
-import {
-  BriefcaseIcon,
-  CalendarBlankIcon,
-  ChatCircleIcon,
-  DownloadSimpleIcon,
-  FileTextIcon,
-  LinkSimpleIcon,
-  StarIcon,
-  type IconWeight,
-} from "@phosphor-icons/react";
+import { BriefcaseIcon } from "@phosphor-icons/react/dist/ssr/Briefcase";
+import { CalendarBlankIcon } from "@phosphor-icons/react/dist/ssr/CalendarBlank";
+import { ChatCircleIcon } from "@phosphor-icons/react/dist/ssr/ChatCircle";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
+import { FileTextIcon } from "@phosphor-icons/react/dist/ssr/FileText";
+import { LinkSimpleIcon } from "@phosphor-icons/react/dist/ssr/LinkSimple";
+import { StarIcon } from "@phosphor-icons/react/dist/ssr/Star";
+import type { IconWeight } from "@phosphor-icons/react/dist/lib/types";
 import type { FeaturedIcon } from "@/types";
 
 const ICONS = {

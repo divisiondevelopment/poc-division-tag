@@ -1,9 +1,7 @@
 import Image from "next/image";
-import {
-  ArrowUpRightIcon,
-  CaretDownIcon,
-  MapPinIcon,
-} from "@phosphor-icons/react";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { MapPinIcon } from "@phosphor-icons/react/dist/ssr/MapPin";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { QuickTile } from "@/components/ui/quick-tile";

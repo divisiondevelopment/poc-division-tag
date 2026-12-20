@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { Button } from "@/components/ui/button";
 
 type Props = {

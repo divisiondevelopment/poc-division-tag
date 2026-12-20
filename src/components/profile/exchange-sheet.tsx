@@ -9,12 +9,10 @@ import {
   type KeyboardEvent,
 } from "react";
 import Link from "next/link";
-import {
-  CheckIcon,
-  CircleNotchIcon,
-  PaperPlaneRightIcon,
-  UserPlusIcon,
-} from "@phosphor-icons/react";
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/ssr/CircleNotch";
+import { PaperPlaneRightIcon } from "@phosphor-icons/react/dist/ssr/PaperPlaneRight";
+import { UserPlusIcon } from "@phosphor-icons/react/dist/ssr/UserPlus";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";

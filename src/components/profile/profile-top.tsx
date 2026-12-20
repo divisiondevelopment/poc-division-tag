@@ -2,7 +2,9 @@
 
 import type { Ref } from "react";
 import Image from "next/image";
-import { QrCodeIcon, ShareNetworkIcon, XIcon } from "@phosphor-icons/react";
+import { QrCodeIcon } from "@phosphor-icons/react/dist/ssr/QrCode";
+import { ShareNetworkIcon } from "@phosphor-icons/react/dist/ssr/ShareNetwork";
+import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import { IconButton } from "@/components/ui/icon-button";
 import { Cover } from "@/components/profile/cover";
 import { getInitials, nbHyphen } from "@/components/profile/format";

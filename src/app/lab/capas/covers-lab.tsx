@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { Cover } from "@/components/profile/cover";
 import { ProfileTop } from "@/components/profile/profile-top";
 import { resolveCover } from "@/lib/cover";

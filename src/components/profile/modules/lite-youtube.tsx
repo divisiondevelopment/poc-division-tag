@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PlayIcon } from "@phosphor-icons/react";
+import { PlayIcon } from "@phosphor-icons/react/dist/ssr/Play";
 import { youtubeEmbed, youtubeThumb } from "./content";
 
 /** Lite embed: só a miniatura até o toque; o iframe (youtube-nocookie) nasce depois do clique. */

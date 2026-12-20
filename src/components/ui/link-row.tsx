@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { IconTile } from "@/components/ui/icon-tile";
-import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
 
 type LinkRowProps = {
   /** Link externo (abre em nova aba). Sem `href`, a linha é um botão e usa `onClick`. */

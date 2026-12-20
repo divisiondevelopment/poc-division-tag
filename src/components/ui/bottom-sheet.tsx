@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from "react";
-import { XIcon } from "@phosphor-icons/react";
+import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import { IconButton } from "@/components/ui/icon-button";
 
 type BottomSheetProps = {

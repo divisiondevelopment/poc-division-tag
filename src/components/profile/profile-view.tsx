@@ -3,7 +3,8 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
-import { ArrowsLeftRightIcon, UserPlusIcon } from "@phosphor-icons/react";
+import { ArrowsLeftRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowsLeftRight";
+import { UserPlusIcon } from "@phosphor-icons/react/dist/ssr/UserPlus";
 import { Card } from "@/components/ui/card";
 import { ProfileSections } from "@/components/profile/profile-sections";
 import { Toast, useToast } from "@/components/ui/toast";

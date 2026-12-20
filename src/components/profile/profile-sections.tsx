@@ -1,19 +1,17 @@
-import {
-  EnvelopeSimpleIcon,
-  BehanceLogoIcon,
-  DribbbleLogoIcon,
-  FacebookLogoIcon,
-  GithubLogoIcon,
-  GlobeIcon,
-  InstagramLogoIcon,
-  LinkedinLogoIcon,
-  TiktokLogoIcon,
-  XLogoIcon,
-  YoutubeLogoIcon,
-  MapPinIcon,
-  PhoneIcon,
-  WhatsappLogoIcon,
-} from "@phosphor-icons/react/ssr";
+import { EnvelopeSimpleIcon } from "@phosphor-icons/react/dist/ssr/EnvelopeSimple";
+import { BehanceLogoIcon } from "@phosphor-icons/react/dist/ssr/BehanceLogo";
+import { DribbbleLogoIcon } from "@phosphor-icons/react/dist/ssr/DribbbleLogo";
+import { FacebookLogoIcon } from "@phosphor-icons/react/dist/ssr/FacebookLogo";
+import { GithubLogoIcon } from "@phosphor-icons/react/dist/ssr/GithubLogo";
+import { GlobeIcon } from "@phosphor-icons/react/dist/ssr/Globe";
+import { InstagramLogoIcon } from "@phosphor-icons/react/dist/ssr/InstagramLogo";
+import { LinkedinLogoIcon } from "@phosphor-icons/react/dist/ssr/LinkedinLogo";
+import { TiktokLogoIcon } from "@phosphor-icons/react/dist/ssr/TiktokLogo";
+import { XLogoIcon } from "@phosphor-icons/react/dist/ssr/XLogo";
+import { YoutubeLogoIcon } from "@phosphor-icons/react/dist/ssr/YoutubeLogo";
+import { MapPinIcon } from "@phosphor-icons/react/dist/ssr/MapPin";
+import { PhoneIcon } from "@phosphor-icons/react/dist/ssr/Phone";
+import { WhatsappLogoIcon } from "@phosphor-icons/react/dist/ssr/WhatsappLogo";
 import type { ComponentProps } from "react";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Card } from "@/components/ui/card";

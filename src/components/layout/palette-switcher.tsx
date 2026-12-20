@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { PaletteIcon } from "@phosphor-icons/react";
+import { PaletteIcon } from "@phosphor-icons/react/dist/ssr/Palette";
 import { IconButton } from "@/components/ui/icon-button";
 import { DEFAULT_PALETTE, PALETTE_KEY } from "@/lib/palette";
 
