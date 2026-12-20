@@ -45,3 +45,6 @@ skills/
 # mídia gerada em auditorias (vídeos/GIFs ficam só localmente)
 docs/audit/*.gif
 docs/audit/*.mp4
+
+# capturas de auditoria (ficam só localmente)
+docs/audit/
