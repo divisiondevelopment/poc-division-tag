@@ -103,10 +103,10 @@ function Contacts({ profile }: { profile: UserProfile }) {
   );
 }
 
-/** Redes sociais: fileira de IconTile (44, área de toque de 44) só com o ícone; quebra de linha se não couber. */
+/** Redes sociais: grade de 5 colunas (gap 12) com um tile quadrado por rede, só com o ícone (28); a 6ª rede abre nova linha. */
 function Social({ profile }: { profile: UserProfile }) {
   return (
-    <ul className="flex flex-wrap gap-3">
+    <ul className="grid grid-cols-5 gap-3">
       {socialLinksOf(profile.socialLinks).map((link) => {
         const net = socialNetwork(link)!;
         const Icon = SOCIAL_ICONS[net.id];
@@ -117,10 +117,10 @@ function Social({ profile }: { profile: UserProfile }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${net.label} de ${profile.name}`}
-              className="block rounded-tile"
+              className="group block rounded-tile"
             >
-              <IconTile>
-                <Icon size={24} aria-hidden="true" />
+              <IconTile size="social">
+                <Icon size={28} aria-hidden="true" />
               </IconTile>
             </a>
           </li>
