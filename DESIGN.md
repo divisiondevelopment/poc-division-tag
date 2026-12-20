@@ -109,12 +109,12 @@ Grid de 4: `4, 8, 12, 16, 20, 24, 32, 40, 56`.
 | `full` | círculo | Botões e botões de ícone, seletor de paleta |
 
 - Regra: **círculo = controle clicável; quadrado arredondado = container de ícone.** Nenhum tile de ícone é círculo.
-- Tile de ícone: componente único `IconTile`, 44x44, `tile`, fundo `surface-tint`, ícone Phosphor 24, estilo `tile-tactile`. Usado em contatos, Links e Destaques.
+- Tile de ícone: componente único `IconTile`, 44x44, `tile`, fundo `surface-tint`, ícone Phosphor 24, estilo `tile-tactile`. O container tem `overflow-hidden` (o conteúdo herda o raio); com a prop `src` a foto ocupa o tile inteiro (44x44, `object-cover`, sem padding) e as iniciais (`surface-tint`, `accent-text`) ficam como fallback. Usado em contatos, Links e Destaques.
 - Elementos internos que encostam na borda de um card com `overflow-hidden` (hover das linhas de Links) herdam o recorte do card e não têm raio próprio.
 - Só os tokens acima: `npm run check:radius` falha em `rounded-[..]`, `rounded-sm/md/lg/xl/2xl/3xl` e `border-radius` fora dos tokens.
 - Cards: sem `border` CSS; separação por preenchimento (`surface`) mais um anel suave de 1px feito com `box-shadow` (`card-tactile`, componente `Card`). Valores finais: `inset 0 1px 0 0 rgb(255 255 255 / 0.9)`, `0 0 0 1px color-mix(in oklab, var(--color-border) 70%, transparent)`, `0 1px 2px 0 rgb(18 20 17 / 0.04)`, `0 8px 24px -12px rgb(18 20 17 / 0.10)`. Nunca mais pesada que a do botão.
 - Linhas clicáveis dentro de um card (Links): hover com fundo mais claro (`bg` a 60%); `:active` com `inset 0 1px 2px 0 rgb(0 0 0 / 0.06)`. Sem deslocamento.
-- Tiles de ícone (`tile-tactile`): só luz interna no topo e anel de 1px, sem sombra externa.
+- Tiles de ícone (`tile-tactile`): só luz interna no topo e anel de 1px, sem sombra externa. O anel é o `box-shadow` do tile; a luz interna é um `::after` inset por cima do conteúdo (aparece também sobre fotos). O tile precisa de `overflow-hidden` e `rounded-*`. Regra geral: toda imagem dentro de um container arredondado fica num container com `overflow-hidden` (avatar, logo no QR, galeria, vídeo e mapa já seguem).
 - Borda de 1px `border` só em inputs.
 - Selecionado: preenchimento `accent` + check em `on-accent`.
 

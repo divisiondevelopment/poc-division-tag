@@ -169,11 +169,20 @@
     0 8px 24px -12px rgb(18 20 17 / 0.1);
 }
 
-/* Tile de ícone: só a luz interna do topo e o anel de 1px. */
+/* Tile de ícone: só a luz interna do topo e o anel de 1px. O anel é o box-shadow do próprio tile (fora do recorte);
+   a luz interna vai num ::after por cima do conteúdo, para aparecer também sobre fotos (o tile precisa de
+   overflow-hidden e rounded-*; `position: relative` já vem daqui). */
 @utility tile-tactile {
-  box-shadow:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.9),
-    0 0 0 1px color-mix(in oklab, var(--color-border) 70%, transparent);
+  position: relative;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-border) 70%, transparent);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.9);
+  }
 }
 
 /* Botão tátil (DESIGN.md, "Botões"): relevo só com box-shadow, sem gradiente no fundo.
