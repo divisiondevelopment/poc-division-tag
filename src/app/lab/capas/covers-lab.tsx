@@ -1,14 +1,17 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
+import { CheckIcon } from "@phosphor-icons/react";
+import { Cover } from "@/components/profile/cover";
 import { ProfileTop } from "@/components/profile/profile-top";
-import { COVER_PRESETS } from "@/lib/cover-presets";
+import { resolveCover } from "@/lib/cover";
+import { COVER_GROUPS, COVER_PRESETS } from "@/lib/cover-presets";
 import { profiles } from "@/lib/mock-profile";
 import type { CoverStyle } from "@/types";
 
 const profile = profiles.bernardo;
 
-// As cores do @theme são resolvidas no :root; para ver outra paleta ao lado, o escopo precisa
+// As cores do @theme são resolvidas no :root; para ver outra paleta no escopo, ele precisa
 // reapontar os tokens para as --pal-* dela.
 const SCOPED = [
   "surface",
@@ -31,36 +34,75 @@ const scope = {
   "--color-on-brand": "var(--pal-on-accent)",
 } as CSSProperties;
 
-type Option = { label: string; palette: string; cover: CoverStyle; brandColor?: string };
+type Option = { id: string; label: string; palette: string; cover: CoverStyle; brandColor?: string };
 
-const options: Option[] = [
-  { label: "brand-mesh · acido", palette: "acido", cover: "brand-mesh" },
-  { label: "brand-mesh · azul", palette: "azul", cover: "brand-mesh" },
-  { label: "brand-mesh · brandColor #174EBC", palette: "acido", cover: "brand-mesh", brandColor: "#174EBC" },
-  ...Object.entries(COVER_PRESETS).map(([key, p]): Option => ({ label: `Preset ${p.name}`, palette: "acido", cover: { preset: key } })),
+const brandOptions: Option[] = [
+  { id: "brand-acido", label: "Marca · acido", palette: "acido", cover: "brand-mesh" },
+  { id: "brand-azul", label: "Marca · azul", palette: "azul", cover: "brand-mesh" },
+  { id: "brand-174ebc", label: "Marca · #174EBC", palette: "acido", cover: "brand-mesh", brandColor: "#174EBC" },
+];
+
+const groups: { id: string; name: string; options: Option[] }[] = [
+  { id: "marca", name: "Marca (padrão)", options: brandOptions },
+  ...COVER_GROUPS.map((g) => ({
+    id: g.id,
+    name: g.name,
+    options: Object.entries(COVER_PRESETS)
+      .filter(([, p]) => p.group === g.id)
+      .map(([key, p]): Option => ({ id: key, label: p.name, palette: "acido", cover: { preset: key } })),
+  })),
 ];
 
 export function CoversLab() {
+  const [selected, setSelected] = useState<Option>(brandOptions[0]);
+
   return (
-    <main className="mx-auto flex max-w-[1240px] flex-col gap-8 px-screen py-10 font-sans text-primary">
+    <main className="mx-auto flex max-w-[960px] flex-col gap-8 px-screen py-10 font-sans text-primary">
       <header className="flex flex-col gap-2">
         <h1 className="text-title">Capas do perfil</h1>
-        <p className="text-body text-text-2">Topo do perfil com cada opção de capa. Visível só com NEXT_PUBLIC_PALETTE_SWITCHER=true.</p>
+        <p className="text-body text-text-2">Escolha uma capa: a prévia do topo do perfil troca para ela. Visível só com NEXT_PUBLIC_PALETTE_SWITCHER=true.</p>
       </header>
-      <ul className="flex flex-wrap gap-8">
-        {options.map((o) => (
-          <li key={o.label} className="flex w-[390px] flex-col gap-3">
-            <span className="text-secondary text-text-2">{o.label}</span>
-            <div
-              data-palette={o.palette}
-              style={scope}
-              className="rounded-hero bg-bg px-screen py-5 text-primary"
-            >
-              <ProfileTop profile={{ ...profile, brandColor: o.brandColor }} coverStyle={o.cover} onShare={() => {}} />
-            </div>
-          </li>
-        ))}
-      </ul>
+
+      <div className="flex flex-col gap-2">
+        <span className="text-secondary text-text-2">Prévia · {selected.label}</span>
+        <div
+          data-palette={selected.palette}
+          style={scope}
+          className="w-full max-w-[440px] rounded-hero bg-bg px-screen py-5 text-primary"
+        >
+          <ProfileTop profile={{ ...profile, brandColor: selected.brandColor }} coverStyle={selected.cover} onShare={() => {}} />
+        </div>
+      </div>
+
+      {groups.map((g) => (
+        <section key={g.id} className="flex flex-col gap-4">
+          <h2 className="text-section">{g.name}</h2>
+          <ul className="grid grid-cols-4 gap-3">
+            {g.options.map((o) => {
+              const active = o.id === selected.id;
+              return (
+                <li key={o.id} className="min-w-0">
+                  <button type="button" aria-pressed={active} onClick={() => setSelected(o)} className="flex w-full flex-col gap-2 text-left">
+                    <span
+                      data-palette={o.palette}
+                      style={scope}
+                      className="relative block h-20 w-full overflow-hidden rounded-card bg-surface-tint"
+                    >
+                      <Cover cover={resolveCover(o.cover, o.brandColor)} />
+                      {active && (
+                        <span className="absolute right-2 top-2 flex size-6 items-center justify-center rounded-full bg-primary text-bg">
+                          <CheckIcon size={16} weight="bold" aria-hidden="true" />
+                        </span>
+                      )}
+                    </span>
+                    <span className="truncate text-secondary text-primary">{o.label}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
     </main>
   );
 }

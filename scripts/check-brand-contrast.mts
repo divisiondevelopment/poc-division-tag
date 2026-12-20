@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { brandVars, contrastRatio, meshColors, parseHex } from "../src/lib/brand.ts";
+import { COVER_GROUPS, COVER_PRESETS } from "../src/lib/cover-presets.ts";
 
 // Paletas lidas de globals.css ([data-palette="…"]): cada uma é testada.
 const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
@@ -52,6 +53,19 @@ for (const [name, c] of Object.entries(palettes)) {
     assert.ok(start >= 4.5 && end >= 4.5, `${name} ${color}: contraste abaixo de 4,5:1`);
   }
 }
+// Presets de capa: cores válidas, 2–3 cores nos lineares, 3–4 nos mesh, grupos conhecidos.
+const groups = new Set(COVER_GROUPS.map((g) => g.id));
+let linear = 0;
+for (const [key, p] of Object.entries(COVER_PRESETS)) {
+  assert.ok(groups.has(p.group), `${key}: grupo desconhecido`);
+  assert.ok(p.colors.every((c) => parseHex(c)), `${key}: cor inválida`);
+  if (p.type === "linear") {
+    linear++;
+    assert.ok(p.colors.length >= 2 && p.colors.length <= 3, `${key}: linear precisa de 2 ou 3 cores`);
+    if (p.light?.opacity !== undefined) assert.ok(p.light.opacity >= 0.4 && p.light.opacity <= 0.6, `${key}: luz fora de 40–60%`);
+  } else assert.ok(p.colors.length >= 3 && p.colors.length <= 4, `${key}: mesh precisa de 3 ou 4 cores`);
+}
+console.log(`presets de capa: ${Object.keys(COVER_PRESETS).length} (${linear} lineares)`);
 assert.equal(brandVars(undefined), undefined);
 assert.equal(brandVars("red; background: url(x)"), undefined);
 console.log("check-brand-contrast OK");

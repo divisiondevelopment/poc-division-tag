@@ -61,7 +61,7 @@ Regras:
 
 Referência: perfil do Blinq. Estrutura do topo, de cima para baixo:
 
-- **Capa**: 160 de altura, raio 32 no topo, sempre em mesh gradient (`brand-mesh` ou preset, ver Gradiente); a foto do usuário aparece só no avatar quadrado, nunca na capa. Compartilhar e QR são `IconButton` sobrepostos no canto superior direito. Não há header com nome.
+- **Capa**: 160 de altura, raio 32 no topo, sempre em gradiente (`brand-mesh`, preset mesh ou preset linear; ver Gradiente); a foto do usuário aparece só no avatar quadrado, nunca na capa. Compartilhar e QR são `IconButton` sobrepostos no canto superior direito. Não há header com nome.
 - **Foto**: quadrado de 112 com raio 24 e borda de 4 na cor `bg`, alinhado à esquerda (margem de tela, 20), metade sobre a capa. Sem foto, iniciais sobre `surface-tint`.
 - **Identidade**, à esquerda: nome em Display (até duas linhas); cargo e empresa em corpo `text-2`, um por linha, com o logo da empresa (20 de altura) antes do nome da empresa.
 - **Contatos em lista** (WhatsApp, Telefone, Email, Localização): cada linha tem um quadrado de 40 (raio 12, fundo `surface-tint`, ícone `accent-text`) e o valor em Valor (18/24, 500, `primary`), truncado com reticências. A linha inteira é o link.
@@ -122,16 +122,23 @@ Permitido apenas em:
 
 1. Card/tag do usuário: `brand` para versão escura do `brand` (padrão `accent` para `accent-deep`), 135 graus.
 2. Fundo de onboarding e login: `surface-tint` para `bg`, vertical.
-3. Capa do perfil público: mesh gradient (ver abaixo).
+3. Capa do perfil público: mesh gradient ou gradiente linear (ver abaixo).
 
-**Mesh gradient da capa** (somente na capa do perfil público; a capa é sempre mesh, nunca a foto):
+**Capa do perfil público** (somente ali; a capa é sempre gradiente, nunca a foto). Dois tipos de preset:
+
+*Mesh*:
 - Feito por código: 3 a 4 `radial-gradient` sobrepostos em posições diferentes, com blur forte, mais uma camada de ruído fino (SVG `feTurbulence`, opacidade baixa) por cima. Sem imagens externas.
-- `brand-mesh` (padrão): as cores saem do `brand` ativo, variando o matiz em cerca de ±20° e a luminosidade de −16 a +24, para a capa ficar harmônica com a marca. São calculadas em código (`meshColors`, `src/lib/brand.ts`) a partir do `brandColor` da empresa; sem `brandColor`, usa as cores pré-calculadas de cada paleta (`--pal-mesh-1…4`). Não se usa sintaxe de cor relativa do CSS (`hsl(from …)`), que o iOS anterior ao 18 não suporta.
-- Presets (`src/lib/cover-presets.ts`, 3 a 4 cores suaves cada): Névoa, Areia, Oceano, Lavanda, Entardecer e Mata. Preset inexistente cai em `brand-mesh`.
+- `brand-mesh` (padrão): as cores saem do `brand` ativo, variando o matiz em cerca de ±20° e a luminosidade de −16 a +24. São calculadas em código (`meshColors`, `src/lib/brand.ts`) a partir do `brandColor` da empresa; sem `brandColor`, usa as cores pré-calculadas de cada paleta (`--pal-mesh-1…4`). Não se usa sintaxe de cor relativa do CSS (`hsl(from …)`), que o iOS anterior ao 18 não suporta.
+
+*Linear* (referência: ZenShot):
+- `linear-gradient` diagonal (ângulo configurável, padrão 135°) com 2 ou 3 cores e transições suaves. Sem granulado e sem blur.
+- Opcional: **ponto de luz**, um `radial-gradient` branco a 40–60% de opacidade esmaecendo para transparente num canto. O ponto de luz só é permitido na capa do perfil.
+
+Presets (`src/lib/cover-presets.ts`), em quatro grupos: **Claros** (Céu, Menta, Pêssego, Algodão, Névoa, Areia), **Vívidos** (Aurora, Oceano, Cítrico, Pôr do sol, Coral, Uva, Safira, Flamingo), **Escuros** (Noite, Grafite, Petróleo, Ameixa, Floresta, Carvão), todos lineares, e **Suaves**, os seis mesh (Névoa, Areia, Oceano, Lavanda, Entardecer, Mata). Preset inexistente cai em `brand-mesh`.
 - `coverStyle` do perfil: `"brand-mesh"` ou `{ preset }`; ausente = `brand-mesh`.
 - Os botões sobre a capa mantêm fundo `surface` sólido, para ficarem legíveis em qualquer capa.
 
-Proibido: glass, glow, blur decorativo fora da capa, gradiente em botões.
+Proibido: glass, glow (o ponto de luz da capa é a única exceção), blur decorativo fora da capa, gradiente em botões.
 
 ## Ícones
 
