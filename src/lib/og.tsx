@@ -1,5 +1,6 @@
 // Prévia de link (Open Graph): tokens e helpers das imagens geradas com next/og (DESIGN.md "Prévia de link").
 import { readFile } from "node:fs/promises";
+import sharp from "sharp";
 import { join } from "node:path";
 import { onBrandColor, parseHex } from "@/lib/brand";
 import { PRODUCT_NAME } from "@/lib/product";
@@ -35,13 +36,20 @@ export async function ogFonts() {
   ];
 }
 
-/** Foto local de /public como data URI (o ImageResponse não busca arquivos do disco). Sem arquivo, undefined. */
-export async function ogPhoto(path?: string): Promise<string | undefined> {
+/**
+ * Foto local de /public, redimensionada (sharp, quadrada, recorte pelo topo, JPEG q80) e embutida como data URI:
+ * o ImageResponse não busca arquivos do disco e uma foto grande pesaria na geração. Padrão 560x560 (o dobro de 280);
+ * os avatares pequenos do evento usam 256. Sem arquivo, undefined.
+ */
+export async function ogPhoto(path?: string, px = 560): Promise<string | undefined> {
   if (!path?.startsWith("/")) return undefined;
   try {
-    const data = await readFile(join(process.cwd(), "public", path));
-    const type = path.endsWith(".png") ? "image/png" : "image/jpeg";
-    return `data:${type};base64,${data.toString("base64")}`;
+    const jpeg = await sharp(join(process.cwd(), "public", path))
+      .rotate()
+      .resize(px, px, { fit: "cover", position: "top" })
+      .jpeg({ quality: 80, mozjpeg: true })
+      .toBuffer();
+    return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
   } catch {
     return undefined;
   }

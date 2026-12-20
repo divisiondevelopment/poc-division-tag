@@ -8,6 +8,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { QuickTile } from "@/components/ui/quick-tile";
 import type { ProfileModule } from "@/types";
+import { blurProps } from "@/lib/blur";
 import { Carousel } from "./carousel";
 import { isExternal, mapsCoordsUrl, visibleModules } from "./content";
 import { FeaturedIconView } from "./featured-icon";
@@ -50,7 +51,8 @@ function Gallery({ module: m }: { module: Of<"gallery"> }) {
               src={img.src}
               alt={img.alt}
               fill
-              sizes="(min-width: 1024px) 360px, 80vw"
+              sizes="(min-width: 1024px) 322px, calc((100vw - 40px) * 0.82)"
+              {...blurProps(img.src)}
               className="object-cover"
               draggable={false}
             />

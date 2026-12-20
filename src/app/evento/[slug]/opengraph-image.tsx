@@ -15,7 +15,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
 
   const { brand, on } = ogBrand(event.brandColor);
   const fonts = await ogFonts();
-  const people = await Promise.all(event.team.slice(0, 5).map(async (m) => ({ name: m.profile.name, photo: await ogPhoto(m.profile.avatar) })));
+  const people = await Promise.all(event.team.slice(0, 5).map(async (m) => ({ name: m.profile.name, photo: await ogPhoto(m.profile.avatar, 256) })));
   const AVATAR = 128;
 
   return new ImageResponse(

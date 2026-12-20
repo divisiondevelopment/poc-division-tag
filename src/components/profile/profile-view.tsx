@@ -116,7 +116,7 @@ export function ProfileView({ profile, page, qrUrl, shareUrl }: Props) {
         <main className={`flex w-full max-w-[440px] min-w-0 flex-col [view-transition-name:profile-card] ${qrOpen ? "max-lg:card-tactile max-lg:mx-screen max-lg:overflow-hidden max-lg:rounded-hero max-lg:bg-bg" : ""} lg:card-tactile lg:h-fit lg:overflow-hidden lg:rounded-hero lg:bg-bg lg:pb-8`}>
           <ProfileSections
             profile={profile}
-            top={{ onShare: handleShare, qr: { open: qrOpen, onToggle: () => changeQr(!qrOpen), buttonRef: qrButton, panelId: qrPanelId } }}
+            top={{ priorityImage: true, onShare: handleShare, qr: { open: qrOpen, onToggle: () => changeQr(!qrOpen), buttonRef: qrButton, panelId: qrPanelId } }}
           />
 
           <footer className="mt-8 px-screen pt-4 text-center text-caption text-text-2">

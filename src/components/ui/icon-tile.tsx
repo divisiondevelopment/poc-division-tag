@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
+import { blurProps } from "@/lib/blur";
 
 type IconTileProps = {
   /** Ícone Phosphor (24 px) ou iniciais. Ignorado quando há `src`. */
@@ -31,6 +32,7 @@ export function IconTile({
           alt=""
           fill
           sizes="44px"
+          {...blurProps(src)}
           className="size-full object-cover object-top"
         />
       ) : (
