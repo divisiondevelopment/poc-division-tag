@@ -1,4 +1,8 @@
 import Image from "next/image";
+import Link from "next/link";
+import { BippoMascot } from "@/components/brand/BippoMascot";
+import { MascotIntro } from "@/components/brand/mascot-intro";
+import { PaletteSwitcher } from "@/components/layout/palette-switcher";
 import { CoverActions } from "@/components/profile/profile-ui";
 import { Cover } from "@/components/profile/cover";
 import { getInitials, nbHyphen } from "@/components/profile/format";
@@ -14,6 +18,8 @@ type Props = {
   priorityImage?: boolean;
   /** Botões de compartilhar e QR sobre a capa (só na página do perfil, dentro do ProfileShell). */
   interactive?: boolean;
+  /** Paletas do seletor de teste, ao lado do mascote (só com NEXT_PUBLIC_PALETTE_SWITCHER=true; a página lê o CSS no servidor). */
+  palettes?: string[];
 };
 
 /** Topo do perfil: capa em gradiente (160) na largura total do contêiner, foto quadrada de 112 sobre a capa, nome, cargo e empresa na margem de tela. */
@@ -22,6 +28,7 @@ export function ProfileTop({
   coverStyle,
   priorityImage = false,
   interactive = false,
+  palettes,
 }: Props) {
   const cover = resolveCover(
     coverStyle ?? profile.coverStyle,
@@ -32,8 +39,20 @@ export function ProfileTop({
     <section aria-label={`Perfil de ${profile.name}`} className="flex flex-col">
       <div className="relative h-40 overflow-hidden bg-surface-tint">
         <Cover cover={cover} />
+        {interactive && (
+          <div className="absolute left-5 top-[max(1.25rem,env(safe-area-inset-top))] flex h-11 items-center gap-2">
+            {/* destino do voo da entrada (MascotIntro); a área de toque cresce 4 px por lado sem mexer no layout */}
+            <Link href="/" aria-label="Feito com Bippo" className="-m-1 flex shrink-0 rounded-full p-1">
+              <span data-intro-slot className="flex">
+                <BippoMascot size={32} />
+              </span>
+            </Link>
+            {palettes && <PaletteSwitcher palettes={palettes} inline />}
+          </div>
+        )}
         {interactive && <CoverActions />}
       </div>
+      {interactive && <MascotIntro />}
       <div className="flex flex-col gap-4 px-screen lg:px-6">
         <div className="relative z-10 -mt-14 flex size-28 items-center justify-center overflow-hidden rounded-card border-4 border-bg bg-surface-tint text-title text-accent-text">
           {profile.avatar ? (

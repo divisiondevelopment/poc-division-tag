@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { geist } from "@/fonts/geist";
 import { PaletteSwitcher } from "@/components/layout/palette-switcher";
+import { introScript } from "@/lib/intro";
 import { paletteScript } from "@/lib/palette";
 import { PRODUCT_NAME } from "@/lib/product";
 import { listPalettes } from "@/lib/palette-list";
@@ -28,6 +29,7 @@ export default function RootLayout({
     <html lang="pt-BR" className={`${geist.variable} h-full`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: paletteScript }} />
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
       <body className="min-h-full flex flex-col">
         {children}

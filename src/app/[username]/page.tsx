@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { profiles, profileUrl, visitorUrl } from "@/lib/mock-profile";
 import { aboutDescription, profileTitle } from "@/lib/profile-meta";
+import { listPalettes } from "@/lib/palette-list";
 import { PRODUCT_NAME } from "@/lib/product";
 import { ProfileSections } from "@/components/profile/profile-sections";
 import { ProfileShell } from "@/components/profile/profile-shell";
@@ -30,10 +31,11 @@ export default async function UsernamePage({ params }: Props) {
   const { username } = await params;
   const profile = profiles[username];
   if (!profile) notFound();
+  const palettes = process.env.NEXT_PUBLIC_PALETTE_SWITCHER === "true" ? listPalettes() : undefined;
 
   return (
     <ProfileShell profile={profile} page={username} qrUrl={visitorUrl(username)} shareUrl={`${profileUrl}/${username}`}>
-      <ProfileSections profile={profile} top={{ priorityImage: true, interactive: true }} />
+      <ProfileSections profile={profile} top={{ priorityImage: true, interactive: true, palettes }} />
     </ProfileShell>
   );
 }
