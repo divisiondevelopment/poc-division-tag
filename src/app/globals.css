@@ -112,6 +112,11 @@
   }
 }
 
+/* A Geist vem do pacote `geist`, cuja classe define --font-geist-sans; o resto do app usa --font-geist. */
+:root {
+  --font-geist: var(--font-geist-sans);
+}
+
 /* Paletas (DESIGN.md, "Paletas em teste"). Escolhidas por data-palette no <html> (src/lib/palette.ts).
    Os valores vivem só aqui, em --pal-*. `acido` é o padrão (também vale sem data-palette), então é o único
    bloco com :root: ajustar a paleta padrão = editar este bloco.

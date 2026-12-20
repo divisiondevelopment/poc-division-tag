@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bricolage_Grotesque } from "next/font/google";
+import localFont from "next/font/local";
 import { PRODUCT_NAME } from "@/lib/product";
 import { WaitlistForm } from "./waitlist-form";
 
-// Bricolage só nesta página (saiu do layout raiz; o perfil usa Geist).
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
+// Bricolage só nesta página (saiu do layout raiz; o perfil usa Geist). Local, do pacote @fontsource-variable (sem rede no build).
+const bricolage = localFont({
+  src: "../../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2",
   display: "swap",
-  weight: ["400", "500", "600", "700", "800"],
+  weight: "200 800",
 });
 
 export const metadata: Metadata = {
