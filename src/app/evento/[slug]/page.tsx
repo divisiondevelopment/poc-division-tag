@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EventView } from "@/components/event/event-view";
 import { events } from "@/lib/mock-event";
+import { profileUrl } from "@/lib/mock-profile";
+import { PRODUCT_NAME } from "@/lib/product";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -11,7 +13,17 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const event = events[slug];
-  return event ? { title: `Equipe ${event.company} · ${event.name}` } : {};
+  if (!event) return {};
+  const title = `Equipe ${event.company} · ${event.name}`;
+  const description = `${event.team.length} pessoas da ${event.company} no ${event.name}. Salve o contato de quem você conheceu.`;
+  // a imagem vem de opengraph-image.tsx (gerada com next/og)
+  return {
+    metadataBase: new URL(profileUrl),
+    title,
+    description,
+    openGraph: { type: "website", title, description, url: `/evento/${slug}`, siteName: PRODUCT_NAME },
+    twitter: { card: "summary_large_image", title, description },
+  };
 }
 
 export default async function EventPage({ params, searchParams }: Props) {

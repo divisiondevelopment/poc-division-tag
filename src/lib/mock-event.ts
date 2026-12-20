@@ -5,6 +5,8 @@ export type TeamEvent = {
   slug: string;
   name: string;
   company: string;
+  /** Cor da empresa na prévia de link (sem ela, a padrão). */
+  brandColor?: string;
   /** Na ordem do mock; `username` é o valor de `?p=`. */
   team: { username: string; profile: UserProfile }[];
 };
