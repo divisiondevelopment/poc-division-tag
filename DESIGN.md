@@ -1,4 +1,4 @@
-# Bipo — Design System
+# Bippo — Design System
 
 Versão 0.3 (em teste). Vale para web e app. Nome do produto provisório (constante `PRODUCT_NAME`, anteriormente "Division Tag"); marca própria, separada da Division Development.
 
@@ -67,6 +67,8 @@ Referência: perfil do Blinq. Estrutura do topo, de cima para baixo:
 - **Contatos em lista** (WhatsApp, Telefone, Email, Localização): cada linha tem um quadrado de 40 (raio 12, fundo `surface-tint`, ícone `accent-text`) e o valor em Valor (18/24, 500, `primary`), truncado com reticências. A linha inteira é o link.
 - **CTAs** abaixo da lista: "Salvar contato" (`brand`) e "Trocar contato" (secundário).
 - Desktop: a mesma estrutura na coluna de 440, com o painel do QR ao lado.
+- QR inline (mobile, abaixo de `lg`): o botão de QR da capa alterna o QR no topo, e o ícone vira X (`aria-expanded`, `aria-controls`). Padrão: perfil recua para cartão com margem de tela, QR no topo sobre `surface`. Aberto: fundo da página `surface`; QR de 200 em `bg`, `tile`, `card-tactile`, centralizado a **56 do topo + safe-area**, **16** entre o QR e a legenda "Aponte a câmera para salvar o contato" (texto secundário) e **32** entre a legenda e o cartão; o perfil inteiro vira um cartão (margem de 20, `bg`, `hero`, `card-tactile`, `overflow-hidden`, capa com cantos superiores arredondados). Fecha com o botão, toque no QR ou Esc; ao alternar rola ao topo (instantâneo), ao abrir leva o foco ao bloco do QR e ao fechar devolve o foco ao botão. O seletor de paleta (só em teste) se esconde enquanto o QR está aberto. A barra flutuante continua visível. No `lg` vale o painel lateral e o botão some. O sheet de compartilhar perdeu o QR: só copiar link e compartilhar, e é fallback quando não há `navigator.share`.
+- Animação do QR: **View Transitions**, não transition de layout. Os dois estados são layouts estáticos; `document.startViewTransition` envolve `flushSync(setQrOpen)` (sem suporte ou com `prefers-reduced-motion`, troca direto). `view-transition-name`: `profile-card` (cartão), `profile-qr` (bloco do QR) e `floating-actions` (a barra não anima junto). Duração **450ms**, curva **`cubic-bezier(0.32, 0.72, 0, 1)`** nos grupos do cartão e do QR. O QR entra com fade + scale de 0.96 para 1 e sai com o inverso; o `root` faz fade de 200ms; as imagens do cartão ficam com `height: 100%`, `object-fit: none` e `object-position: top`, para não distorcer. Proibido animar `margin`, `border-radius`, `grid-template-rows`, sombra ou fundo para esse efeito.
 
 ## Tipografia
 
@@ -90,31 +92,51 @@ Grid de 4: `4, 8, 12, 16, 20, 24, 32, 40, 56`.
 
 - Margem de tela: 20 (mobile), 24 (web)
 - Padding de card: 20
+- Uma linha de alinhamento à esquerda por contexto: margem de tela para a página, padding do card para o conteúdo interno. Capa, avatar, nome, cargo, empresa, tiles, botões, títulos e cards começam no mesmo x; o bloco de identidade não tem recuo próprio.
+- A capa é a única exceção à margem de tela: full-bleed no mobile (sem margem lateral, no topo nem raio) e largura total do cartão no web. Botões de compartilhar e QR a 20 do topo e da borda direita, respeitando a safe-area.
+- Web (`lg`): o perfil é um cartão na coluna central (`bg`, `hero`, `card-tactile`) sobre a página em `surface`, com padding horizontal de 24; a capa herda o raio dos cantos superiores por `overflow-hidden`.
 - Gap entre cards: 12
 - Gap entre seções: 32
 
 ## Raios e bordas
 
-| Raio | Uso |
-|---|---|
-| 12 | Chips, badges |
-| 16 | Inputs, tiles de ícone |
-| 24 | Cards |
-| 32 | Card hero, bottom sheets, modais |
-| full | Botões, avatares, botões de ícone |
+| Token | Raio | Uso |
+|---|---|---|
+| `chip` | 12 | Chips, badges, logo da empresa |
+| `tile` | 16 | Tiles de ícone (`IconTile`), inputs, box do QR |
+| `card` | 24 | Cards (`Card`), avatar |
+| `hero` | 32 | Capa, bottom sheets, modais |
+| `full` | círculo | Botões e botões de ícone, seletor de paleta |
 
-- Cards sem borda; separação por preenchimento.
+- Regra: **círculo = controle clicável; quadrado arredondado = container de ícone.** Nenhum tile de ícone é círculo.
+- Tile de ícone: componente único `IconTile`, 44x44, `tile`, fundo `surface-tint`, ícone Phosphor 24, estilo `tile-tactile`. Usado em contatos, Links e Destaques.
+- Elementos internos que encostam na borda de um card com `overflow-hidden` (hover das linhas de Links) herdam o recorte do card e não têm raio próprio.
+- Só os tokens acima: `npm run check:radius` falha em `rounded-[..]`, `rounded-sm/md/lg/xl/2xl/3xl` e `border-radius` fora dos tokens.
+- Cards: sem `border` CSS; separação por preenchimento (`surface`) mais um anel suave de 1px feito com `box-shadow` (`card-tactile`, componente `Card`). Valores finais: `inset 0 1px 0 0 rgb(255 255 255 / 0.9)`, `0 0 0 1px color-mix(in oklab, var(--color-border) 70%, transparent)`, `0 1px 2px 0 rgb(18 20 17 / 0.04)`, `0 8px 24px -12px rgb(18 20 17 / 0.10)`. Nunca mais pesada que a do botão.
+- Linhas clicáveis dentro de um card (Links): hover com fundo mais claro (`bg` a 60%); `:active` com `inset 0 1px 2px 0 rgb(0 0 0 / 0.06)`. Sem deslocamento.
+- Tiles de ícone (`tile-tactile`): só luz interna no topo e anel de 1px, sem sombra externa.
 - Borda de 1px `border` só em inputs.
 - Selecionado: preenchimento `accent` + check em `on-accent`.
 
 ## Botões
 
 - Altura 56, pílula.
-- Principal: `primary`, texto branco. No perfil público: `brand`, com texto por contraste.
+- Principal (`primary`): fundo `primary`, texto branco, brilho de fundo escuro, borda mais suave (`--btn-edge` = `color-mix(in oklab, var(--btn-bg) 35%, transparent)`).
+- Borda (`--btn-edge`): `brand` usa `color-mix(in oklab, var(--btn-bg) 90%, black)`, só um pouco mais escura que o fundo; `secondary` e botão de ícone usam o token `border`.
+- Brand (`brand`): cor da empresa (padrão `accent` da paleta), com texto por contraste (`on-brand`). Só o "Salvar contato" do perfil público.
 - Secundário: `surface`, texto `primary`.
-- Terciário: só texto `primary`, peso 600.
-- Desabilitado: `border`, texto `text-3`.
-- Botão de ícone: círculo 44, `surface`.
+- Terciário: só texto `primary`, peso 600. Sem efeito tátil.
+- Desabilitado: `border`, texto `text-3`. Sem efeito tátil.
+- Botão de ícone: círculo 44, `surface`, mesmo estilo do secundário.
+- Barra flutuante sempre visível no perfil público; é o único lugar das ações Salvar contato e Trocar contato. Salvar contato (2/3, brand) + Trocar (1/3, `light`: secundário sobre `bg`); o rótulo é "Trocar" porque "Trocar contato" não cabe em 1/3 no mobile de 390. Fixa no rodapé, sem fundo, blur, glass ou gradiente. Mobile: margem de tela nas laterais, 16 acima da safe-area, gap 8. Web: largura do cartão, padding de 24. A página reserva 88 + safe-area no fim, o toast fica acima da barra, e a barra entra no carregamento com fade + translateY de 8px em 200ms (só fade com `prefers-reduced-motion`).
+
+**Estilo tátil** (principal, brand, secundário e botão de ícone; utilitário `btn-tactile` em `globals.css`). O relevo é feito **só com `box-shadow`**: o `background` é sempre a cor sólida, sem gradiente (ver "Gradiente").
+- Linha de luz de 1px no topo interno e brilho suave na base interna (`inset`).
+- Borda de 1px por `box-shadow` (`0 0 0 1px`), só um pouco mais escura que o fundo (valores por variante em cima).
+- Sombra externa curta (`0 1px 2px`) e uma difusa com a própria cor do botão (`0 6px 16px -8px`).
+- Hover: `filter: brightness(1.03)`. Pressionado: `translateY(1px)`, sombra interna no topo e sem sombra externa. Transição de 150ms em `box-shadow`, `transform` e `filter`.
+- Variáveis por variante: `--btn-bg`, `--btn-hl`, `--btn-glow`, `--btn-edge`. Funciona com qualquer `brand` e com todas as paletas.
+- Brilho segue o texto, como no contraste: texto branco = fundo escuro (`--btn-hl` branco a 14%, `--btn-glow` a 8%); texto escuro = fundo claro (55% e 35%). O `primary` usa sempre o primeiro caso. No `brand` vem de `--btn-brand-hl` e `--btn-brand-glow`, definidos em cada paleta e por perfil em `brandVars` (`src/lib/brand.ts`). Secundário: `--btn-hl` `#fff`, `--btn-glow` branco a 60%.
 
 ## Gradiente
 

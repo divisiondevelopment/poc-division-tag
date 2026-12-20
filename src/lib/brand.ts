@@ -42,7 +42,7 @@ const mixBlack = (rgb: Rgb, amount: number): Rgb => rgb.map((v) => v * (1 - amou
 
 /**
  * Variáveis CSS para a cor da empresa: --color-brand, --color-brand-deep (fim do gradiente, versão escura)
- * e --color-on-brand (texto). Sem cor, ou com valor inválido, vale o padrão de globals.css.
+ * --color-on-brand (texto) e o brilho do botão tátil. Sem cor, ou com valor inválido, vale o padrão de globals.css.
  */
 export function brandVars(brandColor?: string, primary: string = PRIMARY): Record<string, string> | undefined {
   const brand = brandColor ? parseHex(brandColor) : null;
@@ -61,6 +61,9 @@ export function brandVars(brandColor?: string, primary: string = PRIMARY): Recor
     "--color-brand": toHex(brand),
     "--color-brand-deep": toHex(mixBlack(brand, Math.max(amount, 0))),
     "--color-on-brand": on === "bg" ? "var(--color-bg)" : "var(--color-primary)",
+    // texto branco = fundo escuro: brilho do botão tátil mais discreto
+    "--btn-brand-hl": on === "bg" ? "rgb(255 255 255 / 0.14)" : "rgb(255 255 255 / 0.55)",
+    "--btn-brand-glow": on === "bg" ? "rgb(255 255 255 / 0.08)" : "rgb(255 255 255 / 0.35)",
   };
 }
 

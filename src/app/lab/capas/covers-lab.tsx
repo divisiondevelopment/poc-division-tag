@@ -68,7 +68,7 @@ export function CoversLab() {
         <div
           data-palette={selected.palette}
           style={scope}
-          className="w-full max-w-[440px] rounded-hero bg-bg px-screen py-5 text-primary"
+          className="w-full max-w-[440px] overflow-hidden rounded-hero bg-bg pb-5 text-primary"
         >
           <ProfileTop profile={{ ...profile, brandColor: selected.brandColor }} coverStyle={selected.cover} onShare={() => {}} />
         </div>

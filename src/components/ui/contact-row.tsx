@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
+import { IconTile } from "@/components/ui/icon-tile";
 
 type ContactRowProps = {
   href: string;
   /** Abre em nova aba (links externos). */
   external?: boolean;
-  /** Ícone Phosphor (24 px) no quadrado de 40 px. */
+  /** Ícone Phosphor (24 px) no IconTile. */
   icon: ReactNode;
   /** Nome do canal, lido por leitores de tela ("WhatsApp", "Email"…). */
   label: string;
@@ -12,7 +13,7 @@ type ContactRowProps = {
   value: string;
 };
 
-/** Linha de contato: ícone em quadrado de 40 px (raio 12) e o valor em 18/24. A linha inteira é o link. */
+/** Linha de contato: ícone em IconTile e o valor em 18/24. A linha inteira é o link. */
 export function ContactRow({ href, external, icon, label, value }: ContactRowProps) {
   return (
     <a
@@ -21,7 +22,7 @@ export function ContactRow({ href, external, icon, label, value }: ContactRowPro
       aria-label={`${label}: ${value}`}
       className="flex min-w-0 items-center gap-4 py-1 transition-opacity hover:opacity-80"
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-chip bg-surface-tint text-accent-text">{icon}</span>
+      <IconTile>{icon}</IconTile>
       <span className="min-w-0 flex-1 truncate text-value text-primary">{value}</span>
     </a>
   );

@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "check:spacing": "node scripts/check-spacing.mjs",
+    "check:radius": "node scripts/check-radius.mjs",
     "check:brand": "node scripts/check-brand-contrast.mts"
   },
   "dependencies": {

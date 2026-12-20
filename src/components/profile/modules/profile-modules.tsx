@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { ArrowUpRightIcon, CaretDownIcon, MapPinIcon } from "@phosphor-icons/react";
 import { ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { QuickTile } from "@/components/ui/quick-tile";
 import type { ProfileModule } from "@/types";
 import { Carousel } from "./carousel";
@@ -75,13 +76,13 @@ function Faq({ module: m }: { module: Of<"faq"> }) {
     <Section title={m.title}>
       <div className="flex flex-col gap-3">
         {m.items.map((it) => (
-          <details key={it.question} className="group rounded-card bg-surface">
+          <Card as="details" key={it.question} className="group">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 text-body font-semibold [&::-webkit-details-marker]:hidden">
               {it.question}
               <CaretDownIcon size={20} aria-hidden="true" className="shrink-0 text-text-2 transition-transform group-open:rotate-180" />
             </summary>
             <p className="px-5 pb-5 text-body text-text-2">{it.answer}</p>
-          </details>
+          </Card>
         ))}
       </div>
     </Section>
@@ -91,7 +92,7 @@ function Faq({ module: m }: { module: Of<"faq"> }) {
 function MapModule({ module: m }: { module: Of<"map"> }) {
   return (
     <Section title={m.title}>
-      <div className="overflow-hidden rounded-card bg-surface">
+      <Card className="overflow-hidden">
         <div className="relative aspect-[16/9]">
           <Image src="/mock/map-placeholder.svg" alt="" fill unoptimized sizes="(min-width: 1024px) 440px, 100vw" className="object-cover" />
         </div>
@@ -104,7 +105,7 @@ function MapModule({ module: m }: { module: Of<"map"> }) {
             Abrir no Maps
           </ButtonLink>
         </div>
-      </div>
+      </Card>
     </Section>
   );
 }
