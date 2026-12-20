@@ -14,6 +14,6 @@ Grid de 4. A escala padrão do Tailwind v4 (`--spacing: 4px`) já é o grid; usa
 | `10` | 40 | afastamentos grandes (painel do QR) |
 | `14` | 56 | altura de botão e toast |
 
-`--spacing-screen` (20 px, `px-screen`) é a margem de tela.
+`--spacing-screen` (20 px, `px-screen`) é a margem de tela. `--spacing-gutter` (80 px, `gap-gutter`) é só o vão entre cartões do Modo Evento no lg (16 + seta de 44 + 16).
 
-`npm run check:spacing` falha, listando arquivo e linha, se `src/components/profile` ou `src/components/ui` tiverem utilitário de espaçamento fora da escala ou com `px` arbitrário.
+`npm run check:spacing` falha, listando arquivo e linha, se `src/components/profile`, `src/components/ui` ou `src/components/event` tiverem utilitário de margin, padding ou gap fora da escala e dos tokens `screen` e `gutter`. Valores arbitrários (`mt-[7px]`, `p-[var(--x)]`) são proibidos; a única exceção é `env(safe-area-inset-…)`. Controles baixos ganham área de toque com `.touch-target-24` (pseudo-elemento em `globals.css`), nunca com margem ou padding.

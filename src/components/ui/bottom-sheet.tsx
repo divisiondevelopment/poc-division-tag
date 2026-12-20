@@ -55,7 +55,7 @@ export function BottomSheet({ open, onClose, title, description, children }: Bot
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
-      previous?.focus();
+      previous?.focus({ preventScroll: true });
     };
   }, [open]);
 

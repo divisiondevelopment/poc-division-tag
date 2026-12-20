@@ -31,7 +31,7 @@ export function PaletteSwitcher({ palettes }: { palettes: string[] }) {
   }
 
   return (
-    <div className="fixed in-data-[qr=open]:max-lg:hidden left-[max(0.75rem,env(safe-area-inset-left))] top-[max(0.75rem,env(safe-area-inset-top))] z-40 flex items-center gap-2 rounded-full bg-surface-tint pl-4">
+    <div className="fixed in-data-[qr=open]:max-lg:hidden in-data-[event]:hidden left-[max(0.75rem,env(safe-area-inset-left))] top-[max(0.75rem,env(safe-area-inset-top))] z-40 flex items-center gap-2 rounded-full bg-surface-tint pl-4">
       <span className="text-caption text-primary">{active}</span>
       <IconButton label={`Paleta ${active}: trocar`} icon={<PaletteIcon size={24} aria-hidden="true" />} onClick={next} />
     </div>

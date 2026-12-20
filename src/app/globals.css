@@ -38,6 +38,8 @@
 
   /* margem de tela */
   --spacing-screen: 20px;
+  /* vão entre os cartões do Modo Evento no lg: 16 + seta de 44 + 16 (DESIGN.md "Modo Evento") */
+  --spacing-gutter: 80px;
 
   --font-sans: var(--font-geist), system-ui, sans-serif;
 
@@ -311,6 +313,48 @@
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+/* Área de toque de 24 de altura para controles mais baixos (ex.: segmentos do Modo Evento): o botão tem só a altura
+   visível e um ::before invisível, centrado, estende a área sem margem nem padding. Precisa de `relative`. */
+.touch-target-24::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 24px;
+  translate: 0 -50%;
+}
+
+/* Modo Evento (DESIGN.md): no lg o primeiro e o último cartão ficam centralizados na coluna de 440. */
+@media (min-width: 1024px) {
+  .event-scroller {
+    padding-inline: calc(50% - 220px);
+    scroll-padding-inline: calc(50% - 220px);
+  }
+}
+
+/* Cartões vizinhos: scale 0.96 e opacity 0.7, guiados pelo scroll (o centrado fica em 1). Sem suporte ou com
+   redução de movimento, sem efeito. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .event-slide {
+      animation: event-slide-focus linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+
+@keyframes event-slide-focus {
+  0%,
+  100% {
+    opacity: 0.7;
+    scale: 0.96;
+  }
+  50% {
+    opacity: 1;
+    scale: 1;
   }
 }
 
