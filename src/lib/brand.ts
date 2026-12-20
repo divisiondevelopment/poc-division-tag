@@ -38,6 +38,13 @@ export function onBrandColor(brand: Rgb, primary: string = PRIMARY): "bg" | "pri
   return dark >= MIN_CONTRAST || dark > white ? "primary" : "bg";
 }
 
+const MIN_QR_EYE_CONTRAST = 3;
+
+/** Miolo dos olhos do QR: `brand` se tiver 3:1 com branco; senão `primary`. */
+export function qrEyeColor(brand: Rgb): "brand" | "primary" {
+  return contrastRatio(parseHex(WHITE)!, brand) >= MIN_QR_EYE_CONTRAST ? "brand" : "primary";
+}
+
 const mixBlack = (rgb: Rgb, amount: number): Rgb => rgb.map((v) => v * (1 - amount)) as Rgb;
 
 /**
@@ -60,6 +67,7 @@ export function brandVars(brandColor?: string, primary: string = PRIMARY): Recor
   return {
     "--color-brand": toHex(brand),
     "--color-brand-deep": toHex(mixBlack(brand, Math.max(amount, 0))),
+    "--color-qr-eye": qrEyeColor(brand) === "brand" ? "var(--color-brand)" : "var(--color-primary)",
     "--color-on-brand": on === "bg" ? "var(--color-bg)" : "var(--color-primary)",
     // texto branco = fundo escuro: brilho do botão tátil mais discreto
     "--btn-brand-hl": on === "bg" ? "rgb(255 255 255 / 0.14)" : "rgb(255 255 255 / 0.55)",

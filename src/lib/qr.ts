@@ -1,0 +1,56 @@
+// Geometria do QR do Bippo (DESIGN.md, "QR Code"): módulos redondos, olhos desenhados à parte e centro livre para o logo.
+import QRCode from "qrcode";
+
+/** Margem branca ao redor, em células. */
+export const QUIET = 2;
+/** Raio do módulo, em células (42%). */
+export const DOT_RADIUS = 0.42;
+/** Lado do centro livre em relação ao lado do QR (22%). */
+export const CENTER_RATIO = 0.22;
+/** Teto de área coberta no centro (25%): acima disso a correção H não garante a leitura. */
+export const CENTER_MAX_AREA = 0.25;
+/** Duração total do atraso da animação de entrada, em ms. */
+export const ENTER_SPREAD_MS = 350;
+
+export type QrDot = { x: number; y: number; delay: number };
+export type QrLayout = {
+  /** Módulos por lado (sem margem). */
+  count: number;
+  /** Células por lado, com a margem. */
+  total: number;
+  dots: QrDot[];
+  /** Canto superior esquerdo de cada olho, em módulos. */
+  eyes: [number, number][];
+  /** Centro livre: início e lado, em módulos. */
+  center: { start: number; size: number };
+};
+
+export function buildQr(value: string): QrLayout {
+  const { modules } = QRCode.create(value, { errorCorrectionLevel: "H" });
+  const count = modules.size;
+
+  // centro livre com a mesma paridade do QR, para ficar centrado nas células
+  let size = Math.round(count * CENTER_RATIO);
+  if ((count - size) % 2 !== 0) size += 1;
+  const start = (count - size) / 2;
+  if ((size / count) ** 2 > CENTER_MAX_AREA) throw new Error("QR: centro livre acima de 25% da área");
+
+  const eyes: [number, number][] = [
+    [0, 0],
+    [count - 7, 0],
+    [0, count - 7],
+  ];
+  const inEye = (r: number, c: number) => eyes.some(([ex, ey]) => c >= ex && c < ex + 7 && r >= ey && r < ey + 7);
+  const inCenter = (r: number, c: number) => r >= start && r < start + size && c >= start && c < start + size;
+
+  const mid = (count - 1) / 2;
+  const maxDist = Math.hypot(mid, mid);
+  const dots: QrDot[] = [];
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (!modules.get(r, c) || inEye(r, c) || inCenter(r, c)) continue;
+      dots.push({ x: c + QUIET + 0.5, y: r + QUIET + 0.5, delay: Math.round((Math.hypot(c - mid, r - mid) / maxDist) * ENTER_SPREAD_MS) });
+    }
+  }
+  return { count, total: count + QUIET * 2, dots, eyes, center: { start, size } };
+}

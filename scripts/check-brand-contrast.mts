@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { brandVars, contrastRatio, meshColors, parseHex } from "../src/lib/brand.ts";
+import { brandVars, contrastRatio, meshColors, parseHex, qrEyeColor } from "../src/lib/brand.ts";
+import { buildQr } from "../src/lib/qr.ts";
 import { COVER_GROUPS, COVER_PRESETS } from "../src/lib/cover-presets.ts";
 
 // Paletas lidas de globals.css ([data-palette="…"]): cada uma é testada.
@@ -53,6 +54,28 @@ for (const [name, c] of Object.entries(palettes)) {
     assert.ok(start >= 4.5 && end >= 4.5, `${name} ${color}: contraste abaixo de 4,5:1`);
   }
 }
+// 3) Miolo dos olhos do QR: --pal-qr-eye de cada paleta bate com qrEyeColor(accent); brandColor idem (3:1 com branco).
+for (const m of css.matchAll(/(?::root,\s*)?\[data-palette="([a-z0-9-]+)"\]\s*\{([^}]*)\}/g)) {
+  const name = m[1];
+  const eye = /--pal-qr-eye:\s*var\(--pal-(accent|primary)\)/.exec(m[2])?.[1];
+  const expected = qrEyeColor(rgb(palettes[name].accent)) === "brand" ? "accent" : "primary";
+  console.log(`[${name}] miolo do QR: ${eye}`);
+  assert.equal(eye, expected, `${name}: --pal-qr-eye deveria ser ${expected}`);
+}
+for (const [color, expected] of [["#FFD400", "primary"], ["#000000", "brand"], ["#174EBC", "brand"], ["#C4F24A", "primary"]] as const) {
+  const v = brandVars(color)!["--color-qr-eye"];
+  console.log(`brandColor ${color}: miolo do QR ${v}`);
+  assert.equal(v, expected === "brand" ? "var(--color-brand)" : "var(--color-primary)");
+}
+// Geometria do QR: nível H, centro livre ≤ 25% da área, nenhum ponto no centro.
+for (const url of ["https://bippo.app/ana", "https://bippo.app/perfil-com-um-username-bem-longo/e-uma-url-grande?utm=1"]) {
+  const q = buildQr(url);
+  const { start, size } = q.center;
+  assert.ok((size / q.count) ** 2 <= 0.25);
+  assert.ok(q.dots.every((d) => !(d.x - 2.5 >= start && d.x - 2.5 < start + size && d.y - 2.5 >= start && d.y - 2.5 < start + size)));
+  console.log(`QR ${q.count}x${q.count}: centro ${size} células (${((size / q.count) ** 2 * 100).toFixed(1)}% da área), ${q.dots.length} pontos`);
+}
+
 // Presets de capa: cores válidas, 2–3 cores nos lineares, 3–4 nos mesh, grupos conhecidos.
 const groups = new Set(COVER_GROUPS.map((g) => g.id));
 let linear = 0;

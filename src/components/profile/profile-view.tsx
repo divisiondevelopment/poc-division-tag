@@ -150,7 +150,15 @@ export function ProfileView({ profile, page, qrUrl, shareUrl }: Props) {
           className="flex flex-col items-center gap-4 px-screen pb-8 pt-[calc(3.5rem+env(safe-area-inset-top))] outline-none"
         >
           <button type="button" onClick={() => changeQr(false)} aria-label="Fechar QR code" className="rounded-tile">
-            <QrCode value={qrUrl} size={200} label={`QR code do perfil de ${profile.name}`} className="card-tactile" />
+            <QrCode
+              value={qrUrl}
+              size={232}
+              label={`QR code do perfil de ${profile.name}`}
+              logo={profile.companyLogo}
+              avatar={profile.avatar}
+              animate
+              className="card-tactile"
+            />
           </button>
           <p className="text-secondary text-text-2">Aponte a câmera para salvar o contato</p>
         </div>
@@ -214,7 +222,7 @@ export function ProfileView({ profile, page, qrUrl, shareUrl }: Props) {
         </main>
 
         <Card as="aside" className="sticky top-8 hidden h-fit w-[440px] shrink-0 flex-col items-center gap-6 p-10 lg:flex">
-          <QrCode value={qrUrl} size={280} label={`QR code do perfil de ${profile.name}`} />
+          <QrCode value={qrUrl} size={280} label={`QR code do perfil de ${profile.name}`} logo={profile.companyLogo} avatar={profile.avatar} />
           <p className="text-section">Aponte a câmera para salvar</p>
         </Card>
       </div>
