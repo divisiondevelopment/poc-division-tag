@@ -170,6 +170,30 @@
   --btn-brand-glow: rgb(255 255 255 / 0.08);
 }
 
+[data-palette="laranja"] {
+  --pal-surface: #f4f4f2;
+  --pal-surface-tint: #fcefe7;
+  --pal-primary: #161616;
+  --pal-accent: #e8743b;
+  --pal-accent-deep: #ce5f29;
+  --pal-accent-text: #b4491a;
+  --pal-accent-on-dark: #f08a55;
+  --pal-on-accent: #161616;
+  --pal-text-2: #5c5c58;
+  --pal-text-3: #9c9c96;
+  --pal-border: #e6e6e2;
+  --pal-success: #2f7d4f;
+  /* mesh da capa: meshColors(accent) em src/lib/brand.ts */
+  --pal-mesh-1: #e8743b;
+  --pal-mesh-2: #f18484;
+  --pal-mesh-3: #bb8416;
+  --pal-mesh-4: #f0cead;
+  --pal-qr-eye: var(--pal-accent);
+  /* texto escuro sobre o laranja (6,0:1; branco daria 3,0:1), então brilho de fundo claro */
+  --btn-brand-hl: rgb(255 255 255 / 0.55);
+  --btn-brand-glow: rgb(255 255 255 / 0.35);
+}
+
 /* Card tátil (DESIGN.md, "Raios e cards"): anel de 1px e profundidade leve só com box-shadow, sem border nem gradiente.
    Deve ficar abaixo do botão em profundidade. */
 @utility card-tactile {
