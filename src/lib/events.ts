@@ -7,8 +7,13 @@ export type EventPayload = {
   visitorId: string;
   page?: string;
   name?: string;
+  company?: string;
   whatsapp?: string;
   email?: string;
+  /** "envio": páginas que recebem o contato (uma linha na planilha por destinatário). */
+  recipients?: string[];
+  /** Slug do evento (Modo Evento); vazio fora dele. */
+  eventSlug?: string;
 };
 
 const VISITOR_KEY = "visitor-id";
@@ -57,7 +62,7 @@ export async function postEvent(payload: EventPayload): Promise<boolean> {
 
 export async function trackEvent(
   event: EventName,
-  fields?: { page?: string; name?: string; whatsapp?: string; email?: string },
+  fields?: { page?: string; name?: string; company?: string; whatsapp?: string; email?: string },
 ): Promise<void> {
   const scanKey = fields?.page ? `${SCAN_KEY}:${fields.page}` : SCAN_KEY;
   if (event === "scan") {
@@ -72,6 +77,7 @@ export async function trackEvent(
     visitorId: visitorId(),
     page: fields?.page,
     name: fields?.name,
+    company: fields?.company,
     whatsapp: fields?.whatsapp,
     email: fields?.email,
   };
@@ -86,5 +92,28 @@ export async function flushEvents(): Promise<void> {
     const ok = await postEvent(item);
     queue = applySend(queue, item, ok);
     writeQueue(queue);
+  }
+}
+
+/**
+ * Envio do "Trocar contato": uma única requisição com todos os destinatários. A API grava uma linha por destinatário
+ * e só responde ok se todas forem gravadas; qualquer falha devolve false (nada é considerado enviado, sem fila: a
+ * pessoa tenta de novo com os dados preservados). O `id` se repete nas tentativas, então a planilha ignora linhas já gravadas.
+ */
+export async function sendExchange(fields: {
+  id: string;
+  recipients: string[];
+  name: string;
+  company?: string;
+  whatsapp?: string;
+  email?: string;
+  eventSlug?: string;
+}): Promise<boolean> {
+  const payload: EventPayload = { at: new Date().toISOString(), event: "envio", visitorId: visitorId(), ...fields };
+  try {
+    const res = await fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    return res.ok;
+  } catch {
+    return false;
   }
 }

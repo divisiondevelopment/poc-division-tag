@@ -26,5 +26,6 @@ As cores, os tamanhos de texto e os raios padrão do Tailwind foram zerados: só
 ## Convenções
 - Contraste AA nos textos. `text-3` só para placeholder e desabilitado.
 - Comandos: `npm run dev`, `npm run build` (+ `npx next start -p 3100`), `npx eslint src` (0 erros), `npm run check:spacing` e `npm run check:radius`. Se o CSS vier desatualizado depois de mudar o `globals.css` (classes novas sem estilo), use `npm run dev:clean` (apaga `.next` e sobe o dev). Capturas antigas ficam em `docs/audit/`.
+- Planilha de contatos (`scripts/contact-log.gs`, URL em `SHEETS_WEBAPP_URL`): colunas `data/hora | tipo | id do visitante | nome | empresa | whatsapp | id | pagina | email | evento`. "Trocar contato" envia uma requisição com `recipients: string[]` para `/api/events`, que grava uma linha por destinatário e só dá sucesso se todas forem gravadas; `evento` é o slug do Modo Evento (vazio fora dele). Sem `SHEETS_WEBAPP_URL`, o envio só vale em `NODE_ENV=development`.
 - `/division-tag` (página de lista de espera) ainda usa Bricolage e cores próprias; não faz parte do perfil.
 - `/lab/capas` é uma tela de seleção das capas (grade por grupo; clicar troca a prévia do topo); só existe com `NEXT_PUBLIC_PALETTE_SWITCHER=true`.

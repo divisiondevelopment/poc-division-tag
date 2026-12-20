@@ -24,5 +24,5 @@ export default async function EventPage({ params, searchParams }: Props) {
   const scanned = typeof p === "string" ? p : undefined;
   const team = [...event.team].sort((a, b) => Number(b.username === scanned) - Number(a.username === scanned));
 
-  return <EventView eventName={event.name} company={event.company} team={team.map((m) => m.profile)} usernames={team.map((m) => m.username)} />;
+  return <EventView eventName={event.name} company={event.company} team={team.map((m) => m.profile)} usernames={team.map((m) => m.username)} eventSlug={event.slug} />;
 }

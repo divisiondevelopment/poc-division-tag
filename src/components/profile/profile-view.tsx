@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { ProfileSections } from "@/components/profile/profile-sections";
 import { Toast, useToast } from "@/components/ui/toast";
 import { PRODUCT_NAME } from "@/lib/product";
+import { detectPlatform, SAVE_INSTRUCTION, useSavedContacts } from "@/lib/saved-contacts";
 import { brandVars } from "@/lib/brand";
 import { copyLink, saveContact, shareProfile } from "@/components/profile/actions";
 import { FloatingActions } from "@/components/profile/floating-actions";
@@ -35,6 +36,7 @@ export function ProfileView({ profile, page, qrUrl, shareUrl }: Props) {
   const qrWasOpen = useRef(false);
   const qrPanelId = useId();
   const toast = useToast();
+  const savedContacts = useSavedContacts();
   const close = () => setSheet(null);
 
   useEffect(() => {
@@ -68,7 +70,8 @@ export function ProfileView({ profile, page, qrUrl, shareUrl }: Props) {
 
   function handleSave() {
     saveContact(profile);
-    toast.show("Contato salvo");
+    savedContacts.mark(page);
+    toast.show("Contato pronto para salvar", "success", SAVE_INSTRUCTION[detectPlatform()]);
   }
   const handleExchange = () => setSheet("exchange");
 
@@ -134,17 +137,15 @@ export function ProfileView({ profile, page, qrUrl, shareUrl }: Props) {
         exchangeIcon={<ArrowsLeftRightIcon size={20} aria-hidden="true" />}
         onSave={handleSave}
         onExchange={handleExchange}
+        saved={savedContacts.isSaved(page)}
       />
 
       <ExchangeSheet
         open={sheet === "exchange"}
         onClose={close}
-        profileName={profile.name}
-        page={page}
-        onSent={() => {
-          close();
-          toast.show("Dados enviados");
-        }}
+        recipient={{ name: profile.name, page }}
+        saved={savedContacts.isSaved(page)}
+        onSave={handleSave}
       />
       <ShareSheet
         open={sheet === "share"}
@@ -157,7 +158,7 @@ export function ProfileView({ profile, page, qrUrl, shareUrl }: Props) {
         }}
         onShare={doShare}
       />
-      <Toast message={toast.message} tone={toast.tone} />
+      <Toast message={toast.message} detail={toast.detail} tone={toast.tone} />
       <EventTracker page={page} />
     </div>
   );

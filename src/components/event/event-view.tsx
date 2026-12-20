@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ArrowsLeftRightIcon,
   ArrowUpRightIcon,
+  CheckIcon,
   CaretDownIcon,
   CaretLeftIcon,
   CaretRightIcon,
@@ -16,6 +18,12 @@ import { IconTile } from "@/components/ui/icon-tile";
 import { LinkRow } from "@/components/ui/link-row";
 import { IconButton } from "@/components/ui/icon-button";
 import { Toast, useToast } from "@/components/ui/toast";
+import { ExchangeSheet } from "@/components/profile/exchange-sheet";
+import {
+  detectPlatform,
+  SAVE_INSTRUCTION,
+  useSavedContacts,
+} from "@/lib/saved-contacts";
 import { saveContact, saveContacts } from "@/components/profile/actions";
 import { getInitials } from "@/components/profile/format";
 import Link from "next/link";
@@ -32,18 +40,27 @@ type Props = {
   team: UserProfile[];
   /** Mesmo índice de `team`: o /{username} de cada perfil completo. */
   usernames: string[];
+  eventSlug: string;
 };
 
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Modo Evento: perfil de quem foi escaneado e carrossel com o resto da equipe (DESIGN.md "Modo Evento"). */
-export function EventView({ eventName, company, team, usernames }: Props) {
+export function EventView({
+  eventName,
+  company,
+  team,
+  usernames,
+  eventSlug,
+}: Props) {
   const [active, setActive] = useState(0);
   const [sheet, setSheet] = useState(false);
+  const [exchange, setExchange] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLElement | null)[]>([]);
   const toast = useToast();
+  const savedContacts = useSavedContacts();
   const last = team.length - 1;
   // destino mais recente (teclas em sequência rápida não podem ler o estado antigo)
   const target = useRef(0);
@@ -125,6 +142,18 @@ export function EventView({ eventName, company, team, usernames }: Props) {
 
   const person = team[active];
   const firstName = person.name.split(" ")[0];
+  const activePage = usernames[active];
+  const activeSaved = savedContacts.isSaved(activePage);
+
+  function handleSave() {
+    saveContact(person);
+    savedContacts.mark(activePage);
+    toast.show(
+      "Contato pronto para salvar",
+      "success",
+      SAVE_INSTRUCTION[detectPlatform()],
+    );
+  }
 
   return (
     <div
@@ -190,10 +219,17 @@ export function EventView({ eventName, company, team, usernames }: Props) {
               style={brandVars(m.brandColor) as CSSProperties | undefined}
             >
               <ProfileSections profile={m} sections={EVENT_CARD_SECTIONS} />
-              <div className="px-screen pt-4 lg:px-6">
+              <div className="flex flex-col gap-2 px-screen pt-6 lg:px-6">
+                <Button
+                  variant="secondary"
+                  icon={<ArrowsLeftRightIcon size={20} aria-hidden="true" />}
+                  onClick={() => setExchange(true)}
+                >
+                  Trocar contato
+                </Button>
                 <Link
                   href={`/${usernames[i]}`}
-                  className="inline-flex h-10 items-center gap-1 text-secondary font-semibold text-primary"
+                  className="inline-flex h-10 items-center gap-1 self-start text-secondary font-semibold text-primary"
                 >
                   Ver perfil completo
                   <ArrowUpRightIcon size={20} aria-hidden="true" />
@@ -227,12 +263,24 @@ export function EventView({ eventName, company, team, usernames }: Props) {
         <Button
           variant="brand"
           className="pointer-events-auto min-w-0 flex-1"
-          onClick={() => {
-            saveContact(person);
-            toast.show("Contato salvo");
-          }}
+          icon={
+            activeSaved ? (
+              <CheckIcon size={20} aria-hidden="true" className="shrink-0" />
+            ) : undefined
+          }
+          onClick={handleSave}
         >
-          <span className="truncate">Salvar {firstName}</span>
+          <span className="truncate">
+            {activeSaved ? (
+              <>
+                {/* abaixo de 480 de tela cabe só "Salvo" (a barra é meio a meio) */}
+                <span className="max-[479px]:hidden">Contato s</span>
+                <span className="min-[480px]:hidden">S</span>alvo
+              </>
+            ) : (
+              `Salvar ${firstName}`
+            )}
+          </span>
         </Button>
         <Button
           variant="light"
@@ -308,7 +356,18 @@ export function EventView({ eventName, company, team, usernames }: Props) {
           ))}
         </Card>
       </BottomSheet>
-      <Toast message={toast.message} tone={toast.tone} />
+      <ExchangeSheet
+        open={exchange}
+        onClose={() => setExchange(false)}
+        recipient={{ name: person.name, page: activePage }}
+        team={{
+          members: team.map((m, i) => ({ name: m.name, page: usernames[i] })),
+        }}
+        eventSlug={eventSlug}
+        saved={activeSaved}
+        onSave={handleSave}
+      />
+      <Toast message={toast.message} detail={toast.detail} tone={toast.tone} />
     </div>
   );
 }

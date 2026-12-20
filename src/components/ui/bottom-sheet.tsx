@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { XIcon } from "@phosphor-icons/react";
 import { IconButton } from "@/components/ui/icon-button";
 
@@ -21,6 +21,8 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabi
 export function BottomSheet({ open, onClose, title, description, children }: BottomSheetProps) {
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
+  // teclado virtual: o visualViewport encolhe e o sheet acompanha (altura e topo do visual viewport)
+  const [viewport, setViewport] = useState<{ top: number; height: number } | null>(null);
   const onCloseRef = useRef(onClose);
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -59,10 +61,35 @@ export function BottomSheet({ open, onClose, title, description, children }: Bot
     };
   }, [open]);
 
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!open || !vv) return;
+    const update = () => setViewport(window.innerHeight - vv.height > 100 ? { top: vv.offsetTop, height: vv.height } : null);
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+      setViewport(null);
+    };
+  }, [open]);
+
+  // campo focado entra na tela (depois da animação do teclado)
+  function keepFocusedVisible(e: FocusEvent<HTMLElement>) {
+    const el = e.target;
+    if (!el.matches("input, textarea, select")) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => el.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" }), 300);
+  }
+
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center lg:items-center lg:p-screen">
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center lg:items-center lg:p-screen"
+      style={viewport ? { top: viewport.top, height: viewport.height } : undefined}
+    >
       <div className="absolute inset-0 animate-fade-in bg-primary/40" onClick={onClose} aria-hidden="true" />
       <div
         ref={panel}
@@ -70,6 +97,7 @@ export function BottomSheet({ open, onClose, title, description, children }: Bot
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
+        onFocus={keepFocusedVisible}
         className="relative flex max-h-full w-full max-w-[440px] animate-sheet-in flex-col gap-6 overflow-y-auto rounded-t-hero bg-bg px-screen pb-8 pt-3 outline-none lg:rounded-hero"
       >
         <div className="mx-auto h-1 w-10 shrink-0 rounded-full bg-border lg:hidden" aria-hidden="true" />
