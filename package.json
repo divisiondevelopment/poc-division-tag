@@ -12,7 +12,8 @@
     "check:radius": "node scripts/check-radius.mjs",
     "check:brand": "node scripts/check-brand-contrast.mts",
     "optimize:images": "node scripts/optimize-images.mjs && node scripts/generate-blur.mjs",
-    "gen:blur": "node scripts/generate-blur.mjs"
+    "gen:blur": "node scripts/generate-blur.mjs",
+    "test:vcard": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/vcard.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",

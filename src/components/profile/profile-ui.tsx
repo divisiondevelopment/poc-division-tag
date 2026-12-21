@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { QrCodeIcon } from "@phosphor-icons/react/dist/ssr/QrCode";
 import { ShareNetworkIcon } from "@phosphor-icons/react/dist/ssr/ShareNetwork";
 import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
@@ -18,14 +18,15 @@ export type ProfileUi = {
 
 export const ProfileUiContext = createContext<ProfileUi | null>(null);
 
-/** Botões de compartilhar e QR sobre a capa: a única parte interativa do topo do perfil. */
-export function CoverActions() {
+/** Botões da direita da capa (seletor de paleta de teste, compartilhar e QR): a única parte interativa do topo do perfil. */
+export function CoverActions({ leading }: { leading?: ReactNode }) {
   const ui = useContext(ProfileUiContext);
   if (!ui) return null;
   const { qrOpen, toggleQr, share, setQrButton, qrPanelId } = ui;
   // botões com fundo surface sólido: legíveis sobre qualquer capa
   return (
     <div className={`absolute right-5 flex ${qrOpen ? "top-5" : "top-[max(1.25rem,env(safe-area-inset-top))]"} items-center gap-2`}>
+      {leading}
       <IconButton label="Compartilhar perfil" icon={<ShareNetworkIcon size={24} aria-hidden="true" />} onClick={share} />
       <IconButton
         ref={setQrButton}

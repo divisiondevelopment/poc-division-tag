@@ -8,6 +8,7 @@ import { MascotIntro } from "@/components/brand/mascot-intro";
 import { firstName } from "@/components/profile/format";
 import { ProfileSections } from "@/components/profile/profile-sections";
 import { ProfileShell } from "@/components/profile/profile-shell";
+import { shareCardText } from "@/lib/share-card-text";
 
 type Props = {
   params: Promise<{ username: string }>;
@@ -39,7 +40,7 @@ export default async function UsernamePage({ params }: Props) {
     <ProfileShell
       intro={<MascotIntro firstName={firstName(profile.name)} />}
       profile={profile}
-      page={username} qrUrl={visitorUrl(username)} shareUrl={`${profileUrl}/${username}`}>
+      page={username} qrUrl={visitorUrl(username)} shareUrl={`${profileUrl}/${username}`} shareCardText={shareCardText(profile)}>
       <ProfileSections profile={profile} top={{ priorityImage: true, interactive: true, palettes }} />
     </ProfileShell>
   );

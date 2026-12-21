@@ -18,6 +18,7 @@ import {
 } from "@/lib/saved-contacts";
 import Link from "next/link";
 import { brandVars } from "@/lib/brand";
+import { profileUrl } from "@/lib/site";
 import { preloadWhenIdle, useLazy } from "@/lib/use-lazy";
 import type { UserProfile } from "@/types";
 import type { CSSProperties, ReactNode } from "react";
@@ -150,7 +151,7 @@ export function EventView({
 
   async function handleSave() {
     const { saveContact } = await loadActions(); // gerador de .vcf sob demanda
-    saveContact(person);
+    saveContact(person, `${profileUrl}/${activePage}`);
     savedContacts.mark(activePage);
     toast.show(
       "Contato pronto para salvar",
@@ -296,8 +297,8 @@ export function EventView({
           onClick={async () => {
             const { saveContacts } = await loadActions();
             saveContacts(
-              team,
-              `Equipe_${company}_${eventName.replace(/\s+/g, "_")}.vcf`,
+              team.map((p, i) => ({ profile: p, url: `${profileUrl}/${usernames[i]}` })),
+              `Equipe_${company.replace(/\s+/g, "_")}_${eventName.replace(/\s+/g, "_")}.vcf`,
             );
             toast.show(`Equipe salva (${team.length})`);
           }}

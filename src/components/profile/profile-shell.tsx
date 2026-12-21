@@ -25,10 +25,10 @@ import {
 } from "@/lib/saved-contacts";
 import { preloadWhenIdle, useLazy } from "@/lib/use-lazy";
 import { brandVars } from "@/lib/brand";
-import { copyLink, shareProfile } from "@/components/profile/share";
 import { FloatingActions } from "@/components/profile/floating-actions";
 import { EventTracker } from "@/components/profile/event-tracker";
 import { ProfileUiContext } from "@/components/profile/profile-ui";
+import type { ShareCardText } from "@/lib/share-card-text";
 import type { UserProfile } from "@/types";
 
 // Carregados sob demanda (fora do first load); baixados em ociosidade, depois da hidratação.
@@ -47,6 +47,8 @@ type Props = {
   qrUrl: string;
   /** Endereço público do perfil, para copiar e compartilhar. */
   shareUrl: string;
+  /** Texto do card de compartilhar, quebrado no servidor (shareCardText). */
+  shareCardText: ShareCardText;
   /** As seções do perfil, renderizadas no servidor (ProfileSections). */
   children: ReactNode;
 };
@@ -82,6 +84,7 @@ export function ProfileShell({
   page,
   qrUrl,
   shareUrl,
+  shareCardText,
   children,
 }: Props) {
   const [sheet, setSheet] = useState<"exchange" | "share" | null>(null);
@@ -142,7 +145,7 @@ export function ProfileShell({
 
   async function handleSave() {
     const { saveContact } = await loadActions(); // gerador de .vcf sob demanda
-    saveContact(profile);
+    saveContact(profile, shareUrl);
     savedContacts.mark(page);
     toast.show(
       "Contato pronto para salvar",
@@ -151,14 +154,8 @@ export function ProfileShell({
     );
   }
 
-  async function doShare() {
-    const result = await shareProfile(profile, shareUrl);
-    if (result === "copied") toast.show("Link copiado");
-    if (result !== "none") close();
-  }
-  // com compartilhamento nativo o botão da capa chama direto; o sheet é o fallback
-  const handleShare = () =>
-    typeof navigator.share === "function" ? void doShare() : setSheet("share");
+  // o botão da capa sempre abre o sheet de compartilhar (prévia do card, atalhos, Baixar e Compartilhar)
+  const handleShare = () => setSheet("share");
 
   const setQrButton = useCallback((el: HTMLButtonElement | null) => {
     qrButton.current = el;
@@ -171,7 +168,7 @@ export function ProfileShell({
       setQrButton,
       qrPanelId,
     }),
-    // changeQr/handleShare só usam estado estável (setters) e `profile`/`shareUrl`
+    // changeQr/handleShare só usam estado estável (setters)
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [qrOpen, qrPanelId, shareUrl],
   );
@@ -281,15 +278,11 @@ export function ProfileShell({
           <ShareSheet
             open={sheet === "share"}
             onClose={close}
-            onCopy={() => {
-              close();
-              void copyLink(shareUrl).then((ok) =>
-                ok
-                  ? toast.show("Link copiado")
-                  : toast.show("Não foi possível copiar", "error"),
-              );
-            }}
-            onShare={doShare}
+            profile={profile}
+            username={page}
+            shareUrl={shareUrl}
+            notify={toast.show}
+            cardText={shareCardText}
           />
         )}
         <Toast

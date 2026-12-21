@@ -9,8 +9,8 @@ type IconTileProps = {
   src?: string;
   /**
    * `md` (padrão): 44x44 em brand-tint (surface-tint sem brandColor). `lg`: 80x80 com raio de card (telas de sucesso).
-   * `social`: quadrado que ocupa a coluna inteira da grade de redes sociais, em surface com estilo de card; o hover e o
-   * active seguem as linhas de Links e vêm do `group` do link que envolve o tile.
+   * `social`: quadrado que ocupa a coluna inteira da grade de redes sociais, nas mesmas cores do `md` (brand-tint e
+   * brand-text, como os ícones de Contato); o hover e o active vêm do `group` do link que envolve o tile.
    */
   size?: "md" | "lg" | "social";
   className?: string;
@@ -20,7 +20,7 @@ const SIZES = {
   md: "tile-tactile size-11 rounded-tile bg-brand-tint text-brand-text",
   lg: "tile-tactile size-20 rounded-card bg-brand-tint text-brand-text",
   social:
-    "card-tactile aspect-square w-full rounded-tile bg-surface text-primary transition-[background-color,box-shadow] group-hover:bg-bg/60 group-active:shadow-[inset_0_1px_2px_0_rgb(0_0_0/0.06)]",
+    "tile-tactile aspect-square w-full rounded-tile bg-brand-tint text-brand-text transition-[opacity,box-shadow] group-hover:opacity-80 group-active:shadow-[inset_0_1px_2px_0_rgb(0_0_0/0.06)]",
 } as const;
 
 /**

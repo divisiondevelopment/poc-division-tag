@@ -530,3 +530,21 @@ html[data-intro-fade] [data-intro-hide] {
     visibility: visible;
   }
 }
+
+/* Scrim dos sheets e modais (BottomSheet): blur de 8px sobre a página, funcional (tira a página de foco; DESIGN.md
+   "Gradiente", exceção ao blur). Entra com o fade do scrim, junto com o sheet; com redução de movimento, só o fade.
+   Sem backdrop-filter, o scrim fica mais escuro. */
+[data-sheet-scrim] {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+@supports not ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+  [data-sheet-scrim] {
+    background-color: color-mix(in srgb, var(--color-primary) 60%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-sheet-scrim] {
+    animation-duration: 200ms !important;
+  }
+}

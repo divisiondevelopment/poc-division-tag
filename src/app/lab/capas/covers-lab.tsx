@@ -9,7 +9,7 @@ import { COVER_GROUPS, COVER_PRESETS } from "@/lib/cover-presets";
 import { profiles } from "@/lib/mock-profile";
 import type { CoverStyle } from "@/types";
 
-const profile = profiles["teste-empilhado"];
+const profile = profiles.bernardo;
 
 // As cores do @theme são resolvidas no :root; para ver outra paleta no escopo, ele precisa
 // reapontar os tokens para as --pal-* dela.

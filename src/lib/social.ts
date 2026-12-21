@@ -11,6 +11,7 @@ export const SOCIAL_NETWORKS = [
   { id: "facebook", label: "Facebook", domains: ["facebook.com", "fb.com"] },
   { id: "behance", label: "Behance", domains: ["behance.net"] },
   { id: "dribbble", label: "Dribbble", domains: ["dribbble.com"] },
+  { id: "whatsapp", label: "WhatsApp", domains: ["wa.me", "whatsapp.com"] },
 ] as const;
 
 export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number];

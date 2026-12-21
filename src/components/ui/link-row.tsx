@@ -14,6 +14,8 @@ type LinkRowProps = {
   detail?: string;
   /** Final da linha; padrão: seta de link externo. */
   trailing?: ReactNode;
+  /** Descrição em quantas linhas precisar, sem reticências. */
+  wrapDetail?: boolean;
   "aria-current"?: "true";
 };
 
@@ -29,6 +31,7 @@ export function LinkRow({
   label,
   detail,
   trailing,
+  wrapDetail,
   ...rest
 }: LinkRowProps) {
   const content = (
@@ -37,7 +40,7 @@ export function LinkRow({
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-body font-semibold">{label}</span>
         {detail && (
-          <span className="truncate text-secondary text-text-2">{detail}</span>
+          <span className={`text-secondary text-text-2 ${wrapDetail ? "" : "truncate"}`}>{detail}</span>
         )}
       </span>
       {trailing ?? (

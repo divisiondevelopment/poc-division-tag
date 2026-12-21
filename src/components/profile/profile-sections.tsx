@@ -50,6 +50,7 @@ const SOCIAL_ICONS: Record<SocialNetwork["id"], typeof GlobeIcon> = {
   facebook: FacebookLogoIcon,
   behance: BehanceLogoIcon,
   dribbble: DribbbleLogoIcon,
+  whatsapp: WhatsappLogoIcon,
 };
 
 function Contacts({ profile }: { profile: UserProfile }) {
