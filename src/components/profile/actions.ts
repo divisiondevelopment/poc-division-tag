@@ -1,43 +1,29 @@
 import type { UserProfile } from "@/types";
-import { buildVCard } from "@/components/profile/format";
+import { buildVCard, buildVCards, vcardFilename } from "@/lib/vcard";
 
-/** Baixa o contato como vCard (.vcf). */
-export function saveContact(profile: UserProfile) {
-  const blob = new Blob([buildVCard(profile)], { type: "text/vcard;charset=utf-8" });
+/**
+ * Baixa o .vcf como text/vcard (UTF-8). O link entra no documento antes do clique e o object URL só é revogado depois:
+ * revogar na hora quebra o download no Safari do iOS.
+ */
+function download(content: string, filename: string) {
+  const blob = new Blob([content], { type: "text/vcard; charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `${profile.name.replace(/\s+/g, "_")}.vcf`;
+  a.download = filename;
+  a.rel = "noopener";
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
-/** Copia o link do perfil. Devolve false se o navegador negar o acesso à área de transferência. */
-export async function copyLink(url: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(url);
-    return true;
-  } catch {
-    return false;
-  }
+/** Baixa o contato como vCard 3.0 ({primeiro-nome}.vcf). `url`: endereço do perfil. */
+export function saveContact(profile: UserProfile, url?: string) {
+  download(buildVCard(profile, url), vcardFilename(profile.name));
 }
 
-/** Compartilhamento nativo; sem suporte, copia o link. Devolve "shared", "copied" ou "none". */
-export async function shareProfile(
-  profile: Pick<UserProfile, "name" | "role" | "company">,
-  url: string,
-): Promise<"shared" | "copied" | "none"> {
-  if (typeof navigator.share === "function") {
-    try {
-      await navigator.share({
-        title: profile.name,
-        text: [profile.role, profile.company].filter(Boolean).join(" · "),
-        url,
-      });
-      return "shared";
-    } catch {
-      return "none"; // fechado pelo usuário
-    }
-  }
-  return (await copyLink(url)) ? "copied" : "none";
+/** Baixa vários contatos num único .vcf (um BEGIN/END por pessoa). */
+export function saveContacts(people: { profile: UserProfile; url?: string }[], filename: string) {
+  download(buildVCards(people), filename);
 }

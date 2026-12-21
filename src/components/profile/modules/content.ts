@@ -22,8 +22,15 @@ export const youtubeThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefa
 export const youtubeEmbed = (id: string) =>
   `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&modestbranding=1`;
 
-export const mapsCoordsUrl = (lat: number, lng: number) =>
-  `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+/** Busca do Google Maps pelas coordenadas, ou pelo endereço quando não há. */
+export const mapsModuleUrl = (m: { address: string; lat?: number; lng?: number }) =>
+  `https://www.google.com/maps/search/?api=1&query=${
+    m.lat != null && m.lng != null ? `${m.lat},${m.lng}` : encodeURIComponent(m.address)
+  }`;
+
+/** Mapa embutido do Google Maps pela busca do endereço (sem API key). */
+export const mapsEmbedUrl = (address: string) =>
+  `https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`;
 
 export const isExternal = (url: string) => /^https?:\/\//.test(url);
 

@@ -1,16 +1,18 @@
 // Guarda do grid de 4 (docs/design/espacamento.md):
 // falha, listando arquivo e linha, se houver espaçamento fora da escala do design system.
 //  - CSS: margin/padding/gap com px literal (0 é permitido; var(--…) e demais tokens, sim).
-//  - TSX: utilitários Tailwind de espaçamento com valor arbitrário em px ou fora da escala
-//    (0, 1, 2, 3, 4, 5, 6, 8, 10, 14 = 0, 4, 8, 12, 16, 20, 24, 32, 40, 56 px) e "screen" (20 px, --spacing-screen).
+//  - TSX: utilitários Tailwind de espaçamento (margin, padding, gap, space) fora da escala
+//    (0, 1, 2, 3, 4, 5, 6, 8, 10, 14 = 0, 4, 8, 12, 16, 20, 24, 32, 40, 56 px) e dos tokens "screen" (20 px) e
+//    "gutter" (80 px, vão entre cartões do Modo Evento). Valores arbitrários ([..]) só com env(safe-area-inset-…).
+//  - Pastas: components/profile, components/ui e components/event.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const roots = ["src/components/profile", "src/components/ui"];
+const roots = ["src/components/profile", "src/components/ui", "src/components/event"];
 const CSS_PROP = /^\s*(margin|padding|gap|row-gap|column-gap)(-[a-z]+)*\s*:(.*)$/;
 const TW_SPACING =
   /^-?(?:p|px|py|pt|pb|pl|pr|ps|pe|m|mx|my|mt|mb|ml|mr|ms|me|gap|gap-x|gap-y|space-x|space-y)-(.+)$/;
-const SCALE = new Set(["auto", "0", "1", "2", "3", "4", "5", "6", "8", "10", "14", "screen"]);
+const SCALE = new Set(["auto", "0", "1", "2", "3", "4", "5", "6", "8", "10", "14", "screen", "gutter"]);
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -42,9 +44,8 @@ for (const root of roots) {
           const m = TW_SPACING.exec(util);
           if (!m) continue;
           const v = m[1];
-          const ok = v.startsWith("[")
-            ? /^\[(?:var\(|calc\()/.test(v) && !/\d+px/.test(v.replace(/var\([^)]*\)/g, ""))
-            : SCALE.has(v);
+          // valor arbitrário ([..]) só com env(safe-area-…): o resto tem de estar na escala
+          const ok = v.startsWith("[") ? /env\(safe-area-inset-/.test(v) : SCALE.has(v);
           if (!ok) problems.push(`${file}:${i + 1}: ${word}`);
         }
       });

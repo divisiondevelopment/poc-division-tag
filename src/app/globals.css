@@ -26,16 +26,24 @@
      escolhe o texto (--color-on-brand) por contraste e deriva o fim do gradiente (--color-brand-deep). */
   --color-brand: var(--color-accent);
   --color-brand-deep: var(--color-accent-deep);
+  /* Perfil público: tiles de ícone e ícones de destaque. Sem brandColor valem os tokens da paleta (já ajustados à mão);
+     com brandColor, brandVars deriva os dois da cor da empresa (tint a 10% sobre branco; texto com 3:1 sobre o tint). */
+  --color-brand-tint: var(--color-surface-tint);
+  --color-brand-text: var(--color-accent-text);
   --color-on-brand: var(--color-on-accent);
+  /* Miolo dos olhos do QR: brand se tiver 3:1 com branco, senão primary (valor por paleta em --pal-qr-eye; check:brand confere). */
+  --color-qr-eye: var(--pal-qr-eye);
 
   --radius-*: initial;
   --radius-chip: 12px;
-  --radius-input: 16px;
+  --radius-tile: 16px;
   --radius-card: 24px;
   --radius-hero: 32px;
 
   /* margem de tela */
   --spacing-screen: 20px;
+  /* vão entre os cartões do Modo Evento no lg: 16 + seta de 44 + 16 (DESIGN.md "Modo Evento") */
+  --spacing-gutter: 80px;
 
   --font-sans: var(--font-geist), system-ui, sans-serif;
 
@@ -52,6 +60,9 @@
   --text-section--line-height: 26px;
   --text-section--font-weight: 600;
   --text-section--letter-spacing: -0.01em;
+  --text-value: 18px;
+  --text-value--line-height: 24px;
+  --text-value--font-weight: 500;
   --text-body: 16px;
   --text-body--line-height: 24px;
   --text-body--font-weight: 400;
@@ -65,6 +76,7 @@
   --animate-sheet-in: sheet-in 240ms ease-out;
   --animate-fade-in: fade-in 200ms ease-out;
   --animate-toast-in: toast-in 200ms ease-out;
+  --animate-bar-in: bar-in 200ms ease-out;
 
   @keyframes sheet-in {
     from {
@@ -82,6 +94,16 @@
       opacity: 1;
     }
   }
+  @keyframes bar-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
   @keyframes toast-in {
     from {
       opacity: 0;
@@ -92,6 +114,11 @@
       transform: translateY(0);
     }
   }
+}
+
+/* A Geist vem do pacote `geist`, cuja classe define --font-geist-sans; o resto do app usa --font-geist. */
+:root {
+  --font-geist: var(--font-geist-sans);
 }
 
 /* Paletas (DESIGN.md, "Paletas em teste"). Escolhidas por data-palette no <html> (src/lib/palette.ts).
@@ -109,10 +136,21 @@
   --pal-accent-text: #3f6212;
   --pal-accent-on-dark: #c4f24a;
   --pal-on-accent: #121411;
+  /* Tom oposto ao on-accent (olhos do mascote neutro). Fica fora do @theme: o Tailwind descarta variável de tema sem utilitário. Com brandColor, brandVars sobrescreve. */
+  --color-on-brand-alt: var(--color-bg);
   --pal-text-2: #585f52;
   --pal-text-3: #9aa092;
   --pal-border: #e4e7df;
   --pal-success: #3f6212;
+  /* mesh da capa (4 cores calculadas de accent por meshColors em src/lib/brand.ts; check:brand confere) */
+  --pal-mesh-1: #c4f24a;
+  --pal-mesh-2: #f7f296;
+  --pal-mesh-3: #5fdb10;
+  --pal-mesh-4: #def7c0;
+  --pal-qr-eye: var(--pal-primary);
+  /* botão tátil sobre brand: texto escuro, então brilho de fundo claro */
+  --btn-brand-hl: rgb(255 255 255 / 0.55);
+  --btn-brand-glow: rgb(255 255 255 / 0.35);
 }
 
 [data-palette="azul"] {
@@ -124,10 +162,97 @@
   --pal-accent-text: #174ebc;
   --pal-accent-on-dark: #9eccfa;
   --pal-on-accent: #ffffff;
+  --color-on-brand-alt: var(--color-primary);
   --pal-text-2: #5a6478;
   --pal-text-3: #98a1b2;
   --pal-border: #e4e9f2;
   --pal-success: #1f9d55;
+  --pal-mesh-1: #174ebc;
+  --pal-mesh-2: #3dafe7;
+  --pal-mesh-3: #0e0e73;
+  --pal-mesh-4: #6a7fe3;
+  --pal-qr-eye: var(--pal-accent);
+  /* texto branco, então brilho de fundo escuro */
+  --btn-brand-hl: rgb(255 255 255 / 0.14);
+  --btn-brand-glow: rgb(255 255 255 / 0.08);
+}
+
+[data-palette="laranja"] {
+  --pal-surface: #f4f4f2;
+  --pal-surface-tint: #fcefe7;
+  --pal-primary: #161616;
+  --pal-accent: #e8743b;
+  --pal-accent-deep: #ce5f29;
+  --pal-accent-text: #b4491a;
+  --pal-accent-on-dark: #f08a55;
+  --pal-on-accent: #161616;
+  --color-on-brand-alt: var(--color-bg);
+  --pal-text-2: #5c5c58;
+  --pal-text-3: #9c9c96;
+  --pal-border: #e6e6e2;
+  --pal-success: #2f7d4f;
+  /* mesh da capa: meshColors(accent) em src/lib/brand.ts */
+  --pal-mesh-1: #e8743b;
+  --pal-mesh-2: #f18484;
+  --pal-mesh-3: #bb8416;
+  --pal-mesh-4: #f0cead;
+  --pal-qr-eye: var(--pal-accent);
+  /* texto escuro sobre o laranja (6,0:1; branco daria 3,0:1), então brilho de fundo claro */
+  --btn-brand-hl: rgb(255 255 255 / 0.55);
+  --btn-brand-glow: rgb(255 255 255 / 0.35);
+}
+
+/* Card tátil (DESIGN.md, "Raios e cards"): anel de 1px e profundidade leve só com box-shadow, sem border nem gradiente.
+   Deve ficar abaixo do botão em profundidade. */
+@utility card-tactile {
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.9),
+    0 0 0 1px color-mix(in oklab, var(--color-border) 70%, transparent),
+    0 1px 2px 0 rgb(18 20 17 / 0.04),
+    0 8px 24px -12px rgb(18 20 17 / 0.1);
+}
+
+/* Tile de ícone: só a luz interna do topo e o anel de 1px. O anel é o box-shadow do próprio tile (fora do recorte);
+   a luz interna vai num ::after por cima do conteúdo, para aparecer também sobre fotos (o tile precisa de
+   overflow-hidden e rounded-*; `position: relative` já vem daqui). */
+@utility tile-tactile {
+  position: relative;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-border) 70%, transparent);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.9);
+  }
+}
+
+/* Botão tátil (DESIGN.md, "Botões"): relevo só com box-shadow, sem gradiente no fundo.
+   Cada variante define --btn-bg, --btn-hl, --btn-glow e --btn-edge. */
+@utility btn-tactile {
+  background-color: var(--btn-bg);
+  box-shadow:
+    inset 0 1px 0 0 var(--btn-hl),
+    inset 0 -10px 14px -10px var(--btn-glow),
+    0 0 0 1px var(--btn-edge),
+    0 1px 2px 0 rgb(18 20 17 / 0.08),
+    0 6px 16px -8px color-mix(in oklab, var(--btn-bg) 70%, transparent);
+  transition:
+    box-shadow 150ms,
+    transform 150ms,
+    filter 150ms;
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.03);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow:
+      inset 0 2px 4px 0 rgb(0 0 0 / 0.14),
+      0 0 0 1px var(--btn-edge);
+  }
 }
 
 @layer base {
@@ -144,8 +269,129 @@
 
   /* foco visível em tudo que é clicável */
   :is(a, button, input, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-accent-text);
+    outline: 2px solid var(--color-brand-text);
     outline-offset: 2px;
+  }
+}
+
+/* QR inline: View Transitions (só composite). O cartão não distorce: as imagens ficam sem escala, ancoradas no topo. */
+::view-transition-group(profile-card),
+::view-transition-group(profile-qr) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+::view-transition-old(profile-card),
+::view-transition-new(profile-card) {
+  height: 100%;
+  object-fit: none;
+  object-position: top;
+}
+
+::view-transition-old(profile-qr),
+::view-transition-new(profile-qr) {
+  mix-blend-mode: normal;
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  animation-fill-mode: both;
+}
+
+::view-transition-new(profile-qr) {
+  animation-name: qr-enter;
+}
+
+::view-transition-old(profile-qr) {
+  animation-name: qr-exit;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+@keyframes qr-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes qr-exit {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* QR inline: pontos do centro para fora (delay por distância, inline); olhos e logo entram juntos no início.
+   Só transform e opacity; sem a classe (ou com redução de movimento) o QR já nasce pronto. */
+@media (prefers-reduced-motion: no-preference) {
+  .qr-dot,
+  .qr-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: qr-dot-in 300ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+  }
+}
+
+@keyframes qr-dot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Área de toque de 24 de altura para controles mais baixos (ex.: segmentos do Modo Evento): o botão tem só a altura
+   visível e um ::before invisível, centrado, estende a área sem margem nem padding. Precisa de `relative`. */
+.touch-target-24::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 24px;
+  translate: 0 -50%;
+}
+
+/* Modo Evento (DESIGN.md): no lg o primeiro e o último cartão ficam centralizados na coluna de 440. */
+@media (min-width: 1024px) {
+  .event-scroller {
+    padding-inline: calc(50% - 220px);
+    scroll-padding-inline: calc(50% - 220px);
+  }
+}
+
+/* Cartões vizinhos: scale 0.96 e opacity 0.7, guiados pelo scroll (o centrado fica em 1). Sem suporte ou com
+   redução de movimento, sem efeito. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .event-slide {
+      animation: event-slide-focus linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+
+@keyframes event-slide-focus {
+  0%,
+  100% {
+    opacity: 0.7;
+    scale: 0.96;
+  }
+  50% {
+    opacity: 1;
+    scale: 1;
   }
 }
 
@@ -155,5 +401,150 @@
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Entrada do mascote (DESIGN.md "Entrada do mascote"). O script do <head> define html[data-intro]:
+   "run" mostra o overlay e esconde o slot; "skip", "done" ou sem JS: overlay escondido e slot visível.
+   O failsafe devolve a página se a hidratação não chegar (4 s). */
+[data-intro-overlay] {
+  display: none;
+}
+html[data-intro="run"] [data-intro-overlay] {
+  display: flex;
+  animation: intro-failsafe 1ms linear 4s forwards;
+}
+html[data-intro="run"] [data-intro-slot] {
+  visibility: hidden;
+  animation: intro-slot-failsafe 1ms linear 4s forwards;
+}
+html[data-intro="run"] [data-intro-mascot] {
+  animation: intro-in 300ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+/* Brilho do fundo: dois radiais elípticos ancorados no canto inferior esquerdo, na cor brand do perfil (--intro-glow = var(--color-brand),
+   definido no MascotIntro; brandColor do perfil ou o brand padrão da paleta). Núcleo 75% x 55%, halo 110% x 80%; o centro (mascote e texto) fica abaixo de ~8%.
+   Entra com o mascote (300 ms) e sai com o fade do overlay (é filho do `shade`). */
+[data-intro-glow] {
+  background:
+    radial-gradient(
+      75% 55% at 0% 100%,
+      color-mix(in srgb, var(--intro-glow) 55%, transparent) 0%,
+      color-mix(in srgb, var(--intro-glow) 28%, transparent) 35%,
+      color-mix(in srgb, var(--intro-glow) 9%, transparent) 70%,
+      transparent 100%
+    ),
+    radial-gradient(
+      110% 80% at 0% 100%,
+      color-mix(in srgb, var(--intro-glow) 18%, transparent) 0%,
+      color-mix(in srgb, var(--intro-glow) 8%, transparent) 50%,
+      transparent 100%
+    );
+}
+html[data-intro="run"] [data-intro-glow] {
+  animation: intro-glow-in 300ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+@keyframes intro-glow-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* Texto da entrada: as 6 frases ficam empilhadas (INTRO_PHRASES em src/lib/intro.ts) e só a de html[data-intro-phrase]
+   aparece, em 300 ms (com o primeiro bip), com fade + 4 px de subida em 200 ms. Ao mudar a quantidade de frases,
+   ajuste a lista de seletores abaixo. */
+[data-intro-text] {
+  opacity: 0;
+}
+html[data-intro="run"][data-intro-phrase="1"] [data-intro-text="1"],
+html[data-intro="run"][data-intro-phrase="2"] [data-intro-text="2"],
+html[data-intro="run"][data-intro-phrase="3"] [data-intro-text="3"],
+html[data-intro="run"][data-intro-phrase="4"] [data-intro-text="4"],
+html[data-intro="run"][data-intro-phrase="5"] [data-intro-text="5"],
+html[data-intro="run"][data-intro-phrase="6"] [data-intro-text="6"] {
+  animation: intro-text-in 200ms ease-out 300ms both;
+}
+@keyframes intro-text-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes intro-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes intro-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes intro-slot-failsafe {
+  to {
+    visibility: visible;
+  }
+}
+
+/* Cores da entrada (seguem a paleta ativa): texto das frases e arcos de vibração. */
+@utility intro-text-color {
+  color: color-mix(in oklab, var(--color-primary) 85%, var(--color-bg));
+}
+@utility intro-arc-color {
+  stroke: color-mix(in oklab, var(--color-primary) 45%, var(--color-bg));
+}
+
+/* Elementos fixos do perfil (barra flutuante, toast, seletor de paleta de teste) ficam fora da entrada: invisíveis e
+   sem foco enquanto html[data-intro="run"] e a página tem o overlay (o MascotIntro também os marca com inert). Ao fim natural da entrada
+   (html[data-intro-fade]) aparecem com fade de 200 ms; ao pular, na hora. O failsafe os devolve se a hidratação não chegar. */
+html[data-intro="run"]:has([data-intro-overlay]) [data-intro-hide] {
+  opacity: 0;
+  visibility: hidden;
+  animation: intro-hide-failsafe 1ms linear 4s forwards;
+}
+html[data-intro-fade] [data-intro-hide] {
+  animation: intro-reveal 200ms ease-out both;
+}
+@keyframes intro-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes intro-hide-failsafe {
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+/* Scrim dos sheets e modais (BottomSheet): blur de 8px sobre a página, funcional (tira a página de foco; DESIGN.md
+   "Gradiente", exceção ao blur). Entra com o fade do scrim, junto com o sheet; com redução de movimento, só o fade.
+   Sem backdrop-filter, o scrim fica mais escuro. */
+[data-sheet-scrim] {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+@supports not ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+  [data-sheet-scrim] {
+    background-color: color-mix(in srgb, var(--color-primary) 60%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-sheet-scrim] {
+    animation-duration: 200ms !important;
   }
 }

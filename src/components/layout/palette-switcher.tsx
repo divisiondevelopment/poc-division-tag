@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { PaletteIcon } from "@phosphor-icons/react";
+import { PaletteIcon } from "@phosphor-icons/react/dist/ssr/Palette";
 import { IconButton } from "@/components/ui/icon-button";
 import { DEFAULT_PALETTE, PALETTE_KEY } from "@/lib/palette";
 
@@ -15,9 +15,10 @@ const current = () => document.documentElement.dataset.palette ?? DEFAULT_PALETT
 
 /**
  * Botão flutuante para testar paletas: mostra a ativa e alterna para a próxima.
- * Só é montado com NEXT_PUBLIC_PALETTE_SWITCHER=true (layout.tsx).
+ * Só é montado com NEXT_PUBLIC_PALETTE_SWITCHER=true (layout.tsx). `inline`: botão de ícone no grupo da direita da capa do
+ * perfil, antes de compartilhar (sem pílula nem nome); o flutuante some quando existe um inline na página.
  */
-export function PaletteSwitcher({ palettes }: { palettes: string[] }) {
+export function PaletteSwitcher({ palettes, inline = false }: { palettes: string[]; inline?: boolean }) {
   const active = useSyncExternalStore(subscribe, current, () => DEFAULT_PALETTE);
 
   function next() {
@@ -30,10 +31,30 @@ export function PaletteSwitcher({ palettes }: { palettes: string[] }) {
     }
   }
 
+  const label = `Trocar paleta, atual: ${active}`;
+  // escondido com o QR inline aberto (mobile) e no Modo Evento
+  const hide = "in-data-[qr=open]:max-lg:hidden in-data-[event]:hidden";
+
+  if (inline) {
+    return (
+      <IconButton
+        data-cover-switcher=""
+        label={label}
+        title={label}
+        className={hide}
+        icon={<PaletteIcon size={24} aria-hidden="true" />}
+        onClick={next}
+      />
+    );
+  }
+
   return (
-    <div className="fixed bottom-3 right-3 z-40 flex items-center gap-2 rounded-full bg-surface-tint pl-4">
+    <div
+      data-intro-hide=""
+      className={`${hide} fixed left-[max(0.75rem,env(safe-area-inset-left))] top-[max(0.75rem,env(safe-area-inset-top))] z-40 flex items-center gap-2 rounded-full bg-surface-tint pl-4 [html:has([data-cover-switcher])_&]:hidden`}
+    >
       <span className="text-caption text-primary">{active}</span>
-      <IconButton label={`Paleta ${active}: trocar`} icon={<PaletteIcon size={24} aria-hidden="true" />} onClick={next} />
+      <IconButton label={label} title={label} icon={<PaletteIcon size={24} aria-hidden="true" />} onClick={next} />
     </div>
   );
 }

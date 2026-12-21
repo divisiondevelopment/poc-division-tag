@@ -1,132 +1,114 @@
-import type { ReactNode } from "react";
-import Image from "next/image";
-import { ArrowUpRightIcon, CaretDownIcon, MapPinIcon } from "@phosphor-icons/react";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
+import { MapPinIcon } from "@phosphor-icons/react/dist/ssr/MapPin";
 import { ButtonLink } from "@/components/ui/button";
-import { QuickTile } from "@/components/ui/quick-tile";
+import { Card } from "@/components/ui/card";
+import { IconTile } from "@/components/ui/icon-tile";
+import { LinkRow } from "@/components/ui/link-row";
 import type { ProfileModule } from "@/types";
 import { Carousel } from "./carousel";
-import { isExternal, mapsCoordsUrl, visibleModules } from "./content";
+import { mapsEmbedUrl, mapsModuleUrl, visibleModules } from "./content";
 import { FeaturedIconView } from "./featured-icon";
+import { Faq } from "./faq";
+import { Gallery } from "./gallery";
 import { LiteYouTube } from "./lite-youtube";
+import { VideoPreview } from "./video-preview";
 
 type Of<T extends ProfileModule["type"]> = Extract<ProfileModule, { type: T }>;
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-4">
-      <h2 className="text-section">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
 function Featured({ module: m }: { module: Of<"featured"> }) {
   return (
-    <Section title={m.title}>
-      <ul className="grid grid-cols-2 gap-3">
-        {m.items.map((it) => (
-          <li key={it.label} className="min-w-0">
-            <QuickTile
-              href={it.url}
-              external={isExternal(it.url)}
-              icon={<FeaturedIconView name={it.icon} size={24} weight="regular" />}
-              label={it.label}
-            />
+    <Card as="ul" className="divide-y divide-border overflow-hidden px-4">
+      {m.items.map((it) => {
+        const icon = <FeaturedIconView name={it.icon} size={24} weight="regular" />;
+        return (
+          <li key={it.label}>
+            {it.url ? (
+              <LinkRow href={it.url} icon={icon} label={it.label} detail={it.detail} wrapDetail />
+            ) : (
+              <div className="flex items-center gap-4 py-3">
+                <IconTile>{icon}</IconTile>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-body font-semibold">{it.label}</span>
+                  {it.detail && <span className="text-secondary text-text-2">{it.detail}</span>}
+                </span>
+              </div>
+            )}
           </li>
-        ))}
-      </ul>
-    </Section>
-  );
-}
-
-function Gallery({ module: m }: { module: Of<"gallery"> }) {
-  return (
-    <Section title={m.title}>
-      <Carousel
-        label={m.title}
-        items={m.images.map((img) => (
-          <div key={img.src} className="relative aspect-[4/3] overflow-hidden rounded-card bg-surface">
-            <Image src={img.src} alt={img.alt} fill sizes="(min-width: 1024px) 360px, 80vw" className="object-cover" draggable={false} />
-          </div>
-        ))}
-      />
-    </Section>
+        );
+      })}
+    </Card>
   );
 }
 
 function Videos({ module: m }: { module: Of<"videos"> }) {
   return (
-    <Section title={m.title}>
-      <Carousel
-        label={m.title}
-        items={m.items.map((v) => (
-          <div key={v.youtubeId} className="flex flex-col gap-2">
-            <LiteYouTube id={v.youtubeId} title={v.title} />
-            <p className="text-secondary text-text-2">{v.title}</p>
-          </div>
-        ))}
-      />
-    </Section>
-  );
-}
-
-function Faq({ module: m }: { module: Of<"faq"> }) {
-  return (
-    <Section title={m.title}>
-      <div className="flex flex-col gap-3">
-        {m.items.map((it) => (
-          <details key={it.question} className="group rounded-card bg-surface">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 text-body font-semibold [&::-webkit-details-marker]:hidden">
-              {it.question}
-              <CaretDownIcon size={20} aria-hidden="true" className="shrink-0 text-text-2 transition-transform group-open:rotate-180" />
-            </summary>
-            <p className="px-5 pb-5 text-body text-text-2">{it.answer}</p>
-          </details>
-        ))}
-      </div>
-    </Section>
+    <Carousel
+      label={m.title}
+      items={m.items.map((v) => (
+        <div key={v.youtubeId ?? v.title} className="flex flex-col gap-2">
+          {v.youtubeId ? (
+            <LiteYouTube id={v.youtubeId} title={v.title} duration={v.duration} />
+          ) : v.thumb ? (
+            <VideoPreview title={v.title} thumb={v.thumb} duration={v.duration} />
+          ) : null}
+          <p className="text-secondary text-text-2">{v.title}</p>
+        </div>
+      ))}
+    />
   );
 }
 
 function MapModule({ module: m }: { module: Of<"map"> }) {
   return (
-    <Section title={m.title}>
-      <div className="overflow-hidden rounded-card bg-surface">
-        <div className="relative aspect-[16/9]">
-          <Image src="/mock/map-placeholder.svg" alt="" fill unoptimized sizes="(min-width: 1024px) 440px, 100vw" className="object-cover" />
-        </div>
-        <div className="flex flex-col gap-3 p-5">
-          <p className="flex items-start gap-2 text-body">
-            <MapPinIcon size={24} aria-hidden="true" className="shrink-0 text-accent-text" />
-            {m.address}
-          </p>
-          <ButtonLink external href={mapsCoordsUrl(m.lat, m.lng)} icon={<ArrowUpRightIcon size={20} aria-hidden="true" />}>
-            Abrir no Maps
-          </ButtonLink>
-        </div>
+    <Card className="overflow-hidden">
+      {/* altura fixa no contêiner; o iframe o preenche por inteiro (sem cair no tamanho padrão de 300x150) */}
+      <div className="relative h-50 w-full lg:h-60">
+        <iframe
+          src={mapsEmbedUrl(m.address)}
+          title={`Mapa de ${m.address}`}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          className="absolute inset-0 block size-full border-0"
+        />
       </div>
-    </Section>
+      <div className="flex flex-col gap-3 p-5">
+        <p className="flex items-start gap-2 text-body">
+          <MapPinIcon size={24} aria-hidden="true" className="shrink-0 text-brand-text" />
+          <span className="min-w-0 [overflow-wrap:anywhere]">{m.address}</span>
+        </p>
+        <ButtonLink variant="secondary" external href={mapsModuleUrl(m)} icon={<ArrowUpRightIcon size={20} aria-hidden="true" />}>
+          Abrir no Maps
+        </ButtonLink>
+      </div>
+    </Card>
   );
 }
 
-/** Módulos de conteúdo do perfil, na ordem do array; só os que têm dados. */
-export function ProfileModules({ modules }: { modules?: ProfileModule[] }) {
+/** Módulos de um tipo (a ordem entre os tipos vem de PROFILE_SECTIONS); só os que têm dados. */
+export function ModulesOfType({
+  modules,
+  type,
+}: {
+  modules?: ProfileModule[];
+  type: ProfileModule["type"];
+}) {
+  const list = visibleModules(modules).filter((m) => m.type === type);
   return (
-    <>
-      {visibleModules(modules).map((m, i) => {
+    <div className="flex flex-col gap-3">
+      {list.map((m, i) => {
         switch (m.type) {
           case "featured":
             return <Featured key={i} module={m} />;
           case "gallery":
-            return <Gallery key={i} module={m} />;
+            return <Gallery key={i} title={m.title} images={m.images} />;
           case "videos":
             return <Videos key={i} module={m} />;
           case "faq":
-            return <Faq key={i} module={m} />;
+            return <Faq key={i} items={m.items} />;
           case "map":
             return <MapModule key={i} module={m} />;
         }
       })}
-    </>
+    </div>
   );
 }

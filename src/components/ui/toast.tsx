@@ -1,28 +1,34 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCircleIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/ssr/CheckCircle";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/ssr/WarningCircle";
 
 type Tone = "success" | "error";
 
 type ToastProps = {
   /** Sem mensagem, nada é renderizado. */
   message: string | null;
+  /** Segunda linha (instrução), menor. */
+  detail?: string | null;
   tone?: Tone;
 };
 
 /** Aviso temporário: pílula primary com ícone de sucesso. Região "status" para leitores de tela. */
-export function Toast({ message, tone = "success" }: ToastProps) {
+export function Toast({ message, detail, tone = "success" }: ToastProps) {
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex justify-center px-screen" role="status" aria-live="polite">
+    <div data-intro-hide className="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[60] flex justify-center px-screen" role="status" aria-live="polite">
       {message && (
-        <div className="flex h-14 animate-toast-in items-center gap-3 rounded-full bg-primary pl-4 pr-6 text-secondary font-semibold text-bg">
+        <div className="flex min-h-14 max-w-full animate-toast-in items-center gap-3 rounded-full bg-primary py-2 pl-4 pr-6 text-bg">
           {tone === "success" ? (
             <CheckCircleIcon size={24} weight="fill" aria-hidden="true" className="text-accent-on-dark" />
           ) : (
             <WarningCircleIcon size={24} weight="fill" aria-hidden="true" className="text-danger" />
           )}
-          {message}
+          <span className="flex min-w-0 flex-col">
+            <span className="text-secondary font-semibold">{message}</span>
+            {detail && <span className="text-caption opacity-80">{detail}</span>}
+          </span>
         </div>
       )}
     </div>
@@ -33,19 +39,22 @@ export function Toast({ message, tone = "success" }: ToastProps) {
 export function useToast(duration = 3000) {
   const [message, setMessage] = useState<string | null>(null);
   const [tone, setTone] = useState<Tone>("success");
+  const [detail, setDetail] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const show = useCallback(
-    (text: string, next: Tone = "success") => {
+    (text: string, next: Tone = "success", more?: string) => {
       clearTimeout(timer.current);
       setTone(next);
+      setDetail(more ?? null);
       setMessage(text);
-      timer.current = setTimeout(() => setMessage(null), duration);
+      // com instrução, fica mais tempo na tela
+      timer.current = setTimeout(() => setMessage(null), more ? duration + 2000 : duration);
     },
     [duration],
   );
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  return { message, tone, show };
+  return { message, detail, tone, show };
 }
