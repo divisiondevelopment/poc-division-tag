@@ -27,6 +27,7 @@ import {
 } from "@/lib/exchange";
 import { sendExchange } from "@/lib/events";
 import { PRODUCT_NAME } from "@/lib/product";
+import { useVirtualKeyboard } from "@/lib/virtual-keyboard";
 
 export type Recipient = { name: string; page: string };
 
@@ -74,6 +75,9 @@ export function ExchangeSheet({
   const hintId = useId();
   const first = firstName(recipient.name);
   const sending = status === "sending";
+  const success = status === "success";
+  // teclado virtual aberto sobre o formulário: o botão sai do rodapé fixo e vai para o fim do formulário
+  const keyboard = useVirtualKeyboard(form, open && !success);
 
   // Foco no Nome só com mouse/teclado físico: no celular o teclado não abre sozinho.
   useEffect(() => {
@@ -174,8 +178,6 @@ export function ExchangeSheet({
     }
   }
 
-  const success = status === "success";
-
   // O "bip" do mascote é o mesmo do clique: um clique sintético, uma vez por sucesso.
   useEffect(() => {
     if (!success || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -184,6 +186,46 @@ export function ExchangeSheet({
     });
     return () => cancelAnimationFrame(frame);
   }, [success]);
+
+  const submit = (
+    <Button
+      key="submit"
+      type="submit"
+      aria-busy={sending}
+      disabled={sending}
+      icon={
+        sending ? (
+          <CircleNotchIcon
+            size={20}
+            className="animate-spin"
+            aria-hidden="true"
+          />
+        ) : (
+          <PaperPlaneRightIcon size={20} aria-hidden="true" />
+        )
+      }
+      className="disabled:opacity-80"
+    >
+      {sending
+        ? "Enviando…"
+        : toTeam && team
+          ? "Enviar para a equipe"
+          : `Enviar para ${first}`}
+    </Button>
+  );
+  const privacy = (
+    <p key="privacy" className="text-caption text-text-2">
+      {toTeam && team
+        ? "Só a equipe recebe seus dados."
+        : `Só ${first} recebe seus dados.`}{" "}
+      <Link
+        href="/privacidade"
+        className="font-medium text-primary underline underline-offset-2"
+      >
+        Política de privacidade
+      </Link>
+    </p>
+  );
 
   const successBody = (
     <div className="flex flex-col gap-6">
@@ -327,42 +369,11 @@ export function ExchangeSheet({
               Enviar para toda a equipe ({team.members.length})
             </label>
           )}
-          {/* fixo no fim do sheet: com o teclado aberto o botão continua à vista */}
-          <div className="sticky bottom-0 flex flex-col gap-3 bg-bg pt-3">
-            <Button
-              type="submit"
-              aria-busy={sending}
-              disabled={sending}
-              icon={
-                sending ? (
-                  <CircleNotchIcon
-                    size={20}
-                    className="animate-spin"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <PaperPlaneRightIcon size={20} aria-hidden="true" />
-                )
-              }
-              className="disabled:opacity-80"
-            >
-              {sending
-                ? "Enviando…"
-                : toTeam && team
-                  ? "Enviar para a equipe"
-                  : `Enviar para ${first}`}
-            </Button>
-            <p className="text-caption text-text-2">
-              {toTeam && team
-                ? "Só a equipe recebe seus dados."
-                : `Só ${first} recebe seus dados.`}{" "}
-              <Link
-                href="/privacidade"
-                className="font-medium text-primary underline underline-offset-2"
-              >
-                Política de privacidade
-              </Link>
-            </p>
+          {/* Teclado fechado: botão fixo no rodapé do sheet (sticky), com o texto de privacidade abaixo.
+              Teclado aberto: no fluxo, no fim do formulário, depois do texto de privacidade; a área visível fica para os
+              campos (Enter no último campo envia). As chaves mantêm o mesmo botão no DOM nas duas posições. */}
+          <div className={`flex flex-col gap-3 pt-3 ${keyboard ? "" : "sticky bottom-0 bg-bg"}`}>
+            {keyboard ? [privacy, submit] : [submit, privacy]}
           </div>
         </form>
       )}

@@ -274,7 +274,15 @@
   }
 }
 
-/* QR inline: View Transitions (só composite). O cartão não distorce: as imagens ficam sem escala, ancoradas no topo. */
+/* QR inline (DESIGN.md "QR inline"): View Transition só de composite. Os nomes (profile-card, profile-qr, profile-bg,
+   floating-actions) são postos em estilo inline só durante a transição (nameForTransition, profile-shell.tsx), junto
+   com o root sem nome e o recorte do cartão à altura da tela. O QR entra só pela transição (fade + scale 0.96 → 1),
+   sem animação por ponto. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
 ::view-transition-group(profile-card),
 ::view-transition-group(profile-qr) {
   animation-duration: 450ms;
@@ -291,7 +299,7 @@
 ::view-transition-old(profile-qr),
 ::view-transition-new(profile-qr) {
   mix-blend-mode: normal;
-  animation-duration: 450ms;
+  animation-duration: 350ms;
   animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
   animation-fill-mode: both;
 }
@@ -304,9 +312,11 @@
   animation-name: qr-exit;
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 200ms;
+/* fundo surface: só opacity (a camada existe só com o QR aberto: entra com fade-in, sai com fade-out) */
+::view-transition-old(profile-bg),
+::view-transition-new(profile-bg) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @keyframes qr-enter {
@@ -328,28 +338,6 @@
   to {
     opacity: 0;
     transform: scale(0.96);
-  }
-}
-
-/* QR inline: pontos do centro para fora (delay por distância, inline); olhos e logo entram juntos no início.
-   Só transform e opacity; sem a classe (ou com redução de movimento) o QR já nasce pronto. */
-@media (prefers-reduced-motion: no-preference) {
-  .qr-dot,
-  .qr-eye {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: qr-dot-in 300ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
-  }
-}
-
-@keyframes qr-dot-in {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
   }
 }
 

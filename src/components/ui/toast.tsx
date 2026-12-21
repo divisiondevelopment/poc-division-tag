@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/ssr/CheckCircle";
 import { WarningCircleIcon } from "@phosphor-icons/react/dist/ssr/WarningCircle";
+import { Portal } from "@/components/ui/portal";
 
 type Tone = "success" | "error";
 
@@ -14,10 +15,15 @@ type ToastProps = {
   tone?: Tone;
 };
 
-/** Aviso temporário: pílula primary com ícone de sucesso. Região "status" para leitores de tela. */
+/**
+ * Aviso temporário: pílula primary com ícone de sucesso. Região "status" para leitores de tela.
+ * Em portal no body, acima dos sheets (z 90 > 80) e fora do inert que eles aplicam na página: o aviso de
+ * "Contato pronto para salvar" pode nascer de um botão dentro do sheet.
+ */
 export function Toast({ message, detail, tone = "success" }: ToastProps) {
   return (
-    <div data-intro-hide className="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[60] flex justify-center px-screen" role="status" aria-live="polite">
+    <Portal>
+    <div data-overlay data-intro-hide className="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[90] flex justify-center px-screen" role="status" aria-live="polite">
       {message && (
         <div className="flex min-h-14 max-w-full animate-toast-in items-center gap-3 rounded-full bg-primary py-2 pl-4 pr-6 text-bg">
           {tone === "success" ? (
@@ -32,6 +38,7 @@ export function Toast({ message, detail, tone = "success" }: ToastProps) {
         </div>
       )}
     </div>
+    </Portal>
   );
 }
 

@@ -18,7 +18,7 @@ type Props = {
  */
 export function FloatingActions({ saveIcon, exchangeIcon, onSave, onExchange, saved = false }: Props) {
   return (
-    <div data-intro-hide className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto flex [view-transition-name:floating-actions] max-w-[960px] animate-bar-in justify-center gap-10 motion-reduce:animate-fade-in lg:px-6">
+    <div data-intro-hide data-vt-name="floating-actions" className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-[960px] animate-bar-in justify-center gap-10 motion-reduce:animate-fade-in lg:px-6">
       <div className="flex w-full max-w-[440px] min-w-0 gap-2 px-screen pb-[calc(1rem+env(safe-area-inset-bottom))] lg:px-6">
         <Button variant="brand" icon={saved ? <CheckIcon size={20} aria-hidden="true" /> : saveIcon} onClick={onSave} className="pointer-events-auto flex-[2]">
           {saved ? "Contato salvo" : "Salvar contato"}
