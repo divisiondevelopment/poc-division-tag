@@ -22,6 +22,9 @@ Texto sobre `brand` é calculado por contraste: branco ou `primary`, o que ating
 | `accent-text` | `#3F6212` | Links e ícones ativos sobre fundo claro |
 | `primary` | `#121411` | CTA principal, texto principal, tab bar, texto sobre `accent` |
 | `brand` | `#C4F24A` (padrão) | Slot da cor da empresa no perfil público |
+| `brand-tint` / `brand-text` | derivados | Tile de ícone e ícone de destaque no perfil público. Sem `brandColor` valem `surface-tint` e `accent-text` da paleta |
+
+No perfil público, `brand-tint` e `brand-text` derivam da cor da empresa e substituem `surface-tint` e `accent-text` nos tiles de ícone. `brand-tint` é a cor da empresa a 10% sobre branco (mistura em oklab); `brand-text` é a própria cor da empresa se tiver 3:1 sobre o tint; senão ela é misturada com `primary` em passos de 10% até chegar a 3:1 (os dois são calculados em `brandVars`, `src/lib/brand.ts`, e chegam ao CSS como hex, sem `color-mix` no navegador).
 | `text-2` | `#585F52` | Texto secundário |
 | `text-3` | `#9AA092` | Placeholder e desabilitado. Nunca em texto de leitura |
 | `border` | `#E4E7DF` | Inputs, divisores, desabilitado |
@@ -62,8 +65,9 @@ Regras:
 Referência: perfil do Blinq. Estrutura do topo, de cima para baixo:
 
 - **Capa**: 160 de altura, raio 32 no topo, sempre em gradiente (`brand-mesh`, preset mesh ou preset linear; ver Gradiente); a foto do usuário aparece só no avatar quadrado, nunca na capa. Compartilhar e QR são `IconButton` sobrepostos no canto superior direito. Não há header com nome.
-- **Foto**: quadrado de 112 com raio 24 e borda de 4 na cor `bg`, alinhado à esquerda (margem de tela, 20), metade sobre a capa. Sem foto, iniciais sobre `surface-tint`.
-- **Identidade**, à esquerda: nome em Display (até duas linhas); cargo e empresa em corpo `text-2`, um por linha, com o logo da empresa (20 de altura) antes do nome da empresa.
+- **Foto**: quadrado de **128** no mobile e **144** no `lg`, raio 24 (`card`) e borda de 4 na cor `bg`, alinhado à esquerda (margem de tela, 20; 24 no `lg`), com o centro na borda inferior da capa (metade sobre ela). Sem foto, iniciais em `brand-text` sobre `brand-tint`. Tamanho em variável CSS (`--avatar-size`), sem cálculo proporcional.
+- **Identidade**, à esquerda: nome em Display (até duas linhas); cargo e empresa em corpo `text-2`, um por linha, só texto (sem ícone).
+- **Logo da empresa**: placa na capa, à direita, com o centro alinhado ao do avatar; margem direita 20 (24 no `lg`). Placa da marca: fundo `brand` (ou `bg` quando `companyLogoBackground = light`), borda 4 em `bg`, raio `chip`, sem sombra. Tamanho fixo em variáveis CSS (`--logo-h`, `--logo-w`): **88×152** no mobile e **96×168** no `lg` (altura × largura), padding **12 vertical e 16 horizontal**; o logo se ajusta com `object-contain` (área útil 112×56 no mobile, 128×64 no `lg`). Logo branco funciona no fundo `brand`; logo escuro em marca escura usa `light`. O app deve mostrar a prévia da placa no upload e recomendar a versão horizontal; logo empilhado com texto fica pequeno nesse formato. Sem logo, não renderiza. Empresa abaixo do nome só em texto. Não é clicável.
 - **Contatos em lista** (WhatsApp, Telefone, Email, Localização): cada linha tem um quadrado de 40 (raio 12, fundo `surface-tint`, ícone `accent-text`) e o valor em Valor (18/24, 500, `primary`), truncado com reticências. A linha inteira é o link.
 - **CTAs** abaixo da lista: "Salvar contato" (`brand`) e "Trocar contato" (secundário).
 - Desktop: a mesma estrutura na coluna de 440, com o painel do QR ao lado.
@@ -81,6 +85,7 @@ Só no perfil público (`/[username]`; o Modo Evento fica de fora). Um overlay `
 | 1300–1500 ms | Pausa, mascote parado. |
 | 1500–2000 ms | Voo FLIP até o slot (`cubic-bezier(0.32, 0.72, 0, 1)`), com o fade do overlay em paralelo. No último quadro o mascote do overlay some e o do slot aparece, sem salto. |
 
+- Gradiente de fundo (exceção em teste, ver "Gradiente"): dois `radial-gradient` elípticos ancorados em `0% 100%` (canto inferior esquerdo da viewport), na cor do corpo do mascote (`MASCOT_BODY`, `#E8743B`, em `src/lib/intro.ts`; não segue a paleta). Núcleo 75% x 55% da tela (55% de opacidade no canto até transparente) e halo 110% x 80% (18% até transparente). O centro fica livre: junto do mascote o gradiente não passa de ~6% e o texto fica sobre quase branco (contraste acima de 12:1). Só CSS (`[data-intro-glow]`), sem blur, canvas ou imagem. É filho da camada `bg` do overlay: entra com o mascote (0–300 ms, opacity 0 → 1) e sai junto com o fade do overlay (1500–2000 ms), sem timeline própria. Com a entrada pulada ou `prefers-reduced-motion`, o overlay não aparece e o gradiente também não.
 - Texto, centralizado 20 abaixo do mascote, em Seção (20/26, 600), cor `color-mix(in oklab, var(--color-primary) 85%, var(--color-bg))` (acompanha a paleta; utilitário `intro-text-color`), `max-width` de 280 px e `text-wrap: balance` (pode ocupar duas linhas). Uma frase sorteada entre as seis de `INTRO_PHRASES` (`src/lib/intro.ts`; `{nome}` = primeiro nome do perfil):
   1. "Conectando você a {nome}"
   2. "{nome} quer se conectar com você"
@@ -235,6 +240,7 @@ Permitido apenas em:
 1. Card/tag do usuário: `brand` para versão escura do `brand` (padrão `accent` para `accent-deep`), 135 graus.
 2. Fundo de onboarding e login: `surface-tint` para `bg`, vertical.
 3. Capa do perfil público: mesh gradient ou gradiente linear (ver abaixo).
+4. **Exceção em teste.** Overlay de entrada do mascote: radial laranja (`#E8743B`) a partir do canto inferior esquerdo, centro livre (ver "Entrada do mascote").
 
 **Capa do perfil público** (somente ali; a capa é sempre gradiente, nunca a foto). Dois tipos de preset:
 
@@ -265,7 +271,7 @@ Lucide não é mais usado.
 
 - Estilo: objetos 3D/sticker com contorno branco, em `accent`, `surface-tint`, `primary` e branco.
 - Uso: onboarding, estados vazios, sucesso.
-- Proibido no perfil público: ali o conteúdo é da empresa.
+- Perfil público: só o mascote, sempre neutro (primary ou branco pela regra de contraste, sem a cor do produto), na entrada e no sucesso do Trocar. A cor do produto fica no app, landing, onboarding, login e cartão físico padrão. Demais figuras continuam proibidas no perfil público.
 - Sem gamificação (medalhas, confete, conquistas).
 - Avatar: foto real; fallback com iniciais sobre `surface-tint`.
 

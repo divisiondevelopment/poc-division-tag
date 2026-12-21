@@ -1,0 +1,26 @@
+/* Mascote neutro (perfil público): uma cor só no corpo, nos arcos NFC e na dobra da nadadeira (--mascot-body);
+   olhos no tom oposto (--mascot-detail) e pupilas na cor do corpo. As cores do produto do SVG são sobrescritas aqui,
+   sem um segundo arquivo de SVG. A cor pode mudar no voo da entrada (transição de 500 ms). */
+.neutral g {
+  fill: var(--mascot-body);
+  transition: fill 500ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.neutral use {
+  fill: var(--mascot-body);
+  stroke: var(--mascot-body);
+  transition:
+    fill 500ms cubic-bezier(0.32, 0.72, 0, 1),
+    stroke 500ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.neutral [data-part="eyes"] {
+  fill: var(--mascot-detail);
+}
+.neutral [data-part="gaze"] {
+  fill: var(--mascot-body);
+}
+@media (prefers-reduced-motion: reduce) {
+  .neutral g,
+  .neutral use {
+    transition: none;
+  }
+}

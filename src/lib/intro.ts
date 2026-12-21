@@ -1,6 +1,9 @@
 // Entrada do mascote no perfil público (DESIGN.md "Entrada do mascote").
 export const INTRO_KEY = "bippo-intro";
 
+/** Cor do corpo do mascote (avatar `bauhaus/bippo` de @winkfold/avatars). O brilho do fundo da entrada usa esta cor, não a paleta. */
+export const MASCOT_BODY = "#E8743B";
+
 /** Frases da entrada ({nome} = primeiro nome). A ordem vale como número: html[data-intro-phrase="N"] mostra a N-ésima (de 1 a 6). */
 export const INTRO_PHRASES = [
   "Conectando você a {nome}",

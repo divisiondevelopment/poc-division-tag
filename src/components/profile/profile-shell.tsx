@@ -212,6 +212,7 @@ export function ProfileShell({
                   size={232}
                   label={qrLabel}
                   logo={profile.companyLogo}
+                logoBackground={profile.companyLogoBackground}
                   avatar={profile.avatar}
                   animate
                   className="card-tactile"
@@ -249,6 +250,7 @@ export function ProfileShell({
                 size={280}
                 label={qrLabel}
                 logo={profile.companyLogo}
+                logoBackground={profile.companyLogoBackground}
                 avatar={profile.avatar}
               />
             ) : (

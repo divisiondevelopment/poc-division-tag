@@ -21,7 +21,7 @@ export function Input({ label, error, className = "", "aria-describedby": descri
         aria-invalid={error ? true : undefined}
         aria-describedby={described}
         className={`h-14 w-full rounded-tile border-[1.5px] bg-bg px-4 text-body text-primary placeholder:text-text-3 focus-visible:outline-none disabled:opacity-60 ${
-          error ? "border-danger" : "border-border focus-visible:border-accent-text"
+          error ? "border-danger" : "border-border focus-visible:border-brand-text"
         } ${className}`}
         {...rest}
       />

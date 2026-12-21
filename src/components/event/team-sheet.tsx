@@ -39,7 +39,7 @@ export function TeamSheet({ open, onClose, company, eventName, team, active, onP
               aria-current={i === active ? "true" : undefined}
               trailing={
                 i === active ? (
-                  <CheckCircleIcon size={24} weight="fill" aria-label="Pessoa ativa" className="shrink-0 text-accent-text" />
+                  <CheckCircleIcon size={24} weight="fill" aria-label="Pessoa ativa" className="shrink-0 text-brand-text" />
                 ) : (
                   <span className="size-6 shrink-0" aria-hidden="true" />
                 )

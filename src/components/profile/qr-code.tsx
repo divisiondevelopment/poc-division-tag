@@ -11,13 +11,15 @@ type Props = {
   /** Logo da empresa no centro; sem logo, entra o avatar; sem os dois, o tile fica vazio. */
   logo?: string;
   avatar?: string;
+  /** Fundo do tile do centro quando há logo: "brand" (cor da empresa, para logos claros) ou "light"/ausente (bg). */
+  logoBackground?: "brand" | "light";
   /** Pontos entram do centro para fora (só o QR inline; respeita prefers-reduced-motion). */
   animate?: boolean;
   className?: string;
 };
 
 /** QR do Bippo: módulos redondos em primary, olhos em contorno com miolo `qr-eye`, tile branco no centro. DESIGN.md "QR Code". */
-export function QrCode({ value, size, label, logo, avatar, animate = false, className = "" }: Props) {
+export function QrCode({ value, size, label, logo, avatar, logoBackground, animate = false, className = "" }: Props) {
   const qr = useMemo(() => buildQr(value), [value]);
   const { total, center } = qr;
   const pct = (cells: number) => `${(cells / total) * 100}%`;
@@ -46,7 +48,7 @@ export function QrCode({ value, size, label, logo, avatar, animate = false, clas
       </svg>
       <div
         aria-hidden="true"
-        className={`absolute flex items-center justify-center overflow-hidden rounded-tile bg-bg ${animate ? "qr-eye" : ""}`}
+        className={`absolute flex items-center justify-center overflow-hidden rounded-tile ${logo && logoBackground === "brand" ? "bg-brand" : "bg-bg"} ${animate ? "qr-eye" : ""}`}
         style={{ left: pct(center.start + QUIET), top: pct(center.start + QUIET), width: pct(center.size), height: pct(center.size) }}
       >
         {logo ? (

@@ -188,7 +188,7 @@ export function ExchangeSheet({
   const successBody = (
     <div className="flex flex-col gap-6">
       <div className="flex justify-center">
-        <BippoMascot size={88} interactive svgRef={mascot} />
+        <BippoMascot size={88} interactive tone="neutral" svgRef={mascot} />
       </div>
       {!saved && !sentToTeam && (
         <Button
@@ -322,7 +322,7 @@ export function ExchangeSheet({
                 checked={toTeam}
                 disabled={sending}
                 onChange={(e) => setToTeam(e.target.checked)}
-                className="size-5 shrink-0 accent-accent-text"
+                className="size-5 shrink-0 accent-brand-text"
               />
               Enviar para toda a equipe ({team.members.length})
             </label>

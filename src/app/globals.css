@@ -26,6 +26,10 @@
      escolhe o texto (--color-on-brand) por contraste e deriva o fim do gradiente (--color-brand-deep). */
   --color-brand: var(--color-accent);
   --color-brand-deep: var(--color-accent-deep);
+  /* Perfil público: tiles de ícone e ícones de destaque. Sem brandColor valem os tokens da paleta (já ajustados à mão);
+     com brandColor, brandVars deriva os dois da cor da empresa (tint a 10% sobre branco; texto com 3:1 sobre o tint). */
+  --color-brand-tint: var(--color-surface-tint);
+  --color-brand-text: var(--color-accent-text);
   --color-on-brand: var(--color-on-accent);
   /* Miolo dos olhos do QR: brand se tiver 3:1 com branco, senão primary (valor por paleta em --pal-qr-eye; check:brand confere). */
   --color-qr-eye: var(--pal-qr-eye);
@@ -132,6 +136,8 @@
   --pal-accent-text: #3f6212;
   --pal-accent-on-dark: #c4f24a;
   --pal-on-accent: #121411;
+  /* Tom oposto ao on-accent (olhos do mascote neutro). Fica fora do @theme: o Tailwind descarta variável de tema sem utilitário. Com brandColor, brandVars sobrescreve. */
+  --color-on-brand-alt: var(--color-bg);
   --pal-text-2: #585f52;
   --pal-text-3: #9aa092;
   --pal-border: #e4e7df;
@@ -156,6 +162,7 @@
   --pal-accent-text: #174ebc;
   --pal-accent-on-dark: #9eccfa;
   --pal-on-accent: #ffffff;
+  --color-on-brand-alt: var(--color-primary);
   --pal-text-2: #5a6478;
   --pal-text-3: #98a1b2;
   --pal-border: #e4e9f2;
@@ -179,6 +186,7 @@
   --pal-accent-text: #b4491a;
   --pal-accent-on-dark: #f08a55;
   --pal-on-accent: #161616;
+  --color-on-brand-alt: var(--color-bg);
   --pal-text-2: #5c5c58;
   --pal-text-3: #9c9c96;
   --pal-border: #e6e6e2;
@@ -261,7 +269,7 @@
 
   /* foco visível em tudo que é clicável */
   :is(a, button, input, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-accent-text);
+    outline: 2px solid var(--color-brand-text);
     outline-offset: 2px;
   }
 }
@@ -412,6 +420,36 @@ html[data-intro="run"] [data-intro-slot] {
 }
 html[data-intro="run"] [data-intro-mascot] {
   animation: intro-in 300ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+/* Brilho do fundo: dois radiais elípticos ancorados no canto inferior esquerdo, na cor brand do perfil (--intro-glow = var(--color-brand),
+   definido no MascotIntro; brandColor do perfil ou o brand padrão da paleta). Núcleo 75% x 55%, halo 110% x 80%; o centro (mascote e texto) fica abaixo de ~8%.
+   Entra com o mascote (300 ms) e sai com o fade do overlay (é filho do `shade`). */
+[data-intro-glow] {
+  background:
+    radial-gradient(
+      75% 55% at 0% 100%,
+      color-mix(in srgb, var(--intro-glow) 55%, transparent) 0%,
+      color-mix(in srgb, var(--intro-glow) 28%, transparent) 35%,
+      color-mix(in srgb, var(--intro-glow) 9%, transparent) 70%,
+      transparent 100%
+    ),
+    radial-gradient(
+      110% 80% at 0% 100%,
+      color-mix(in srgb, var(--intro-glow) 18%, transparent) 0%,
+      color-mix(in srgb, var(--intro-glow) 8%, transparent) 50%,
+      transparent 100%
+    );
+}
+html[data-intro="run"] [data-intro-glow] {
+  animation: intro-glow-in 300ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+@keyframes intro-glow-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 /* Texto da entrada: as 6 frases ficam empilhadas (INTRO_PHRASES em src/lib/intro.ts) e só a de html[data-intro-phrase]
    aparece, em 300 ms (com o primeiro bip), com fade + 4 px de subida em 200 ms. Ao mudar a quantidade de frases,

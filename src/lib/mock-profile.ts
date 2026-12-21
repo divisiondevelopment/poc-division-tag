@@ -7,6 +7,23 @@ export function visitorUrl(slug: string) {
 }
 
 export const profiles: Record<string, UserProfile> = {
+  bernardo: {
+    id: "bernardo-mesquita",
+    name: "Bernardo Mesquita",
+    role: "Desenvolvedor Full-stack",
+    company: "Division Development",
+    companyLogo: "/mock/logos/division.png",
+    companyLogoBackground: "brand",
+    brandColor: "#174EBC",
+    bio: "Crio sites, sistemas e apps do design ao deploy. Sócio da Division Development.",
+    avatar: "/avatars/bernardo.jpg",
+    email: "beemesquitaa@gmail.com",
+    website: "https://divisiondev.com.br",
+    location: "Esteio, RS",
+    socialLinks: [
+      { platform: "website", url: "https://divisiondev.com.br", label: "Division Development" },
+    ],
+  },
   tiago: {
     id: "tiago-roglio",
     name: "Tiago Roglio",
@@ -52,12 +69,13 @@ export const profiles: Record<string, UserProfile> = {
       },
     ],
   },
-  bernardo: {
-    id: "bernardo-mesquita",
-    name: "Bernardo Mesquita",
+  "teste-empilhado": {
+    id: "teste-empilhado",
+    name: "Teste Empilhado",
     role: "Product Designer",
     company: "Estúdio Norte",
-    companyLogo: "/mock/estudio-norte.svg",
+    companyLogo: "/mock/logos/estudio-norte-stacked.svg",
+    companyLogoBackground: "brand",
     bio: "Construindo produtos que as pessoas realmente amam usar.",
     avatar: "/avatars/bernardo.jpg",
     email: "beemesquitaa@gmail.com",
@@ -112,6 +130,9 @@ export const profiles: Record<string, UserProfile> = {
       context: "Tech Summit SP 2026 · Estande B7 · Mesa de mentoria em produto",
     },
   },
+  // Casos do logo na placa (teste visual)
+  wordmark: { id: "m1", name: "Logo Horizontal", role: "Product Designer", company: "Estúdio Norte", companyLogo: "/mock/logos/estudio-norte-wordmark.svg", companyLogoBackground: "brand", socialLinks: [] },
+  logobranco: { id: "m2", name: "Logo Branco", role: "Desenvolvedor", company: "Division Development", companyLogo: "/mock/division-development.svg", companyLogoBackground: "brand", brandColor: "#174EBC", socialLinks: [] },
   leonardo: {
     id: "leonardo",
     name: "Leonardo",

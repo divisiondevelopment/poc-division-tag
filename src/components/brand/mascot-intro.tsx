@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { BippoMascot } from "@/components/brand/BippoMascot";
 import { INTRO_KEY, INTRO_PHRASES } from "@/lib/intro";
 
@@ -174,6 +174,14 @@ export function MascotIntro({ firstName }: { firstName: string }) {
         );
       }
 
+      // o corpo troca da cor sobre o overlay claro (primary) para a cor sobre a capa (a do slot) durante o voo
+      timers.push(
+        window.setTimeout(() => {
+          svg.current?.style.setProperty("--mascot-body", "var(--color-on-brand)");
+          svg.current?.style.setProperty("--mascot-detail", "var(--color-on-brand-alt)");
+        }, FLIGHT_AT),
+      );
+
       const options = { delay: FLIGHT_AT, duration: FLIGHT_MS, easing: EASE, fill: "forwards" } as const;
       const flight = box.animate(
         [
@@ -208,10 +216,17 @@ export function MascotIntro({ firstName }: { firstName: string }) {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-100 items-center justify-center"
     >
-      <div ref={shade} className="absolute inset-0 bg-bg" />
+      <div ref={shade} className="absolute inset-0 bg-bg">
+        {/* brilho do canto inferior esquerdo (cor brand do perfil: brandColor ou o brand da paleta); filho do `shade`, então sai com o fade do overlay */}
+        <div
+          data-intro-glow
+          className="absolute inset-0"
+          style={{ "--intro-glow": "var(--color-brand)" } as CSSProperties}
+        />
+      </div>
       <div ref={mascot} data-intro-mascot className="relative flex will-change-transform">
         <div ref={shaker} className="flex">
-          <BippoMascot size={MASCOT_SIZE} interactive svgRef={svg} />
+          <BippoMascot size={MASCOT_SIZE} interactive tone="neutral" svgRef={svg} />
         </div>
       </div>
       {/* mesma caixa do mascote (128) para posicionar o resto sem acompanhar o voo: arcos de cima (∩) acima dele,

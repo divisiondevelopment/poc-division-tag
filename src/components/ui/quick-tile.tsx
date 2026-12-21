@@ -19,7 +19,7 @@ export function QuickTile({ href, external, icon, label, detail }: QuickTileProp
       as="a"
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="flex min-w-0 flex-col gap-4 p-5 transition-colors hover:bg-surface-tint"
+      className="flex min-w-0 flex-col gap-4 p-5 transition-colors hover:bg-brand-tint"
     >
       <IconTile>{icon}</IconTile>
       <span className="flex min-w-0 flex-col">

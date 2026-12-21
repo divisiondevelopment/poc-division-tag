@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="62" viewBox="4 1 64 62" fill="none">
+  <!-- Logo empilhado do Estúdio Norte (empresa fictícia do mock): símbolo em cima, nome embaixo. Texto em Helvetica/Arial: SVG como imagem não carrega a fonte do site. -->
+  <rect x="14" y="1" width="44" height="44" rx="12" fill="#121411"/>
+  <path d="M26 35V11l20 24V11" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="36" y="62" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#121411" textLength="64" lengthAdjust="spacingAndGlyphs">Estúdio Norte</text>
+</svg>

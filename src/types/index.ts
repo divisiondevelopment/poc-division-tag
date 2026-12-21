@@ -22,8 +22,10 @@ export interface UserProfile {
   name: string;
   role: string;
   company: string;
-  /** Logo da empresa (20 px de altura, antes do nome da empresa). Sem logo, só o nome. */
+  /** Logo da empresa: bloco na capa, à direita (também no centro do QR). Sem logo, o bloco não renderiza. */
   companyLogo?: string;
+  /** Fundo da placa do logo na capa. Padrão "brand" (cor da empresa). "light" (bg, branco) para logos escuros em marcas escuras. */
+  companyLogoBackground?: "brand" | "light";
   /** Cor da empresa (mesh da capa e botão principal). Padrão: --color-brand (#C4F24A). */
   brandColor?: string;
   /** Ausente (ou preset inexistente): brand-mesh. */

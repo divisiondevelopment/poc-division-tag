@@ -43,7 +43,7 @@ export const events: Record<string, TeamEvent> = {
       },
       {
         username: "marina",
-        profile: person("marina", "Marina Duarte", "Head de Design", "5511988880002", "Lidero o design de produto. Gosto de interfaces que somem e deixam a tarefa aparecer."),
+        profile: person("marina", "Marina Duarte", "Head de Design", "5511988880002", "Lidero o design de produto. Gosto de interfaces que somem e deixam a tarefa aparecer.", { companyLogo: "/mock/logos/dark.png" }),
       },
       {
         username: "rafael",

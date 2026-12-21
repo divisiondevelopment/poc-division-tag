@@ -118,7 +118,7 @@ function MapModule({ module: m }: { module: Of<"map"> }) {
             <MapPinIcon
               size={24}
               aria-hidden="true"
-              className="shrink-0 text-accent-text"
+              className="shrink-0 text-brand-text"
             />
             {m.address}
           </p>
