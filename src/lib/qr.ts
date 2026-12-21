@@ -9,10 +9,7 @@ export const DOT_RADIUS = 0.42;
 export const CENTER_RATIO = 0.22;
 /** Teto de área coberta no centro (25%): acima disso a correção H não garante a leitura. */
 export const CENTER_MAX_AREA = 0.25;
-/** Duração total do atraso da animação de entrada, em ms. */
-export const ENTER_SPREAD_MS = 350;
-
-export type QrDot = { x: number; y: number; delay: number };
+export type QrDot = { x: number; y: number };
 export type QrLayout = {
   /** Módulos por lado (sem margem). */
   count: number;
@@ -25,7 +22,19 @@ export type QrLayout = {
   center: { start: number; size: number };
 };
 
+/** Matriz por endereço: calculada uma vez por sessão (o inline e o painel lg usam o mesmo QR). */
+const cache = new Map<string, QrLayout>();
+
 export function buildQr(value: string): QrLayout {
+  let layout = cache.get(value);
+  if (!layout) {
+    layout = computeQr(value);
+    cache.set(value, layout);
+  }
+  return layout;
+}
+
+function computeQr(value: string): QrLayout {
   const { modules } = QRCode.create(value, { errorCorrectionLevel: "H" });
   const count = modules.size;
 
@@ -43,13 +52,11 @@ export function buildQr(value: string): QrLayout {
   const inEye = (r: number, c: number) => eyes.some(([ex, ey]) => c >= ex && c < ex + 7 && r >= ey && r < ey + 7);
   const inCenter = (r: number, c: number) => r >= start && r < start + size && c >= start && c < start + size;
 
-  const mid = (count - 1) / 2;
-  const maxDist = Math.hypot(mid, mid);
   const dots: QrDot[] = [];
   for (let r = 0; r < count; r++) {
     for (let c = 0; c < count; c++) {
       if (!modules.get(r, c) || inEye(r, c) || inCenter(r, c)) continue;
-      dots.push({ x: c + QUIET + 0.5, y: r + QUIET + 0.5, delay: Math.round((Math.hypot(c - mid, r - mid) / maxDist) * ENTER_SPREAD_MS) });
+      dots.push({ x: c + QUIET + 0.5, y: r + QUIET + 0.5 });
     }
   }
   return { count, total: count + QUIET * 2, dots, eyes, center: { start, size } };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { buildQr, DOT_RADIUS, QUIET } from "@/lib/qr";
 
 type Props = {
@@ -13,17 +13,14 @@ type Props = {
   avatar?: string;
   /** Fundo do tile do centro quando há logo: "brand" (cor da empresa, para logos claros) ou "light"/ausente (bg). */
   logoBackground?: "brand" | "light";
-  /** Pontos entram do centro para fora (só o QR inline; respeita prefers-reduced-motion). */
-  animate?: boolean;
   className?: string;
 };
 
-/** QR do Bippo: módulos redondos em primary, olhos em contorno com miolo `qr-eye`, tile branco no centro. DESIGN.md "QR Code". */
-export function QrCode({ value, size, label, logo, avatar, logoBackground, animate = false, className = "" }: Props) {
+/** QR do Bippo (memo: a casca re-renderiza ao abrir/fechar o QR inline e o SVG tem ~1000 círculos; sem animação própria, no inline ele entra pela View Transition): módulos redondos em primary, olhos em contorno com miolo `qr-eye`, tile branco no centro. DESIGN.md "QR Code". */
+export const QrCode = memo(function QrCode({ value, size, label, logo, avatar, logoBackground, className = "" }: Props) {
   const qr = useMemo(() => buildQr(value), [value]);
   const { total, center } = qr;
   const pct = (cells: number) => `${(cells / total) * 100}%`;
-  const enter = animate ? "qr-dot" : "";
 
   return (
     <div className={`relative rounded-tile bg-bg text-primary ${className}`} style={{ width: size, height: size }}>
@@ -35,12 +32,10 @@ export function QrCode({ value, size, label, logo, avatar, logoBackground, anima
             cy={d.y}
             r={DOT_RADIUS}
             fill="currentColor"
-            className={enter}
-            style={animate ? { animationDelay: `${d.delay}ms` } : undefined}
           />
         ))}
         {qr.eyes.map(([x, y]) => (
-          <g key={`${x}-${y}`} className={animate ? "qr-eye" : ""}>
+          <g key={`${x}-${y}`}>
             <rect x={x + QUIET + 0.5} y={y + QUIET + 0.5} width={6} height={6} rx={1.5} fill="none" stroke="currentColor" strokeWidth={1} />
             <rect x={x + QUIET + 2} y={y + QUIET + 2} width={3} height={3} rx={1.1} className="fill-qr-eye" />
           </g>
@@ -48,7 +43,7 @@ export function QrCode({ value, size, label, logo, avatar, logoBackground, anima
       </svg>
       <div
         aria-hidden="true"
-        className={`absolute flex items-center justify-center overflow-hidden rounded-tile ${logo && logoBackground === "brand" ? "bg-brand" : "bg-bg"} ${animate ? "qr-eye" : ""}`}
+        className={`absolute flex items-center justify-center overflow-hidden rounded-tile ${logo && logoBackground === "brand" ? "bg-brand" : "bg-bg"}`}
         style={{ left: pct(center.start + QUIET), top: pct(center.start + QUIET), width: pct(center.size), height: pct(center.size) }}
       >
         {logo ? (
@@ -61,4 +56,4 @@ export function QrCode({ value, size, label, logo, avatar, logoBackground, anima
       </div>
     </div>
   );
-}
+});

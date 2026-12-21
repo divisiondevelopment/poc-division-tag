@@ -38,7 +38,7 @@ const loadShare = () => import("@/components/profile/share-sheet");
 const loadActions = () => import("@/components/profile/actions");
 
 type Props = {
-  /** Overlay da entrada do mascote. Fica fora do <main>: o view-transition-name dele cria um stacking context que prenderia o overlay abaixo da barra flutuante. */
+  /** Overlay da entrada do mascote. Fica fora do <main>, que durante a transição do QR ganha view-transition-name (stacking context próprio). */
   intro?: ReactNode;
   profile: UserProfile;
   /** Slug do perfil (usado nos eventos). */
@@ -75,6 +75,23 @@ const QrPlaceholder = ({
 );
 
 /**
+ * Liga (ou desliga) os nomes da View Transition do QR inline, só durante ela: fora da transição nenhum elemento ganha
+ * stacking context ou camada própria por isso. Estilo inline direto nos elementos `[data-vt-name]` (e não um atributo
+ * no <html>, que invalidaria o estilo da página inteira). O root fica sem nome (sem foto da página inteira) e o cartão
+ * é recortado à altura da tela: a foto dele tem o tamanho da tela, não o do perfil inteiro. DESIGN.md "QR inline".
+ */
+function nameForTransition(on: boolean) {
+  document.documentElement.style.viewTransitionName = on ? "none" : "";
+  document.querySelectorAll<HTMLElement>("[data-vt-name]").forEach((el) => {
+    el.style.viewTransitionName = on ? (el.dataset.vtName ?? "") : "";
+    if (el.dataset.vtName === "profile-card") {
+      el.style.maxHeight = on ? "100lvh" : "";
+      el.style.overflow = on ? "clip" : "";
+    }
+  });
+}
+
+/**
  * Casca interativa da página do perfil: estado do QR inline, barra de ações, sheets e toast. O conteúdo (identidade,
  * contatos, links…) chega pronto do servidor em `children`; a capa conversa com a casca pelo ProfileUiContext.
  */
@@ -101,13 +118,23 @@ export function ProfileShell({
     () => false,
   );
   const close = () => setSheet(null);
+  // módulos baixados em ociosidade: a partir daí o QR já fica montado (escondido), pronto antes do primeiro toque
+  const [warm, setWarm] = useState(false);
+  const vtToken = useRef(0);
 
-  // módulos sob demanda: o QR só quando o inline abre (ou no lg, depois da hidratação); sheets ao abrir
-  const qr = useLazy(loadQr, qrOpen || isLg);
+  // módulos sob demanda: o QR depois da ociosidade (ou ao abrir, ou no lg); sheets ao abrir
+  const qr = useLazy(loadQr, warm || qrOpen || isLg);
   const exchange = useLazy(loadExchange, sheet === "exchange");
   const share = useLazy(loadShare, sheet === "share");
   useEffect(
-    () => preloadWhenIdle([loadQr, loadExchange, loadShare, loadActions]),
+    () =>
+      preloadWhenIdle([
+        loadQr,
+        loadExchange,
+        loadShare,
+        loadActions,
+        async () => setWarm(true),
+      ]),
     [],
   );
 
@@ -124,14 +151,28 @@ export function ProfileShell({
   }, [qrOpen]);
 
   // Os dois estados são layouts estáticos; a transição é uma View Transition (só composite), sem animar layout.
+  // O commit dentro dela é síncrono (flushSync) e barato: o QR já está montado (e memoizado), a troca é só de classes.
+  // Os view-transition-name só existem durante a transição (nameForTransition).
   function changeQr(open: boolean) {
     window.scrollTo({ top: 0, behavior: "instant" });
     const apply = () => flushSync(() => setQrOpen(open));
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    if (reduced || typeof document.startViewTransition !== "function") apply();
-    else document.startViewTransition(apply);
+    if (reduced || typeof document.startViewTransition !== "function") {
+      apply();
+      return;
+    }
+    const token = ++vtToken.current;
+    nameForTransition(true);
+    const transition = document.startViewTransition(() => {
+      apply();
+      nameForTransition(true); // a camada de fundo nasce no estado novo
+    });
+    // um toque no meio da transição começa outra: só a última tira os nomes
+    void transition.finished.finally(() => {
+      if (vtToken.current === token) nameForTransition(false);
+    });
   }
 
   useEffect(() => {
@@ -181,15 +222,27 @@ export function ProfileShell({
 
   return (
     <ProfileUiContext.Provider value={ui}>
+      {/* isolate: o perfil é um stacking context próprio; nada dele (camadas, z-index) sobe acima dos sheets,
+          que vão em portal no body */}
       <div
-        className={`min-h-dvh font-sans text-primary lg:bg-surface ${qrOpen ? "bg-surface" : "bg-bg"}`}
+        className="isolate min-h-dvh bg-bg font-sans text-primary lg:bg-surface"
         style={brand}
       >
         {intro}
+        {/* fundo surface do QR aberto: camada fixa atrás do conteúdo; na transição só faz fade (profile-bg) */}
+        {qrOpen && (
+          <div
+            data-vt-name="profile-bg"
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 -z-10 bg-surface lg:hidden"
+          />
+        )}
         <div
           id={qrPanelId}
           inert={!qrOpen}
-          className={`[view-transition-name:profile-qr] lg:hidden ${qrOpen ? "block" : "hidden"}`}
+          data-vt-name="profile-qr"
+          // fechado: fora do fluxo e invisível, mas com layout feito (abrir não cria a árvore de layout do SVG no toque)
+          className={`lg:hidden ${qrOpen ? "" : "invisible absolute inset-x-0 top-0 -z-10 h-0 overflow-hidden"}`}
         >
           <div
             ref={qrPanel}
@@ -203,15 +256,15 @@ export function ProfileShell({
               aria-label="Fechar QR code"
               className="rounded-tile"
             >
-              {QrCode && qrOpen ? (
+              {/* montado (e com a matriz calculada) desde a ociosidade */}
+              {QrCode ? (
                 <QrCode
                   value={qrUrl}
                   size={232}
                   label={qrLabel}
                   logo={profile.companyLogo}
-                logoBackground={profile.companyLogoBackground}
+                  logoBackground={profile.companyLogoBackground}
                   avatar={profile.avatar}
-                  animate
                   className="card-tactile"
                 />
               ) : (
@@ -226,7 +279,8 @@ export function ProfileShell({
 
         <div className="mx-auto flex w-full max-w-[960px] justify-center gap-10 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:px-6 lg:pt-8">
           <main
-            className={`flex w-full max-w-[440px] min-w-0 flex-col [view-transition-name:profile-card] ${qrOpen ? "max-lg:card-tactile max-lg:mx-screen max-lg:overflow-hidden max-lg:rounded-hero max-lg:bg-bg" : ""} lg:card-tactile lg:h-fit lg:overflow-hidden lg:rounded-hero lg:bg-bg lg:pb-8`}
+            data-vt-name="profile-card"
+            className={`flex w-full max-w-[440px] min-w-0 flex-col ${qrOpen ? "max-lg:card-tactile max-lg:mx-screen max-lg:overflow-hidden max-lg:rounded-hero max-lg:bg-bg" : ""} lg:card-tactile lg:h-fit lg:overflow-hidden lg:rounded-hero lg:bg-bg lg:pb-8`}
           >
             {children}
 
