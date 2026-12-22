@@ -165,10 +165,7 @@ export function ProfileShell({
     }
     const token = ++vtToken.current;
     nameForTransition(true);
-    const transition = document.startViewTransition(() => {
-      apply();
-      nameForTransition(true); // a camada de fundo nasce no estado novo
-    });
+    const transition = document.startViewTransition(apply);
     // um toque no meio da transição começa outra: só a última tira os nomes
     void transition.finished.finally(() => {
       if (vtToken.current === token) nameForTransition(false);
@@ -229,14 +226,14 @@ export function ProfileShell({
         style={brand}
       >
         {intro}
-        {/* fundo surface do QR aberto: camada fixa atrás do conteúdo; na transição só faz fade (profile-bg) */}
-        {qrOpen && (
-          <div
-            data-vt-name="profile-bg"
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 -z-10 bg-surface lg:hidden"
-          />
-        )}
+        {/* Fundo surface do QR aberto: camada fixa atrás do conteúdo, presente nos dois estados (transparente fechada).
+            Na transição é o grupo profile-bg e só faz fade. Precisa existir no estado antigo: um nome que só aparece no
+            estado novo entra no topo da pilha da View Transition e cobriria cartão e QR com um véu claro. */}
+        <div
+          data-vt-name="profile-bg"
+          aria-hidden="true"
+          className={`pointer-events-none fixed inset-0 -z-10 bg-surface lg:hidden ${qrOpen ? "" : "opacity-0"}`}
+        />
         <div
           id={qrPanelId}
           inert={!qrOpen}

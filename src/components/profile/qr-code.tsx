@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useMemo } from "react";
-import { buildQr, DOT_RADIUS, QUIET } from "@/lib/qr";
+import { buildQr, QUIET } from "@/lib/qr";
 
 type Props = {
   value: string;
@@ -16,7 +16,7 @@ type Props = {
   className?: string;
 };
 
-/** QR do Bippo (memo: a casca re-renderiza ao abrir/fechar o QR inline e o SVG tem ~1000 círculos; sem animação própria, no inline ele entra pela View Transition): módulos redondos em primary, olhos em contorno com miolo `qr-eye`, tile branco no centro. DESIGN.md "QR Code". */
+/** QR do Bippo (memo: a casca re-renderiza ao abrir/fechar o QR inline; sem animação própria, no inline ele entra pela View Transition): módulos redondos em primary, olhos em contorno com miolo `qr-eye`, tile branco no centro. DESIGN.md "QR Code". */
 export const QrCode = memo(function QrCode({ value, size, label, logo, avatar, logoBackground, className = "" }: Props) {
   const qr = useMemo(() => buildQr(value), [value]);
   const { total, center } = qr;
@@ -25,15 +25,8 @@ export const QrCode = memo(function QrCode({ value, size, label, logo, avatar, l
   return (
     <div className={`relative rounded-tile bg-bg text-primary ${className}`} style={{ width: size, height: size }}>
       <svg viewBox={`0 0 ${total} ${total}`} width={size} height={size} role="img" aria-label={label} className="block">
-        {qr.dots.map((d) => (
-          <circle
-            key={`${d.x}-${d.y}`}
-            cx={d.x}
-            cy={d.y}
-            r={DOT_RADIUS}
-            fill="currentColor"
-          />
-        ))}
+        {/* um único path para os ~1000 módulos: um nó para pintar e rasterizar, em vez de um <circle> por módulo */}
+        <path d={qr.path} fill="currentColor" />
         {qr.eyes.map(([x, y]) => (
           <g key={`${x}-${y}`}>
             <rect x={x + QUIET + 0.5} y={y + QUIET + 0.5} width={6} height={6} rx={1.5} fill="none" stroke="currentColor" strokeWidth={1} />

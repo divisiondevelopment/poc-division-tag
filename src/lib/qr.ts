@@ -16,6 +16,8 @@ export type QrLayout = {
   /** Células por lado, com a margem. */
   total: number;
   dots: QrDot[];
+  /** Todos os módulos num único `d` de <path>: cada um é um círculo de raio DOT_RADIUS feito com dois arcos. */
+  path: string;
   /** Canto superior esquerdo de cada olho, em módulos. */
   eyes: [number, number][];
   /** Centro livre: início e lado, em módulos. */
@@ -59,5 +61,12 @@ function computeQr(value: string): QrLayout {
       dots.push({ x: c + QUIET + 0.5, y: r + QUIET + 0.5 });
     }
   }
-  return { count, total: count + QUIET * 2, dots, eyes, center: { start, size } };
+  return { count, total: count + QUIET * 2, dots, path: dotsPath(dots), eyes, center: { start, size } };
+}
+
+/** Um subpath por módulo: vai à borda esquerda do círculo e fecha com dois arcos de meia volta. */
+function dotsPath(dots: QrDot[]): string {
+  const r = DOT_RADIUS;
+  const n = (v: number) => +v.toFixed(2);
+  return dots.map((d) => `M${n(d.x - r)} ${n(d.y)}a${r} ${r} 0 1 0 ${n(2 * r)} 0a${r} ${r} 0 1 0 ${n(-2 * r)} 0`).join("");
 }

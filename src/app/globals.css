@@ -312,11 +312,13 @@
   animation-name: qr-exit;
 }
 
-/* fundo surface: só opacity (a camada existe só com o QR aberto: entra com fade-in, sai com fade-out) */
+/* Fundo surface: a camada existe nos dois estados (transparente com o QR fechado), então o grupo fica na base da
+   pilha. Sem fade: as duas fotos (old e new) ficam na tela a transição inteira, em mistura normal. Na abertura o surface
+   já está atrás do cartão no primeiro frame; no fechamento continua até o último. Como a foto do cartão fechado cobre a
+   tela inteira, a troca não aparece, e a área que o cartão descobre ao se mover nunca mostra o branco do fundo. */
 ::view-transition-old(profile-bg),
 ::view-transition-new(profile-bg) {
-  animation-duration: 450ms;
-  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  animation: none;
 }
 
 @keyframes qr-enter {
